@@ -527,15 +527,12 @@ input[type="date"]{background:#C7E6FA !important;}
     ev.preventDefault();
     var nameEl=document.getElementById('spire-reg-name'), phoneEl=document.getElementById('spire-reg-phone');
     var name=(nameEl.value||'').trim();
-    var phoneRaw=(phoneEl.value||'').replace(/[\s\-()]/g,'');
-    var phone=phoneRaw;
-    if(/^(\+|00)?20\d{10}$/.test(phoneRaw)){ phone='0'+phoneRaw.replace(/^(\+|00)?20/,''); }
-    phone=phone.replace(/\D/g,'');
+    var phone=(phoneEl.value||'').replace(/\D/g,'');
     var errN=document.getElementById('spire-reg-err-name'), errP=document.getElementById('spire-reg-err-phone');
     errN.textContent=''; errP.textContent='';
     var ok=true;
     if(!name){ errN.textContent='من فضلك اكتب الاسم'; ok=false; }
-    if(!/^01[0125]\d{8}$/.test(phone)){ errP.textContent='رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015'; ok=false; }
+    if(!/^01\d{9}$/.test(phone)){ errP.textContent='رقم التليفون لازم يكون 11 رقم ويبدأ بـ 01'; ok=false; }
     if(!ok) return;
     var btn=document.getElementById('spire-reg-submit');
     btn.disabled=true; btn.textContent='جاري التسجيل...';
@@ -8489,8 +8486,8 @@ window.spirePrint = function spirePrint(onlyId) {
 </script>
 <script>
 /* ===== SPIRE Poultry Intelligence — DEMO (built from V10.3) =====
-   7 screens open: home, flocks, daily, broiler, econ, vacc, abx.
-   The other 22 tabs show a lock card and never render their content:
+   12 screens open: home, flocks, daily, broiler, econ, vacc, abx, farmer, dash, compare, data, products.
+   The other 17 tabs show a lock card and never render their content:
    the showTab wrapper intercepts every navigation path (top nav,
    bottom nav, "more" sheet, home shortcuts) before the original
    showTab runs, so a locked tab's renderer is never called.
@@ -8504,7 +8501,7 @@ window.spirePrint = function spirePrint(onlyId) {
    Every step is guarded: a missing element never throws at load. */
 (function () {
   'use strict';
-  var OPEN = { home: true, flocks: true, daily: true, broiler: true, econ: true, vacc: true, abx: true };
+  var OPEN = { home: true, flocks: true, daily: true, broiler: true, econ: true, vacc: true, abx: true, farmer: true, dash: true, compare: true, data: true, products: true };
   var NAMES = {
     home: 'الرئيسية | Home', daily: 'السجل اليومي | Daily log', flocks: 'القطعان | Flocks',
     vet: 'لوحة الطبيب | Veterinarian', farmer: 'لوحة المربي | Farmer', dash: 'لوحة المؤشرات | Dashboard',
@@ -8520,7 +8517,7 @@ window.spirePrint = function spirePrint(onlyId) {
   };
   var TABS29 = ['home', 'daily', 'flocks', 'vet', 'farmer', 'dash', 'broiler', 'layer', 'breeder', 'unif', 'compare', 'vacc', 'treat', 'abx', 'lab', 'necropsy', 'vent', 'water', 'feed', 'myco', 'farm', 'econ', 'econlb', 'report', 'strains', 'docs', 'data', 'about', 'products'];
   var CONTACTS = 'Fayoum, Egypt | 01004588191 - 0100 1126403 | www.spire-egypt.com | spire.info@yahoo.com';
-  var OPEN_LIST_AR = 'الرئيسية، تسجيل القطيع، الأداء اليومي، أداء التسمين، اقتصاديات التسمين، التحصينات، المضادات الحيوية';
+  var OPEN_LIST_AR = 'الرئيسية، تسجيل القطيع، الأداء اليومي، أداء التسمين، اقتصاديات التسمين، التحصينات، المضادات الحيوية، لوحة المربي، لوحة المؤشرات، المقارنة، النسخ الاحتياطي، منتجات سباير';
   var DEMO_SEED = {"flock": {"id": "DEMO-01", "farm": "مزرعة سباير — العرض التجريبي", "house": "House 1 + House 2", "strain": "Aviagen | Ross 308 / 308 FF (2022) | Male", "placementDate": "2026-11-01", "placed": 20000, "src": "DEMO", "productionType": "Broiler"}, "entries": [{"flockId": "DEMO-01", "date": "2026-11-02", "dead": 20, "culls": 0, "bw": 52, "feedKg": 200.6, "waterL": 391.2, "temp": 32.6, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-11-03", "dead": 20, "culls": 0, "bw": 67, "feedKg": 273.3, "waterL": 532.9, "temp": 32.1, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-11-04", "dead": 20, "culls": 0, "bw": 85, "feedKg": 345.8, "waterL": 674.3, "temp": 31.7, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-11-05", "dead": 20, "culls": 0, "bw": 104, "feedKg": 418.2, "waterL": 815.5, "temp": 31.3, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-11-06", "dead": 20, "culls": 0, "bw": 126, "feedKg": 490.5, "waterL": 956.5, "temp": 30.9, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-11-07", "dead": 20, "culls": 4, "bw": 151, "feedKg": 562.5, "waterL": 1096.9, "temp": 30.4, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-11-08", "dead": 20, "culls": 4, "bw": 179, "feedKg": 634.3, "waterL": 1236.9, "temp": 30, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-11-09", "dead": 18, "culls": 4, "bw": 209, "feedKg": 724.1, "waterL": 1412, "temp": 29.6, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-11-10", "dead": 18, "culls": 4, "bw": 242, "feedKg": 795.6, "waterL": 1551.4, "temp": 29.1, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-11-11", "dead": 18, "culls": 4, "bw": 279, "feedKg": 885, "waterL": 1725.8, "temp": 28.7, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-11-12", "dead": 18, "culls": 4, "bw": 318, "feedKg": 974.2, "waterL": 1899.7, "temp": 28.3, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-11-13", "dead": 18, "culls": 4, "bw": 360, "feedKg": 1063.3, "waterL": 2073.4, "temp": 27.9, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-11-14", "dead": 18, "culls": 4, "bw": 406, "feedKg": 1152.1, "waterL": 2246.6, "temp": 27.4, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-11-15", "dead": 18, "culls": 4, "bw": 454, "feedKg": 1258.7, "waterL": 2454.5, "temp": 27, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-11-16", "dead": 15, "culls": 4, "bw": 506, "feedKg": 1347.3, "waterL": 2627.2, "temp": 26.6, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-11-17", "dead": 15, "culls": 4, "bw": 561, "feedKg": 1453.7, "waterL": 2834.7, "temp": 26.1, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-11-18", "dead": 15, "culls": 4, "bw": 619, "feedKg": 1559.9, "waterL": 3041.8, "temp": 25.7, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-11-19", "dead": 15, "culls": 4, "bw": 679, "feedKg": 1665.8, "waterL": 3248.3, "temp": 25.3, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-11-20", "dead": 15, "culls": 4, "bw": 743, "feedKg": 1771.6, "waterL": 3454.6, "temp": 24.9, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-11-21", "dead": 15, "culls": 4, "bw": 810, "feedKg": 1877.1, "waterL": 3660.3, "temp": 24.4, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-11-22", "dead": 15, "culls": 4, "bw": 878, "feedKg": 1982.5, "waterL": 3865.9, "temp": 24, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-11-23", "dead": 13, "culls": 4, "bw": 950, "feedKg": 2105.6, "waterL": 4105.9, "temp": 23.7, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-11-24", "dead": 13, "culls": 4, "bw": 1024, "feedKg": 2210.8, "waterL": 4311.1, "temp": 23.4, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-11-25", "dead": 13, "culls": 4, "bw": 1100, "feedKg": 2315.7, "waterL": 4515.6, "temp": 23.1, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-11-26", "dead": 13, "culls": 4, "bw": 1178, "feedKg": 2420.5, "waterL": 4720, "temp": 22.9, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-11-27", "dead": 13, "culls": 4, "bw": 1259, "feedKg": 2542.9, "waterL": 4958.7, "temp": 22.6, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-11-28", "dead": 13, "culls": 4, "bw": 1341, "feedKg": 2647.3, "waterL": 5162.2, "temp": 22.3, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-11-29", "dead": 13, "culls": 4, "bw": 1425, "feedKg": 2751.5, "waterL": 5365.4, "temp": 22, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-11-30", "dead": 11, "culls": 4, "bw": 1511, "feedKg": 2855.8, "waterL": 5568.8, "temp": 21.9, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-12-01", "dead": 11, "culls": 4, "bw": 1597, "feedKg": 2959.9, "waterL": 5771.8, "temp": 21.7, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-12-02", "dead": 11, "culls": 4, "bw": 1686, "feedKg": 3063.9, "waterL": 5974.6, "temp": 21.6, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-12-03", "dead": 11, "culls": 4, "bw": 1775, "feedKg": 3150, "waterL": 6142.5, "temp": 21.4, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-12-04", "dead": 11, "culls": 4, "bw": 1866, "feedKg": 3253.6, "waterL": 6344.5, "temp": 21.3, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-12-05", "dead": 11, "culls": 4, "bw": 1958, "feedKg": 3339.5, "waterL": 6512, "temp": 21.1, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}, {"flockId": "DEMO-01", "date": "2026-12-06", "dead": 12, "culls": 4, "bw": 2050, "feedKg": 3442.4, "waterL": 6712.7, "temp": 21, "rh": 60, "nh3": 8, "co2": 2000, "notes": ""}], "broilerInputs": {"strain": "Aviagen | Ross 308 / 308 FF (2022) | Male", "placementDate": "2026-11-01", "currentDate": "2026-12-06", "placed": 20000, "dead": 540, "culls": 120, "bw": 2050, "prevWeighDate": "2026-11-29", "prevBw": 1425, "feedKg": 60495.5, "waterL": 117966.2, "feedPrice": 17.93, "chickPrice": 10, "otherCost": 0}, "econInputs": {"c17": 20000, "c18": 10, "c19": 540, "c20": 120, "c21": 2.05, "c22": 62, "c23": 60495.5, "c24": 17.9305885, "c25": 60000, "c26": 45000, "c27": 80000, "c28": 90000, "c29": 60000, "c30": 80000, "c31": 60000, "c32": 60280, "c33": 2}, "vacc": [{"d": 1, "n": "Marek's (HVT ± CVI988) + IBD immune-complex", "s": "HVT (FC-126) ± CVI988 (Rispens) + IBD ICX", "dis": "MD + IBD", "type": "Live (cell-associated + immune-complex)", "r": "تحت الجلد في الرقبة 0.2 مل", "done": true, "doneDate": "2026-11-01"}, {"d": 1, "n": "IB H120 + ND B1", "s": "H120 + B1 (Hitchner)", "dis": "ND + IB", "type": "Live", "r": "قطرة عين أو مياه الشرب", "done": true, "doneDate": "2026-11-02"}, {"d": 7, "n": "AI H5 killed (oil)", "s": "H5 (مطابق للسلالة)", "dis": "AI", "type": "Killed (oil)", "r": "تحت الجلد 0.25 مل", "done": true, "doneDate": "2026-11-08"}]};
 
   function $(id) { try { return document.getElementById(id); } catch (e) { return null; } }
@@ -8662,7 +8659,7 @@ window.spirePrint = function spirePrint(onlyId) {
       var card = document.createElement('div');
       card.id = 'demo-full-card'; card.className = 'card demo-fullcard no-print';
       card.innerHTML = '<h3>النسخة الكاملة | Full version</h3>'
-        + '<p>هذه نسخة تجريبية — 7 شاشات مفتوحة: ' + esc(OPEN_LIST_AR) + '. باقي الميزات في النسخة الكاملة: لوحات الطبيب والمربي والمؤشرات، أداء البياض والأمهات، التجانس، المقارنة، العلاجات والسحب، نتائج المختبر، سجل التشريح، التهوية، المياه، العلف، السموم الفطرية، اقتصاديات البياض والأمهات، التقرير النهائي، سجل السلالات، التوثيق العلمي، النسخ الاحتياطي، منتجات سباير، وعن التطبيق.</p>'
+        + '<p>هذه نسخة تجريبية — 12 شاشة مفتوحة: ' + esc(OPEN_LIST_AR) + '. باقي الميزات في النسخة الكاملة: لوحة الطبيب، أداء البياض والأمهات، التجانس، العلاجات والسحب، نتائج المختبر، سجل التشريح، التهوية، المياه، العلف، السموم الفطرية، اقتصاديات البياض والأمهات، التقرير النهائي، سجل السلالات، التوثيق العلمي، وعن التطبيق.</p>'
         + '<p><b>للتواصل وطلب النسخة الكاملة — SPIRE FOR MEDICINE TRADING:</b><br>' + esc(CONTACTS) + '</p>';
       try { home.insertBefore(card, banner.nextSibling); } catch (e) { try { home.appendChild(card); } catch (e2) {} }
       renderDemoBanner();
@@ -8675,7 +8672,12 @@ window.spirePrint = function spirePrint(onlyId) {
     daily: 'بيانات تجريبية — سجلات قطيع DEMO-01 للعرض فقط.',
     broiler: 'بيانات تجريبية — الأرقام من قطيع DEMO-01 للعرض فقط.',
     econ: 'بيانات تجريبية — الأرقام من قطيع DEMO-01 للعرض فقط.',
-    vacc: 'بيانات تجريبية — تحصينات قطيع DEMO-01 للعرض فقط.'
+    vacc: 'بيانات تجريبية — تحصينات قطيع DEMO-01 للعرض فقط.',
+    farmer: 'بيانات تجريبية — لوحة المربي تعرض بيانات قطيع DEMO-01 للعرض فقط.',
+    dash: 'بيانات تجريبية — المؤشرات من قطيع DEMO-01 للعرض فقط.',
+    compare: 'بيانات تجريبية — المقارنة على بيانات قطيع DEMO-01 للعرض فقط.',
+    data: 'نسخة تجريبية — النسخ الاحتياطي والاستعادة كما في النسخة الكاملة.',
+    products: 'نسخة تجريبية — منتجات سباير كما في النسخة الكاملة.'
   };
   function addDemoBadges() {
     Object.keys(DEMO_BADGES).forEach(function (t) {
