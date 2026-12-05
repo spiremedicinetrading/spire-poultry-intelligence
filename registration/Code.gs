@@ -21,6 +21,18 @@ function doPost(e) {
     if (sh.getLastRow() === 0) {
       sh.appendRow(HEADERS); // self-header: first ever call creates the header row
     }
+    // No duplicate rows: the same phone + same version registers only once.
+    // The user can still use the app from any device; only the extra row is skipped.
+    var lastRow = sh.getLastRow();
+    if (lastRow > 1) {
+      var phones = sh.getRange(2, 3, lastRow - 1, 1).getValues();
+      var versions = sh.getRange(2, 4, lastRow - 1, 1).getValues();
+      for (var i = 0; i < phones.length; i++) {
+        var p = String(phones[i][0]).replace(/^'/, '').trim();
+        var v = String(versions[i][0]).trim();
+        if (p === phone && v === version) return out({ ok: true, duplicate: true });
+      }
+    }
     // Timestamp as a Cairo-time string (yyyy-MM-dd HH:mm:ss) so it displays
     // exactly, whatever the sheet's timezone. Phone prefixed with an apostrophe
     // so Sheets keeps it as text and the leading zero survives (010...).
