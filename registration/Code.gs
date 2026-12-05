@@ -16,11 +16,16 @@ function doPost(e) {
     if (version !== 'full' && version !== 'demo') version = 'full';
 
     var ss = SpreadsheetApp.openById(SHEET_ID);
+    ss.setSpreadsheetTimeZone('Africa/Cairo'); // timestamps display in Egypt time
     var sh = ss.getSheets()[0];
     if (sh.getLastRow() === 0) {
       sh.appendRow(HEADERS); // self-header: first ever call creates the header row
     }
-    sh.appendRow([new Date(), name, phone, version]);
+    // Timestamp as a Cairo-time string (yyyy-MM-dd HH:mm:ss) so it displays
+    // exactly, whatever the sheet's timezone. Phone prefixed with an apostrophe
+    // so Sheets keeps it as text and the leading zero survives (010...).
+    var ts = Utilities.formatDate(new Date(), 'Africa/Cairo', 'yyyy-MM-dd HH:mm:ss');
+    sh.appendRow([ts, name, "'" + phone, version]);
     return out({ ok: true });
   } catch (err) {
     return out({ ok: false, error: String(err) });
