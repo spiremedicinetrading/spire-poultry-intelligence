@@ -527,12 +527,15 @@ input[type="date"]{background:#C7E6FA !important;}
     ev.preventDefault();
     var nameEl=document.getElementById('spire-reg-name'), phoneEl=document.getElementById('spire-reg-phone');
     var name=(nameEl.value||'').trim();
-    var phone=(phoneEl.value||'').replace(/\D/g,'');
+    var phoneRaw=(phoneEl.value||'').replace(/[\s\-()]/g,'');
+    var phone=phoneRaw;
+    if(/^(\+|00)?20\d{10}$/.test(phoneRaw)){ phone='0'+phoneRaw.replace(/^(\+|00)?20/,''); }
+    phone=phone.replace(/\D/g,'');
     var errN=document.getElementById('spire-reg-err-name'), errP=document.getElementById('spire-reg-err-phone');
     errN.textContent=''; errP.textContent='';
     var ok=true;
     if(!name){ errN.textContent='من فضلك اكتب الاسم'; ok=false; }
-    if(!/^01\d{9}$/.test(phone)){ errP.textContent='رقم التليفون لازم يكون 11 رقم ويبدأ بـ 01'; ok=false; }
+    if(!/^01[0125]\d{8}$/.test(phone)){ errP.textContent='رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015'; ok=false; }
     if(!ok) return;
     var btn=document.getElementById('spire-reg-submit');
     btn.disabled=true; btn.textContent='جاري التسجيل...';
