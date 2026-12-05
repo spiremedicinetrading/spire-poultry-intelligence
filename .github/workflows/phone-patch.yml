@@ -1,0 +1,48 @@
+name: apply-phone-validation
+on:
+  push:
+    branches: [ main ]
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch phone validation
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          old_parse = "    var phone=(phoneEl.value||'').replace(/\\D/g,'');"
+          new_parse = (
+              "    var phoneRaw=(phoneEl.value||'').replace(/[\\s\\-()]/g,'');\n"
+              "    var phone=phoneRaw;\n"
+              "    if(/^(\\+|00)?20\\d{10}$/.test(phoneRaw)){ phone='0'+phoneRaw.replace(/^(\\+|00)?20/,''); }\n"
+              "    phone=phone.replace(/\\D/g,'');"
+          )
+          old_check = "    if(!/^01\\d{9}$/.test(phone)){ errP.textContent='رقم التليفون لازم يكون 11 رقم ويبدأ بـ 01'; ok=false; }"
+          new_check = "    if(!/^01[0125]\\d{8}$/.test(phone)){ errP.textContent='رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015'; ok=false; }"
+          changed = []
+          for f in ("index.html", "demo.html"):
+              p = pathlib.Path(f)
+              s = p.read_text(encoding="utf-8")
+              if old_parse not in s:
+                  print(f, "skip: old line not found")
+                  continue
+              assert s.count(old_parse) == 1, (f, "parse count", s.count(old_parse))
+              assert s.count(old_check) == 1, (f, "check count", s.count(old_check))
+              s = s.replace(old_parse, new_parse).replace(old_check, new_check)
+              p.write_text(s, encoding="utf-8")
+              changed.append(f)
+              print(f, "patched")
+          pathlib.Path("/tmp/changed.txt").write_text("\n".join(changed))
+          PY
+          if [ -s /tmp/changed.txt ]; then
+            git config user.name "spire-actions"
+            git config user.email "actions@users.noreply.github.com"
+            git add index.html demo.html
+            git commit -m "Tighten phone validation to Egyptian mobile format"
+            git push
+          else
+            echo "nothing to patch"
+          fi
