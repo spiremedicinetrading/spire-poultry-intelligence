@@ -11,10 +11,10 @@ A single-file, offline web app for poultry veterinarians and farm managers in Eg
 
 ## Demo vs full version | الديمو والنسخة الكاملة
 
-- The **demo** opens 7 screens (home, flock registration, daily performance, broiler performance, broiler economics, vaccinations, antibiotics) with a sample flock (DEMO-01, Ross 308, 20,000 birds) labelled as demo data. The other 22 screens are locked and show a "full version" card.
+- The **demo** opens 12 screens (home, flock registration, daily performance, broiler performance, broiler economics, vaccinations, antibiotics, farmer dashboard, vet dashboard, flock comparison, backup/data, products) with a sample flock (DEMO-01, Ross 308, 20,000 birds) labelled as demo data. The other 17 screens are locked and show a "full version" card.
 - The **full version** opens all 29 screens with no demo data — a clean start for your own flocks.
 
-الديمو بيفتح 7 شاشات (الرئيسية، تسجيل القطيع، الأداء اليومي، أداء التسمين، اقتصاديات التسمين، التحصينات، المضادات الحيوية) بقطيع تجريبي مكتوب عليه "بيانات تجريبية"، وباقي الشاشات مقفولة. النسخة الكاملة بتفتح كل الشاشات الـ 29 ومن غير بيانات تجريبية.
+الديمو بيفتح 12 شاشة (الرئيسية، تسجيل القطيع، الأداء اليومي، أداء التسمين، اقتصاديات التسمين، التحصينات، المضادات الحيوية، لوحة المربي، لوحة الطبيب البيطري، مقارنة القطعان، النسخ الاحتياطي/البيانات، المنتجات) بقطيع تجريبي مكتوب عليه "بيانات تجريبية"، وباقي الشاشات الـ 17 مقفولة. النسخة الكاملة بتفتح كل الشاشات الـ 29 ومن غير بيانات تجريبية.
 
 ## Registration | التسجيل
 
