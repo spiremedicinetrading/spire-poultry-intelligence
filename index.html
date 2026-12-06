@@ -254,7 +254,7 @@ header{
   gap:4px; padding:8px 2px 2px; margin:10px auto 0; max-width:1080px;
   scrollbar-width:thin;
 }
-/* V10.5.1: on wide screens show all tabs (no clipped scroll strip); keep the scroll strip on phones */
+/* V10.5.2: on wide screens show all tabs (no clipped scroll strip); keep the scroll strip on phones */
 @media (min-width:900px){ #nav{flex-wrap:wrap; overflow-x:visible} }
 #nav button{
   flex:0 0 auto; min-height:48px; min-width:96px; padding:8px 12px;
@@ -493,7 +493,6 @@ input[type="date"]{background:#C7E6FA !important;}
       <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.7;text-align:right;margin:2px 0 4px"><input type="checkbox" id="spire-reg-consent" style="margin-top:5px"> أوافق على إرسال الاسم ورقم التليفون مرة واحدة إلى شركة سباير (جدول Google Sheets) للتواصل معي</label>
       <div class="spire-reg-err" id="spire-reg-err-consent"></div>
       <button id="spire-reg-submit" type="submit">ابدأ الاستخدام</button>
-      <button id="spire-reg-skip" type="button" style="background:none;border:0;color:#0E5C40;text-decoration:underline;cursor:pointer;font-size:13px;margin-top:6px">متابعة بدون إرسال بياناتي إلى سباير</button>
     </form>
     <p id="spire-reg-privacy">بيانات مزرعتك محفوظة على جهازك فقط ولا تُرسل لأي خادم. عند التسجيل يُرسل الاسم ورقم التليفون مرة واحدة إلى شركة سباير (جدول Google Sheets) للتواصل معك.</p>
   </div>
@@ -539,7 +538,7 @@ input[type="date"]{background:#C7E6FA !important;}
     var ok=true;
     if(!name){ errN.textContent='من فضلك اكتب الاسم'; ok=false; }
     if(!/^01\d{9}$/.test(phone)){ errP.textContent='رقم التليفون لازم يكون 11 رقم ويبدأ بـ 01'; ok=false; }
-    if(!document.getElementById('spire-reg-consent').checked){ if(errC) errC.textContent='للمتابعة بالإرسال وافق على إرسال بياناتك، أو اختر «متابعة بدون إرسال بياناتي إلى سباير»'; ok=false; }
+    if(!document.getElementById('spire-reg-consent').checked){ if(errC) errC.textContent='للمتابعة وافق على إرسال الاسم ورقم التليفون إلى سباير'; ok=false; }
     if(!ok) return;
     var btn=document.getElementById('spire-reg-submit');
     btn.disabled=true; btn.textContent='جاري التسجيل...';
@@ -548,18 +547,7 @@ input[type="date"]{background:#C7E6FA !important;}
     sendReg(rec).then(function(){ unlock(); }).catch(function(){ unlock(); });
     setTimeout(unlock, 4000); /* safety: never trap the user if the request hangs */
   }); }
-  var skipBtn=document.getElementById('spire-reg-skip');
-  if(skipBtn){ skipBtn.addEventListener('click',function(){
-    var nameEl=document.getElementById('spire-reg-name'), phoneEl=document.getElementById('spire-reg-phone');
-    var name=(nameEl.value||'').trim(); var phone=(phoneEl.value||'').replace(/\D/g,'');
-    var errN=document.getElementById('spire-reg-err-name'), errP=document.getElementById('spire-reg-err-phone');
-    errN.textContent=''; errP.textContent='';
-    if(!name){ errN.textContent='من فضلك اكتب الاسم'; return; }
-    if(!/^01\d{9}$/.test(phone)){ errP.textContent='رقم التليفون لازم يكون 11 رقم ويبدأ بـ 01'; return; }
-    setReg({name:name,phone:phone,version:SPIRE_REG_VERSION,sent:false,consent:false,ts:new Date().toISOString()});
-    unlock();
-  }); }
-  /* V10.5.1: change registration data / wipe all data (called from the Data tab). */
+  /* V10.5.2: change registration data / wipe all data (called from the Data tab). */
   window.spireEditReg=function(){ try{ localStorage.removeItem(LS_REG); }catch(e){} location.reload(); };
   window.spireWipeAll=function(){
     if(!window.confirm('سيتم مسح كل بيانات التطبيق من هذا الجهاز نهائيًا (القطعان والسجلات والإعدادات وبيانات التسجيل). هل أنت متأكد؟')) return;
@@ -1743,7 +1731,7 @@ P21_REFS.layers.forEach(function(r){SPIRE_DATA.layerRef.push(r);});P21_REFS.bree
     o.c66 = (isNum(o.c63) && isNum(o.c65)) ? o.c63 - o.c65 : REF_UNAVAIL;
     o.c67 = refVal(row, 'fcr');
     o.c68 = (isNum(o.c53) && isNum(o.c67)) ? (o.c67 > 0 ? (o.c53 - o.c67) / o.c67 * 100 : NO_REF_CMP) : NO_REF_CMP;
-    /* V10.5.1: FCR outside 0.5-3 is implausible (e.g. a single day of feed treated as the whole cycle) - never label it normal. */
+    /* V10.5.2: FCR outside 0.5-3 is implausible (e.g. a single day of feed treated as the whole cycle) - never label it normal. */
     o.fcrPlausible = !(isNum(o.c53) && (o.c53 < 0.5 || o.c53 > 3));
     o.e53 = !isNum(o.c68) ? 'لا بيانات' : (!o.fcrPlausible ? 'بيانات غير منطقية' : (o.c68 <= SETUP.fcrWarn ? 'طبيعي' : (o.c68 <= SETUP.fcrCrit ? 'تحذير' : 'حرج')));
     o.c69 = refVal(row, 'cum');
@@ -3171,7 +3159,7 @@ function dashVet(world) {
     { label: 'حاسبة المضاد: حالة الحساب | Antibiotic calculator', value: '-', status: '' },
     { label: 'الاقتصاد: صافي الربح/الخسارة | Net profit / loss', value: emp(ec.c9), status: ec.e9 || '' }
   ];
-  /* V10.5.1: a single day of feed must not be read as cumulative feed - flag it on the vet dashboard / report */
+  /* V10.5.2: a single day of feed must not be read as cumulative feed - flag it on the vet dashboard / report */
   if (isB && world.feedDays != null && world.feedDays <= 1) {
     otherRows.push({ label: 'تنبيه سجل العلف | Feed-record warning', value: 'علف يوم واحد فقط — FCR وEPEF غير موثوقين حتى تُدخل سجلات يومية متتابعة', status: 'بيانات غير كافية' });
   }
@@ -5081,7 +5069,7 @@ function renderDaily() {
 
 /* ---------- EXPORT / IMPORT ---------- */
 function doExport() {
-  var blob = new Blob([JSON.stringify({ app: 'SPIRE_Poultry_V10.5.1', appVersion: 'V10.5.1', version: 2, exportedAt: new Date().toISOString(), data: state }, null, 2)], { type: 'application/json' });
+  var blob = new Blob([JSON.stringify({ app: 'SPIRE_Poultry_V10.5.2', appVersion: 'V10.5.2', version: 2, exportedAt: new Date().toISOString(), data: state }, null, 2)], { type: 'application/json' });
   var a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = 'spire-backup-' + new Date().toISOString().slice(0, 10) + '.json';
@@ -5103,9 +5091,9 @@ function doImport(file) {
     try {
       var j = JSON.parse(rd.result);
       if (!j || !j.data || !Array.isArray(j.data.flocks) || !Array.isArray(j.data.entries)) throw new Error('bad');
-      /* V10.5.1: confirm before replacing current data + check the backup version */
+      /* V10.5.2: confirm before replacing current data + check the backup version */
       if (j.app && String(j.app).indexOf('SPIRE_Poultry') !== 0) throw new Error('bad');
-      var verWarn = j.appVersion ? (String(j.appVersion) !== 'V10.5.1' ? ' (ملف من إصدار ' + j.appVersion + ' — قد تختلف بعض الحقول)' : '') : ' (ملف قديم بدون رقم إصدار — قد تختلف بعض الحقول)';
+      var verWarn = j.appVersion ? (String(j.appVersion) !== 'V10.5.2' ? ' (ملف من إصدار ' + j.appVersion + ' — قد تختلف بعض الحقول)' : '') : ' (ملف قديم بدون رقم إصدار — قد تختلف بعض الحقول)';
       if (!window.confirm('استرجاع نسخة احتياطية' + verWarn + '؟\n\nسيتم استبدال بياناتك الحالية (' + state.flocks.length + ' قطيع، ' + state.entries.length + ' سجل يومي) ببيانات الملف (' + j.data.flocks.length + ' قطيع، ' + j.data.entries.length + ' سجل يومي).\nتُحفظ نسخة تلقائية من بياناتك الحالية قبل الاسترجاع ويمكن استرجاعها من «نسخ مرقّمة داخل التطبيق».')) return;
       /* P8BEGIN */
       var p8preB = Array.isArray(state.backups) ? state.backups : [];
@@ -5139,7 +5127,7 @@ $('b-flock').addEventListener('change', function () {
   fillStrainSelect($('b-strain'), f.strain);
 });
 $('f-add').addEventListener('click', function () {
-  /* V10.5.1: inline errors instead of silent failure / bare alerts */
+  /* V10.5.2: inline errors instead of silent failure / bare alerts */
   var errEl = $('f-err');
   function fErr(msg) { if (errEl) { errEl.style.display = msg ? '' : 'none'; errEl.textContent = msg || ''; } }
   function mark(id, bad) { var el = $(id); if (el) el.style.borderColor = bad ? '#B42318' : ''; }
@@ -5813,7 +5801,7 @@ $('p8-log-clear').addEventListener('click', function () {
 var P9_LABELS = {"bwWarn": "انحراف الوزن عن المرجع — تحذير %", "bwCrit": "انحراف الوزن — حرج %", "fcrWarn": "انحراف FCR — تحذير %", "fcrCrit": "انحراف FCR — حرج %", "mortWarn": "معدل النفوق — تحذير %", "mortCrit": "معدل النفوق — حرج %", "mortSpike": "قفزة النفوق اليومية %", "wfLow": "نسبة ماء:علف — أدنى طبيعي", "wfHigh": "نسبة ماء:علف — أقصى طبيعي", "feedWarn": "انحراف استهلاك العلف — تحذير %", "feedCrit": "انحراف العلف — حرج %", "waterDropWarn": "هبوط استهلاك الماء — تحذير %", "waterDropCrit": "هبوط الماء — حرج %", "biomassDensWarn": "كثافة الكتلة الحية كجم/م² — تحذير", "nh3Warn": "الأمونيا — بداية التحذير ppm", "nh3Crit": "الأمونيا — حرج ppm", "co2Warn": "ثاني أكسيد الكربون — بداية التحذير ppm", "co2Crit": "ثاني أكسيد الكربون — حرج ppm", "rhWarn": "الرطوبة النسبية — تحذير %", "rhCrit": "الرطوبة النسبية — حرج %", "tempDevWarn": "انحراف الحرارة عن الهدف — تحذير", "tempDevCrit": "انحراف الحرارة — حرج", "hdWarn": "انحراف إنتاج البيض HD — تحذير %", "hdCrit": "انحراف HD — حرج %", "eggWtWarn": "انحراف وزن البيضة — تحذير %", "eggWtCrit": "انحراف وزن البيضة — حرج %", "crackWarn": "البيض المكسور — تحذير %", "crackCrit": "البيض المكسور — حرج %", "fertWarn": "انحراف نسبة الخصوبة — تحذير %", "fertCrit": "انحراف الخصوبة — حرج %", "unifBand": "نطاق التجانس ±%", "unifMinBroiler": "أدنى تجانس مقبول — تسمين %", "unifMinLayer": "أدنى تجانس مقبول — بياض %", "unifMinBreeder": "أدنى تجانس مقبول — أمهات %", "feedAnalysisWarn": "انحراف تحليل العلف — تحذير %", "feedAnalysisCrit": "انحراف تحليل العلف — حرج %", "ecToTds": "معامل تحويل EC إلى TDS", "mycoFrac": "معامل كسور تقييم السموم", "breakEvenWarn": "هامش نقطة التعادل — تحذير %", "breakEvenCrit": "هامش نقطة التعادل — حرج %", "roiWarn": "هامش ROI — تحذير %", "fanCapacity": "معامل خفض قدرة المروحة عند ضغط التشغيل", "fanDirty": "معامل اتساخ الشترات/السيور", "inletCd": "معامل تصريف فتحات الدخول", "airDensity": "كثافة الهواء كجم/م³", "padEff5": "كفاءة خلية التبريد 5 سم", "padEff10": "كفاءة خلية التبريد 10 سم", "padEff15": "كفاءة خلية التبريد 15 سم", "padVel5": "سرعة هواء خلية 5 سم م/ث", "padVel10": "سرعة هواء خلية 10 سم م/ث", "padVel15": "سرعة هواء خلية 15 سم م/ث", "tunnelVelBroiler": "سرعة التهوية النفقية المستهدفة — تسمين م/ث", "tunnelVelLayer": "— بياض م/ث", "tunnelVelBreeder": "— أمهات م/ث", "minVentCycle": "دورة التهوية الدنيا (ثواني)", "ventCovNormal": "تغطية التهوية — طبيعي %", "ventCovWarn": "تغطية التهوية — تحذير %", "thiWarn": "مؤشر الإجهاد الحراري THI — تحذير", "thiCrit": "مؤشر الإجهاد الحراري THI — حرج", "wfRatioExp": "نسبة الماء:العلف المتوقعة (لتر/كجم علف)", "wfTempAdj": "زيادة نسبة الماء لكل درجة مئوية فوق 25°م", "wfDevWarn": "انحراف استهلاك الماء عن المتوقع — تحذير %", "wfDevCrit": "انحراف استهلاك الماء عن المتوقع — حرج %"};
 var P9_GROUPS = [["حدود أداء التسمين | Broiler alerts", ["bwWarn", "bwCrit", "fcrWarn", "fcrCrit", "mortWarn", "mortCrit", "mortSpike", "wfLow", "wfHigh", "feedWarn", "feedCrit", "waterDropWarn", "waterDropCrit", "biomassDensWarn"]], ["حدود البيئة | Environment", ["nh3Warn", "nh3Crit", "co2Warn", "co2Crit", "rhWarn", "rhCrit", "tempDevWarn", "tempDevCrit", "thiWarn", "thiCrit", "wfRatioExp", "wfTempAdj", "wfDevWarn", "wfDevCrit"]], ["حدود البياض والأمهات | Layer & breeder", ["hdWarn", "hdCrit", "eggWtWarn", "eggWtCrit", "crackWarn", "crackCrit", "fertWarn", "fertCrit"]], ["التجانس | Uniformity", ["unifBand", "unifMinBroiler", "unifMinLayer", "unifMinBreeder"]], ["جودة العلف والمياه والسموم | Feed, water & mycotoxins", ["feedAnalysisWarn", "feedAnalysisCrit", "ecToTds", "mycoFrac"]], ["التهوية — ثوابت هندسية مقدرة | Ventilation estimates", ["fanCapacity", "fanDirty", "inletCd", "airDensity", "padEff5", "padEff10", "padEff15", "padVel5", "padVel10", "padVel15", "tunnelVelBroiler", "tunnelVelLayer", "tunnelVelBreeder", "minVentCycle", "ventCovNormal", "ventCovWarn"]], ["الاقتصاديات | Economics", ["breakEvenWarn", "breakEvenCrit", "roiWarn"]]];
 function p9Label(k) { return P9_LABELS[k] || k; }
-function p9Num(v) { return (typeof v === 'number') ? String(Math.round(v * 1e9) / 1e9) : v; } /* V10.5.1: trim float artefacts (e.g. 0.30000000000000004) in settings display */
+function p9Num(v) { return (typeof v === 'number') ? String(Math.round(v * 1e9) / 1e9) : v; } /* V10.5.2: trim float artefacts (e.g. 0.30000000000000004) in settings display */
 function p9RenderSettings() {
   var el = $('p9-set-list'); if (!el || typeof P9_GROUPS === 'undefined') return;
   var h = '';
@@ -5977,7 +5965,7 @@ window.P13BRIDGE = { withdrawalBanner: withdrawalBannerHtml, renderReport:render
     world.flock=flock;
     var rows=(st.entries||[]).filter(function(r){return r.flockId===flock.id;}).sort(function(a,b){return String(a.date).localeCompare(String(b.date));});
     world.rules=E.dailyRules(flock,B.withRows(rows));
-    world.feedDays=rows.filter(function(r){return +r.feedKg>0;}).length; /* V10.5.1: days with a feed record - one day must not be read as cumulative feed */
+    world.feedDays=rows.filter(function(r){return +r.feedKg>0;}).length; /* V10.5.2: days with a feed record - one day must not be read as cumulative feed */
     if(sel==='Broiler'){
       var saved=st.broilerInputs||{},i={};
       if(saved.flockId===flock.id)i=Object.assign({},saved);
@@ -6863,7 +6851,7 @@ window.addEventListener('load',function(){if(document.getElementById('tab-unif')
 <script>
 (function(){var B=P13BRIDGE,S=B.state(),D=SPIRE_DATA;function $(i){return document.getElementById(i);}function kind(f){if(f.productionType)return f.productionType;if(D.layerRef.some(function(r){return r.name===f.strain;}))return 'Layer';if(D.breederRef.some(function(r){return r.name===f.strain;}))return 'Breeder';if(f.strain&&f.strain.indexOf('CATALOGUE | ')===0){var a=D.strainRegister.find(function(r){return 'CATALOGUE | '+r[0]===f.strain;});if(a){if(/breeder|Parent Stock/i.test(a[2]+' '+a[0]))return 'Breeder';if(/^Layer/.test(a[2]))return 'Layer';}}return 'Broiler';}
 var t=document.createElement('select');t.id='p18-register-type';t.innerHTML='<option value="">— اختر نوع الإنتاج —</option><option>Broiler</option><option>Layer</option><option>Breeder</option>';var l=document.createElement('label');l.textContent='نوع الإنتاج | Production type';$('f-strain').parentNode.insertBefore(l,$('f-strain'));$('f-strain').parentNode.insertBefore(t,$('f-strain'));function registerFill(){var e=$('f-strain');e.innerHTML='<option value="">— اختر السلالة —</option>';if(!t.value)return;var names=t.value==='Layer'?D.layerRef.map(r=>r.name):t.value==='Breeder'?D.breederRef.map(r=>r.name):D.strains;names.forEach(function(n){var o=document.createElement('option');o.value=n;o.textContent=n;e.appendChild(o);});p17Fill(e,t.value);var o=document.createElement('option');o.value='__customstrain';o.textContent='أخرى، بدون مرجع | Other';e.appendChild(o);}t.addEventListener('change',registerFill);registerFill();
-$('f-add').addEventListener('click',function(ev){if(!t.value||!$('f-strain').value){ev.stopImmediatePropagation();var fe=document.getElementById('f-err');if(fe){fe.style.display='';fe.textContent='اختر نوع الإنتاج والسلالة أولًا (يمكن اختيار «أخرى، بدون مرجع» إن لم تكن السلالة في القائمة).';}var fs=$('f-strain');if(fs)fs.style.borderColor='#B42318';}else{var fe2=document.getElementById('f-err');if(fe2){fe2.style.display='none';fe2.textContent='';}var fs2=$('f-strain');if(fs2)fs2.style.borderColor='';} /* V10.5.1: inline error instead of alert; a custom (no-reference) strain is allowed */},true);
+$('f-add').addEventListener('click',function(ev){if(!t.value||!$('f-strain').value){ev.stopImmediatePropagation();var fe=document.getElementById('f-err');if(fe){fe.style.display='';fe.textContent='اختر نوع الإنتاج والسلالة أولًا (يمكن اختيار «أخرى، بدون مرجع» إن لم تكن السلالة في القائمة).';}var fs=$('f-strain');if(fs)fs.style.borderColor='#B42318';}else{var fe2=document.getElementById('f-err');if(fe2){fe2.style.display='none';fe2.textContent='';}var fs2=$('f-strain');if(fs2)fs2.style.borderColor='';} /* V10.5.2: inline error instead of alert; a custom (no-reference) strain is allowed */},true);
 var old=B.refreshFlockSelects;var refresh=function(){var keep={};['b','l','br'].forEach(function(p){keep[p]=$(p+'-flock').value;});old();[['b','Broiler'],['l','Layer'],['br','Breeder']].forEach(function(a){var sel=$(a[0]+'-flock');sel.innerHTML='<option value="">— إدخال يدوي —</option>';P13BRIDGE.state().flocks.filter(f=>kind(f)===a[1]).forEach(function(f){var o=document.createElement('option');o.value=f.id;o.textContent=f.id+' | '+(f.farm||'')+' | '+(f.house||'');sel.appendChild(o);});sel.value=keep[a[0]]||'';});};B.setFlockRefresh(refresh);refresh();
 [['b','Broiler'],['l','Layer'],['br','Breeder']].forEach(function(a){$(a[0]+'-flock').addEventListener('change',function(){var f=P13BRIDGE.state().flocks.find(f=>f.id===$(a[0]+'-flock').value);if(!f)return;var s=$(a[0]+'-strain');if(!Array.from(s.options).some(o=>o.value===f.strain)){var o=document.createElement('option');o.value=f.strain||'';o.textContent=f.strain||'—';s.appendChild(o);}s.value=f.strain||'';s.dispatchEvent(new Event('change',{bubbles:true}));if(a[0]!=='b'){var age=SPIRE_ENGINE.daysBetween(f.placementDate,new Date().toISOString().slice(0,10));if(Number.isFinite(age)&&age>=0){$(a[0]+'-age').value=Math.floor(age/7);$(a[0]+'-age').dispatchEvent(new Event('change',{bubbles:true}));}['farm','house'].forEach(function(k){$(a[0]+'-'+k).dispatchEvent(new Event('change',{bubbles:true}));});}});});
 // Reuse the already-present editable vaccine template names, not official recommendations.
@@ -8065,7 +8053,7 @@ Array.from(document.querySelectorAll('select')).forEach(function(e){if(e.id.inde
   }
   function ventQuickInit() {
     var card = $('vq-card'); if (!card) return;
-    /* V10.5.1: this runs on every vent-tab open - without the guard each open added
+    /* V10.5.2: this runs on every vent-tab open - without the guard each open added
        another copy of every listener, so «احسب» fired N times. On re-open, refresh
        only the house/flock selects and return; listeners are already wired. */
     if (card.dataset.vqWired === '1') {
@@ -8093,7 +8081,7 @@ Array.from(document.querySelectorAll('select')).forEach(function(e){if(e.id.inde
       var s2 = st();
       fsel.innerHTML = '';
       (s2.flocks || []).forEach(function (f) { var o = document.createElement('option'); o.value = f.id; o.textContent = f.id + ' — ' + (f.strain || '') + ' (' + (f.productionType || '') + ')'; fsel.appendChild(o); });
-      /* V10.5.1: standalone mode - never leave the selector empty when no flock is registered */
+      /* V10.5.2: standalone mode - never leave the selector empty when no flock is registered */
       if (!(s2.flocks || []).length) { var so = document.createElement('option'); so.value = ''; so.textContent = '— بدون قطيع (وضع مستقل — أدخل البيانات يدويًا) —'; fsel.appendChild(so); fsel.value = ''; }
       if (s2.ventFlock && (s2.flocks || []).some(function (f) { return f.id === s2.ventFlock; })) fsel.value = s2.ventFlock;
       else if (s2.flocks && s2.flocks[0]) fsel.value = s2.flocks[0].id;
@@ -8133,7 +8121,7 @@ Array.from(document.querySelectorAll('select')).forEach(function(e){if(e.id.inde
   V101.ventQuickInit = ventQuickInit;
   function ventQuickCalc() {
     var s = st(); if (!s) return;
-    /* V10.5.1: explicit error instead of a silent blank when nothing was entered */
+    /* V10.5.2: explicit error instead of a silent blank when nothing was entered */
     var anyQ = VENT_QUICK_FIELDS.some(function (k) { var q = $('vq-' + k); return q && String(q.value).trim() !== ''; });
     var fsel0 = $('vq-flock');
     if (!anyQ && !(fsel0 && fsel0.value)) {
