@@ -7,9 +7,11 @@
 # cache:'no-store' whenever the prices screen opens (offline: saved copy).
 # No secrets needed: the built-in GITHUB_TOKEN commits (permissions below).
 # If scripts/fetch-prices.py exits non-zero the step fails and NOTHING is
-# committed. prices.json is committed ONLY when the prices actually changed
-# (the script keeps the old timestamp on an unchanged run, so git diff is
-# empty and no pointless hourly commit is made).
+# committed. prices.json AND prices-prev.json (yesterday's prices, the
+# snapshot the change column is computed against) are committed ONLY when
+# either actually changed (the script keeps the old timestamp on an
+# unchanged run, and the git status check below stays empty, so no
+# pointless hourly commit is made).
 name: Update market prices
 
 on:
@@ -40,10 +42,10 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
-          if git diff --quiet -- prices.json; then
-            echo 'prices.json unchanged — nothing to commit'
+          if [ -z "$(git status --porcelain -- prices.json prices-prev.json)" ]; then
+            echo 'prices unchanged — nothing to commit'
           else
-            git add prices.json
+            git add prices.json prices-prev.json
             git commit -m "Market prices $(date -u +%Y-%m-%d\ %H:%M) UTC"
             git push
           fi
