@@ -254,6 +254,9 @@ header{
   color:#fff; border-radius:999px; padding:8px 11px; margin-top:2px;
 }
 .save-ind.bad{background:var(--crit-bg); border-color:var(--crit); color:var(--crit)}
+/* (auto prices): live date+time clock in the header — always visible */
+.spire-clock{font-size:12px; font-weight:700; color:#CFE6D8; margin-top:4px; white-space:nowrap}
+body.v1056-slim .spire-clock{font-size:11px; margin-top:2px}
 .flock-bar{display:flex; gap:8px; margin:12px auto 0; align-items:center; flex-wrap:wrap; max-width:1080px}
 .chip{
   background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.35); color:#fff;
@@ -416,7 +419,7 @@ footer.app-footer .qr{margin-top:10px}
 @media print{
   @page{size:A4; margin:20mm 12mm 18mm 12mm}
   header,#nav,.bottom-nav,.more-sheet,.more-sheet-backdrop,footer.app-footer,.disc,
-  button,.row-actions,.no-print,.save-ind,#flock-bar{display:none !important}
+  button,.row-actions,.no-print,.save-ind,.spire-clock,#flock-bar{display:none !important}
   body{padding-bottom:0; background:#fff; font-size:12px}
   main{max-width:none; padding:0}
   section{display:block !important; margin:0}
@@ -778,6 +781,7 @@ input[type="date"]{background:#C7E6FA !important;}
       <p class="sub">SPIRE FOR MEDICINE TRADING — النسخة الكاملة</p>
       <div class="slogan">معنا دائماً.. أنت في القمة</div>
       <div class="credit-line">إعداد وتصميم Dr. Ahmed Hawary · برعاية شركة سباير لتجارة الأدوية</div>
+      <div id="spire-clock" class="spire-clock" title="التاريخ والوقت الآن">…</div>
     </div>
     <span id="save-ind" class="save-ind" title="الحفظ التلقائي">✓ الحفظ التلقائي مفعّل</span>
   </div>
@@ -4095,6 +4099,8 @@ function showTab(t) {
   var hd1057 = sec1057 ? sec1057.querySelector('h2, h3') : null;
   if (hd1057) hd1057.classList.add('v1057-hl');
   if (t === 'home') renderHome();
+  /* (auto prices): fresh prices whenever the prices screen opens while online — prices.json is refreshed hourly by the GitHub Actions workflow; the fetch itself is no-store (see prices module). */
+  if (t === 'prices') { try { if (window.SPIRE_PRICES_API) window.SPIRE_PRICES_API.load(); } catch (e) {} }
   if (t === 'flocks') renderFlocks();
 /* P8BEGIN */
   if (t === 'data') p8RenderDataTab();
@@ -9796,7 +9802,8 @@ window.spirePrint = function spirePrint(onlyId) {
 </script>
 <script>
 /* ===== V12 (market prices): "أسعار السوق اليوم" =====
-   Loads prices.json (written daily by scripts/fetch-prices.py from
+   Loads prices.json (refreshed hourly by the GitHub Actions workflow
+   .github/workflows/update-prices.yml running scripts/fetch-prices.py, from
    دواجن توداي + أسعار كوم), renders the 4 tabs (علف / كتاكيت / لحم / بيض)
    and the home headline card. Data flow: fetch network-first; on success
    render + save a copy to localStorage; on failure render the saved copy
@@ -9811,6 +9818,16 @@ window.spirePrint = function spirePrint(onlyId) {
   function el(id){ return document.getElementById(id); }
   function pEsc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
   function fmt(v){ if(v===null||v===undefined||v==='') return '—'; if(typeof v==='number') return v.toLocaleString('en-US'); return pEsc(String(v)); }
+  /* (auto prices): render a timestamp as date + time, e.g. ISO
+     "2026-12-07T11:54:20+02:00" -> "2026-12-07، 11:54 ص". A date-only
+     value (old files) stays date-only. Never invents a time. */
+  function fmtTs(v){
+    if(v===null||v===undefined||v==='') return '—';
+    var s=String(v);
+    var m=s.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
+    if(m) return m[1]+'-'+m[2]+'-'+m[3]+'، '+m[4]+':'+m[5]+' '+((+m[4])<12?'ص':'م');
+    return s.slice(0,10);
+  }
   function chgHtml(r){
     var d=(r&&r.change_dir)?r.change_dir:'same';
     var a=(r&&r.change!==null&&r.change!==undefined&&r.change!=='')?' '+fmt(r.change)+' ج':'';
@@ -9825,8 +9842,8 @@ window.spirePrint = function spirePrint(onlyId) {
   }
   function srcLine(cat){
     if(!cat) return '';
-    var s='المصدر: '+pEsc(cat.source||'—')+' — آخر تحديث '+(cat.updated_at?String(cat.updated_at).slice(0,10):'—');
-    if(cat.stale) s+=' — ⚠ بيانات قديمة بتاريخ '+(cat.updated_at?String(cat.updated_at).slice(0,10):'—');
+    var s='المصدر: '+pEsc(cat.source||'—')+' — آخر تحديث '+fmtTs(cat.updated_at);
+    if(cat.stale) s+=' — ⚠ بيانات قديمة بتاريخ '+fmtTs(cat.updated_at);
     return '<div class="psrc">'+s+'</div>';
   }
   function itemTable(rows,cols){
@@ -9913,19 +9930,19 @@ window.spirePrint = function spirePrint(onlyId) {
     setVal('hp-chick','hp-chick-chg',find((data.chicks||{}).by_type,'الكتكوت الأبيض'),'farm');
     setVal('hp-feed','hp-feed-chg',find((data.feed||{}).ranges,'علف التسمين'),'farm');
     if(note){
-      if(fromCache) note.textContent='أوفلاين — آخر أسعار محفوظة بتاريخ '+(data.date||'—')+' • المصدر: '+(data.sources||[]).join(' / ');
-      else note.textContent='آخر تحديث '+(data.date||'—')+' • المصدر: '+(data.sources||[]).join(' / ');
+      if(fromCache) note.textContent='أوفلاين — آخر أسعار محفوظة بتاريخ '+fmtTs(data.updated_at||data.date)+' • المصدر: '+(data.sources||[]).join(' / ');
+      else note.textContent='آخر تحديث '+fmtTs(data.updated_at||data.date)+' • المصدر: '+(data.sources||[]).join(' / ');
     }
   }
   function renderAll(){
     var err=el('prices-error'); if(err) err.style.display='none';
     var off=el('prices-offline-note');
     if(off){
-      if(fromCache&&data){ off.style.display=''; off.textContent='أوفلاين — آخر أسعار محفوظة بتاريخ '+(data.date||'—')+'. ستُحدَّث تلقائيًا عند عودة الاتصال.'; }
+      if(fromCache&&data){ off.style.display=''; off.textContent='أوفلاين — آخر أسعار محفوظة بتاريخ '+fmtTs(data.updated_at||data.date)+'. ستُحدَّث تلقائيًا عند عودة الاتصال.'; }
       else off.style.display='none';
     }
     var up=el('prices-updated');
-    if(up) up.textContent=data?('آخر تحديث '+(data.date||'—')):'';
+    if(up) up.textContent=data?('آخر تحديث '+fmtTs(data.updated_at||data.date)):'';
     renderTab();
     renderHome();
   }
@@ -9976,6 +9993,31 @@ window.spirePrint = function spirePrint(onlyId) {
   load(false);
   window.SPIRE_PRICES_API={ load:load, setTab:setTab,
     state:function(){ return {data:data, fromCache:fromCache, curTab:curTab}; } };
+})();
+</script>
+<script>
+/* ===== (auto prices): live date + time in the header =====
+   Omar: "اكتب التاريخ والوقت في البرنامج دايما" — the header clock shows
+   the current date and time (Africa/Cairo) on every screen, updating every
+   30 seconds. Arabic weekday/month names with Latin digits, matching the
+   app's digit style. Exposes window.SPIRE_CLOCK_API for the node harness. */
+(function(){
+  function el(id){ return document.getElementById(id); }
+  var c=el('spire-clock');
+  if(!c) return;
+  function tick(){
+    var d=new Date(), s='';
+    try{
+      s=d.toLocaleString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    }catch(e){
+      var p=function(n){ return String(n).padStart(2,'0'); };
+      s=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+    }
+    c.textContent=s;
+  }
+  tick();
+  setInterval(tick,30000);
+  window.SPIRE_CLOCK_API={tick:tick};
 })();
 </script>
 <script>

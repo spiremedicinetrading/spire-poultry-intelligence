@@ -8,7 +8,7 @@
      never cached (the page code retries it when back online).
    - The worker file itself is never cached here; the browser revalidates it
      on every load, so the next published version replaces this worker.
-   - prices.json is fetched network-first (never precached) so daily
+   - prices.json is fetched network-first (never precached) so hourly
      price updates reach users on their next online load.
    - Install is staged and tolerant: the essential shell is cached
      first, demo.html follows in the background, and any single
@@ -67,7 +67,7 @@ self.addEventListener('fetch', function (event) {
   var url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return; /* never cache third-party hosts */
   if (url.pathname === '/sw.js' || url.pathname.slice(-6) === '/sw.js') return; /* revalidate the worker itself */
-  /* V12 (market prices): prices.json changes daily, so it is NOT in the
+  /* V12 (market prices): prices.json changes hourly, so it is NOT in the
      install precache. Network-first with a cache fallback: online users
      always get the newest file, offline users get the last cached copy. */
   if (url.pathname === '/prices.json' || url.pathname.slice(-12) === '/prices.json') {
