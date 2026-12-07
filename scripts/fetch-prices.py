@@ -35,6 +35,14 @@ Behaviour / guarantees:
     its old updated_at; the file is still written (best effort) and the exit
     code stays 1 so the cron can alert. If there is no previous file at all
     and a category fails, that category is an empty list marked stale.
+  - SNAPSHOT (prices-prev.json): the change column (▲/▼/⏹ + amount) is
+    computed by THIS script against yesterday's prices, not copied from
+    whatever the source pages happen to publish. prices-prev.json holds
+    the last run of a previous date; on a date rollover the previous
+    prices.json becomes the snapshot, same-day runs keep it. Ranges
+    compare on their LOWER bound. A row missing from the snapshot gets
+    change=null (renders ⏹). No snapshot yet (first run) keeps the
+    source-published indicator.
   - Numbers: a single printed number is stored as a number; a printed range
     is stored as a string exactly as printed (e.g. "65 – 66"); missing is null.
   - Only the Python standard library is used (urllib + html.parser + csv),
@@ -43,7 +51,8 @@ Behaviour / guarantees:
 Automatic refresh (GitHub Actions — no manual job, no daily cron):
   .github/workflows/update-prices.yml runs this script HOURLY (cron
   "0 * * * *", plus workflow_dispatch for a manual run) on GitHub's own
-  runners and commits prices.json ONLY when the prices actually changed.
+  runners and commits prices.json AND prices-prev.json ONLY when either
+  actually changed.
   The app fetches prices.json with cache:'no-store' whenever the prices
   screen opens while online, so a client opening الأسعار gets today's
   prices automatically; offline the app renders the saved copy with its
@@ -172,6 +181,154 @@ def parse_change_indicator(s):
         return ("down", float(m.group(1)) if m else None)
     return ("same", None)
 
+
+
+# ---------------------------------------------------------------- snapshot change math
+
+def _num(v):
+    """int when integral (1.0 -> 1), else the float as-is."""
+    if isinstance(v, float) and v == int(v):
+        return int(v)
+    return v
+
+
+def range_bounds(v):
+    """'65 – 66' -> (65, 66); '22,500 – 25,900' -> (22500, 25900).
+    A single number, null or a non-range string -> None."""
+    if v is None or isinstance(v, (int, float)):
+        return None
+    s = clean(v)
+    parts = re.split(r"[–-]", s)
+    if len(parts) != 2:
+        return None
+    lo, hi = parse_num(parts[0]), parse_num(parts[1])
+    if lo is None or hi is None:
+        return None
+    return (lo, hi)
+
+
+def primary_value(row):
+    """The single price a row's change is measured on: the farm price
+    first, else the consumer price (rows that only publish one)."""
+    if not isinstance(row, dict):
+        return None
+    v = row.get("farm")
+    if v is None:
+        v = row.get("consumer")
+    return v
+
+
+def snapshot_change(new_v, old_v):
+    """(change, change_dir, prev) of new_v vs the snapshot value old_v.
+    RANGE RULE (documented, deterministic): ranges are compared on their
+    LOWER bound — the floor price is the quoted entry price. A move of
+    the upper bound alone shows 'same'. Single numbers compare directly.
+    Missing either side, or a range-vs-single mismatch -> (None, 'same').
+    prev is always the snapshot value used for the comparison."""
+    if new_v is None or old_v is None:
+        return (None, "same", old_v)
+    nb, ob = range_bounds(new_v), range_bounds(old_v)
+    if nb is not None or ob is not None:
+        if nb is None or ob is None:
+            return (None, "same", old_v)
+        diff = _num(nb[0] - ob[0])
+        if diff > 0:
+            return (diff, "up", old_v)
+        if diff < 0:
+            return (_num(-diff), "down", old_v)
+        return (None, "same", old_v)
+    if not isinstance(new_v, (int, float)) or not isinstance(old_v, (int, float)):
+        return (None, "same", old_v)
+    diff = _num(new_v - old_v)
+    if diff > 0:
+        return (diff, "up", old_v)
+    if diff < 0:
+        return (_num(-diff), "down", old_v)
+    return (None, "same", old_v)
+
+
+def select_snapshot(old, snap, today):
+    """Pick the snapshot this run compares against, and what (if anything)
+    to write back to prices-prev.json. Returns (snap_to_use, snap_write):
+      - date rollover (old prices.json dated a previous day): the old file
+        IS the snapshot (yesterday's prices) and is written to
+        prices-prev.json. snap_to_use = old, snap_write = old.
+      - same-day run: keep the existing snapshot file untouched.
+        snap_to_use = snap, snap_write = None.
+      - no old file and no snapshot: first run, no comparison possible.
+        (None, None) — the caller keeps the source-published indicator.
+    The snapshot is NEVER written from this run's fresh data, so a
+    stale-kept category (kept values from an earlier fetch) cannot
+    corrupt it."""
+    if isinstance(old, dict) and old.get("date") and old.get("date") != today:
+        return (old, old)
+    if isinstance(snap, dict):
+        return (snap, None)
+    return (None, None)
+
+
+def _snap_index_for(rows, key_fn, primary_fn):
+    idx = {}
+    for row in (rows or []):
+        if isinstance(row, dict) and row.get("name"):
+            idx[key_fn(row)] = primary_fn(row)
+    return idx
+
+
+def _apply_rows(rows, snap_idx, key_fn, primary_fn):
+    for row in (rows or []):
+        if not isinstance(row, dict) or not row.get("name"):
+            continue
+        old_v = snap_idx.get(key_fn(row))
+        new_v = primary_fn(row)
+        chg, direction, prev = snapshot_change(new_v, old_v)
+        row["change"] = chg
+        row["change_dir"] = direction
+        if old_v is not None:
+            # prev = the snapshot value the comparison used (farm-first).
+            row["prev"] = prev
+        # else: no snapshot value -> never invent a change; keep the
+        # source-supplied prev (or null) for the السابق column.
+
+
+def apply_snapshot_changes(data, snap):
+    """Overwrite every row's change/change_dir/prev from the snapshot.
+    Keys: items/ranges/raw materials by normalised name; feed companies by
+    name; chicks companies by name + breed (مزارع ديارنا has many rows).
+    Rows missing from the snapshot get change=None / dir 'same' (the app
+    renders that as ⏹, exactly today's null-change behaviour) and keep
+    their source prev. Stale-kept categories compare normally: their kept
+    values are what the app displays, and the snapshot is only ever
+    written from the previous prices.json, never from fresh data."""
+    if not isinstance(data, dict) or not isinstance(snap, dict):
+        return
+
+    def name_key(r):
+        return norm_name(r.get("name") or "")
+
+    def company_key(r):
+        return norm_name(r.get("name") or "") + "\x00" + (r.get("breed") or "")
+
+    def company_primary(r):
+        v = r.get("starter")
+        return v if v is not None else r.get("price")
+
+    pairs = [
+        ("meat", "items", name_key, primary_value),
+        ("eggs", "items", name_key, primary_value),
+        ("feed", "ranges", name_key, primary_value),
+        ("feed", "companies", name_key, company_primary),
+        ("chicks", "by_type", name_key, primary_value),
+        ("chicks", "companies", company_key, company_primary),
+        ("feed", "raw_materials", name_key, lambda r: r.get("price")),
+    ]
+    for cat_key, section, key_fn, primary_fn in pairs:
+        new_cat = data.get(cat_key)
+        old_cat = snap.get(cat_key)
+        if not isinstance(new_cat, dict) or not isinstance(old_cat, dict):
+            continue
+        idx = _snap_index_for(old_cat.get(section) or [], key_fn, primary_fn)
+        _apply_rows(new_cat.get(section) or [], idx, key_fn, primary_fn)
 
 def norm_name(s):
     """Normalise an item name for cross-source matching."""
@@ -614,6 +771,30 @@ def main():
     if not data["chicks"].get("companies") and not data["chicks"].get("by_type"):
         fail("category chicks parsed to zero rows")
 
+
+    # ---- snapshot (prices-prev.json): yesterday's prices, for OUR OWN
+    # change math. Rollover: when the previous prices.json is dated a
+    # previous day it becomes the snapshot; same-day runs keep the
+    # existing snapshot. No snapshot yet (first run) -> keep the
+    # source-published change indicator exactly as before.
+    prev_path = os.path.join(os.path.dirname(out_path), "prices-prev.json")
+    snap = None
+    if os.path.exists(prev_path):
+        try:
+            snap = json.load(open(prev_path, encoding="utf-8"))
+        except Exception as e:  # noqa: BLE001
+            log("previous snapshot unreadable (%s); ignoring" % e)
+    snap_to_use, snap_write = select_snapshot(old, snap, today)
+    if snap_to_use is not None:
+        apply_snapshot_changes(data, snap_to_use)
+        log("change column computed vs snapshot dated %s"
+            % (snap_to_use.get("date") or "?"))
+    if snap_write is not None:
+        with open(prev_path, "w", encoding="utf-8") as f:
+            json.dump(snap_write, f, ensure_ascii=False, indent=1)
+            f.write("\n")
+        log("wrote snapshot %s (date=%s)"
+            % (prev_path, snap_write.get("date")))
 
     # ---- only bump the timestamp when the prices actually changed:
     # an unchanged run keeps the previous updated_at/date (top-level and
