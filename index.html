@@ -562,6 +562,8 @@ input[type="date"]{background:#C7E6FA !important;}
 .pchg-same{color:#666}
 .psrc{font-size:12.5px;color:var(--muted);margin-top:8px}
 .poff{font-size:13px;color:#7a5b00;background:#fff8e1;border:1px solid #e6c200;border-radius:10px;padding:8px 10px;margin-bottom:10px}
+/* (snapshot/stale): explicit "old prices" warning — same amber as .poff, bold */
+.pstale{font-size:13px;font-weight:700;color:#7a5b00;background:#fff8e1;border:1px solid #e6c200;border-radius:10px;padding:8px 10px;margin-bottom:10px}
 .perr{font-size:14px;color:#B42318;background:#fdecea;border:1px solid #f5c6cb;border-radius:10px;padding:10px 12px;margin-bottom:10px}
 .prices-panel h4:first-child{margin-top:0}
 .prices-sec h4{margin:14px 0 6px;font-size:15px;color:var(--g900)}
@@ -840,6 +842,7 @@ input[type="date"]{background:#C7E6FA !important;}
       <div class="kpi"><div class="t">علف التسمين (طن)</div><div class="u"><span class="hp-val" id="hp-feed">—</span> <span id="hp-feed-chg"></span></div><div class="row-actions"><button class="ghost" data-go="prices">التفاصيل</button></div></div>
     </div>
     <div class="note" id="home-prices-note">جارٍ تحميل الأسعار…</div>
+    <div class="pstale" id="home-prices-stale" style="display:none"></div>
     <div class="row-actions"><button class="ghost" data-go="prices">عرض كل الأسعار</button></div>
   </div>
   <div class="card" id="p9-guide-card">
@@ -869,6 +872,7 @@ input[type="date"]{background:#C7E6FA !important;}
   <div class="card prices-sec">
     <h3>أسعار السوق اليوم | Market prices</h3>
     <div class="poff" id="prices-offline-note" style="display:none"></div>
+    <div class="pstale" id="prices-stale-note" style="display:none"></div>
     <div class="perr" id="prices-error" style="display:none"></div>
     <div class="row-actions" style="margin-bottom:10px">
       <button class="act" id="prices-refresh" type="button">↻ تحديث الأسعار</button>
@@ -9809,7 +9813,15 @@ window.spirePrint = function spirePrint(onlyId) {
    render + save a copy to localStorage; on failure render the saved copy
    with a stale-date note; with no copy at all show a clear error — never
    blank tables, never invented numbers (a null value renders as "—").
-   Change arrows: ▲ up (red), ▼ down (green), ⏹ stable (grey).
+   Change arrows: ▲ up (red), ▼ down (green), ⏹ stable (grey). Since the
+   snapshot build the arrows come from OUR OWN comparison (change/change_dir
+   computed by scripts/fetch-prices.py against prices-prev.json, yesterday's
+   prices) — ranges compare on their lower bound; a row missing from the
+   snapshot shows ⏹. If no snapshot exists yet the source-published
+   indicator is kept.
+   Stale badge: when the loaded prices date is not TODAY (client clock,
+   Africa/Cairo) a "⚠ هذه الأسعار قديمة" warning shows on the prices tab
+   and on the home card, on top of the offline note — never instead of it.
    Exposes window.SPIRE_PRICES_API for the node harness. */
 (function(){
   var URL='prices.json';
@@ -9827,6 +9839,30 @@ window.spirePrint = function spirePrint(onlyId) {
     var m=s.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
     if(m) return m[1]+'-'+m[2]+'-'+m[3]+'، '+m[4]+':'+m[5]+' '+((+m[4])<12?'ص':'م');
     return s.slice(0,10);
+  }
+  /* (snapshot/stale): is the loaded prices date stale? A date is stale
+     when it is not TODAY on the client clock (Africa/Cairo). ISO
+     timestamps ("2026-12-07T12:27:10+02:00") and date-only values
+     ("2026-12-07") both reduce to their YYYY-MM-DD; no date at all
+     means "cannot tell" -> not stale, never invent a warning. */
+  function dataDate(v){
+    if(v===null||v===undefined||v==='') return '';
+    var m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m?m[1]+'-'+m[2]+'-'+m[3]:'';
+  }
+  function todayCairo(){
+    try{ return new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'}); }
+    catch(e){
+      var d=new Date(), p=function(n){ return String(n).padStart(2,'0'); };
+      return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+    }
+  }
+  function isStale(){
+    var d=dataDate(data?(data.date||data.updated_at):'');
+    return d!==''&&d!==todayCairo();
+  }
+  function staleText(){
+    return '⚠ هذه الأسعار قديمة — آخر تحديث '+fmtTs(data.updated_at||data.date);
   }
   function chgHtml(r){
     var d=(r&&r.change_dir)?r.change_dir:'same';
@@ -9923,6 +9959,7 @@ window.spirePrint = function spirePrint(onlyId) {
     if(!data){
       ['hp-meat','hp-eggs','hp-chick','hp-feed'].forEach(function(id){ var v=el(id); if(v) v.textContent='—'; });
       if(note) note.textContent='تعذّر تحميل الأسعار — تحقّق من الاتصال بالإنترنت.';
+      var hst0=el('home-prices-stale'); if(hst0) hst0.style.display='none';
       return;
     }
     setVal('hp-meat','hp-meat-chg',find((data.meat||{}).items,'الفراخ البيضاء'),'farm');
@@ -9933,6 +9970,8 @@ window.spirePrint = function spirePrint(onlyId) {
       if(fromCache) note.textContent='أوفلاين — آخر أسعار محفوظة بتاريخ '+fmtTs(data.updated_at||data.date)+' • المصدر: '+(data.sources||[]).join(' / ');
       else note.textContent='آخر تحديث '+fmtTs(data.updated_at||data.date)+' • المصدر: '+(data.sources||[]).join(' / ');
     }
+    var hst=el('home-prices-stale');
+    if(hst){ if(isStale()){ hst.style.display=''; hst.textContent=staleText(); } else hst.style.display='none'; }
   }
   function renderAll(){
     var err=el('prices-error'); if(err) err.style.display='none';
@@ -9943,6 +9982,8 @@ window.spirePrint = function spirePrint(onlyId) {
     }
     var up=el('prices-updated');
     if(up) up.textContent=data?('آخر تحديث '+fmtTs(data.updated_at||data.date)):'';
+    var pst=el('prices-stale-note');
+    if(pst){ if(data&&isStale()){ pst.style.display=''; pst.textContent=staleText(); } else pst.style.display='none'; }
     renderTab();
     renderHome();
   }
@@ -9951,6 +9992,7 @@ window.spirePrint = function spirePrint(onlyId) {
     if(err){ err.style.display=''; err.textContent='تعذّر تحميل الأسعار — تحقّق من الاتصال بالإنترنت ثم اضغط «تحديث الأسعار».'; }
     ['feed','chicks','meat','eggs'].forEach(function(t){ var p=el('prices-panel-'+t); if(p) p.innerHTML=''; });
     var up=el('prices-updated'); if(up) up.textContent='';
+    var pst=el('prices-stale-note'); if(pst) pst.style.display='none';
   }
   function load(force){
     if(loading) return Promise.resolve(false);
@@ -9991,7 +10033,7 @@ window.spirePrint = function spirePrint(onlyId) {
   var tb=document.querySelectorAll('[data-ptab]');
   for(var i=0;i<tb.length;i++){ (function(b){ b.addEventListener('click',function(){ setTab(b.getAttribute('data-ptab')); }); })(tb[i]); }
   load(false);
-  window.SPIRE_PRICES_API={ load:load, setTab:setTab,
+  window.SPIRE_PRICES_API={ load:load, setTab:setTab, isStale:isStale,
     state:function(){ return {data:data, fromCache:fromCache, curTab:curTab}; } };
 })();
 </script>
