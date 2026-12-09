@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-09T10:59:47+02:00",
+ "updated_at": "2026-12-09T12:49:10+02:00",
  "date": "2026-12-09",
  "sources": [
   "دواجن توداي",
@@ -12,7 +12,7 @@
  },
  "meat": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-09T10:59:47+02:00",
+  "updated_at": "2026-12-09T12:49:10+02:00",
   "items": [
    {
     "name": "الفراخ البيضاء",
@@ -96,7 +96,7 @@
  },
  "eggs": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-09T10:59:47+02:00",
+  "updated_at": "2026-12-09T12:49:10+02:00",
   "items": [
    {
     "name": "البيض الأبيض",
@@ -180,7 +180,7 @@
  },
  "feed": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-09T10:59:47+02:00",
+  "updated_at": "2026-12-09T12:49:10+02:00",
   "companies": [
    {
     "name": "الايمان",
@@ -445,22 +445,22 @@
  },
  "chicks": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-09T10:59:47+02:00",
+  "updated_at": "2026-12-09T12:49:10+02:00",
   "companies": [
    {
     "name": "القاهره",
     "breed": "اربو",
-    "price": 17,
-    "change": null,
-    "change_dir": "same",
+    "price": 16,
+    "change": 1,
+    "change_dir": "down",
     "prev": 17
    },
    {
     "name": "الوطنيه",
     "breed": "كب",
-    "price": 19,
-    "change": null,
-    "change_dir": "same",
+    "price": 15,
+    "change": 4,
+    "change_dir": "down",
     "prev": 19
    },
    {
@@ -474,25 +474,25 @@
    {
     "name": "الدقهلية للدواجن",
     "breed": null,
-    "price": 22,
-    "change": null,
-    "change_dir": "same",
+    "price": 19,
+    "change": 3,
+    "change_dir": "down",
     "prev": 22
    },
    {
     "name": "الوادى",
     "breed": "روص",
-    "price": 19,
-    "change": null,
-    "change_dir": "same",
+    "price": 18,
+    "change": 1,
+    "change_dir": "down",
     "prev": 19
    },
    {
     "name": "العنانى",
     "breed": null,
-    "price": 22,
-    "change": null,
-    "change_dir": "same",
+    "price": 19,
+    "change": 3,
+    "change_dir": "down",
     "prev": 22
    },
    {
@@ -506,33 +506,33 @@
    {
     "name": "نيوجين",
     "breed": null,
-    "price": 16,
-    "change": null,
-    "change_dir": "same",
+    "price": 15,
+    "change": 1,
+    "change_dir": "down",
     "prev": 16
    },
    {
     "name": "القصبي",
     "breed": "اي ار",
-    "price": 23,
-    "change": null,
-    "change_dir": "same",
+    "price": 19,
+    "change": 4,
+    "change_dir": "down",
     "prev": 23
    },
    {
     "name": "دلتا مصر",
     "breed": null,
-    "price": 16,
-    "change": null,
-    "change_dir": "same",
+    "price": 15,
+    "change": 1,
+    "change_dir": "down",
     "prev": 16
    },
    {
     "name": "عبدالسلام حجازى",
     "breed": null,
-    "price": 16,
-    "change": null,
-    "change_dir": "same",
+    "price": 14,
+    "change": 2,
+    "change_dir": "down",
     "prev": 16
    },
    {
@@ -752,12 +752,12 @@
    {
     "name": "كتكوت أبيض(قطعان)",
     "unit": "كتكوت",
-    "farm": "10 – 10.5",
+    "farm": "8 – 8.5",
     "consumer": null,
     "prev": "10 – 10.5",
     "week_ago": null,
-    "change": null,
-    "change_dir": "same",
+    "change": 2,
+    "change_dir": "down",
     "updated": "2026-12-09"
    },
    {
