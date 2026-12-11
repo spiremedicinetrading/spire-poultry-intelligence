@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-11T17:27:19+02:00",
+ "updated_at": "2026-12-11T19:16:22+02:00",
  "date": "2026-12-11",
  "sources": [
   "دواجن توداي",
@@ -12,7 +12,7 @@
  },
  "meat": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-11T17:27:19+02:00",
+  "updated_at": "2026-12-11T19:16:22+02:00",
   "items": [
    {
     "name": "الفراخ البيضاء",
@@ -96,7 +96,7 @@
  },
  "eggs": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-11T17:27:19+02:00",
+  "updated_at": "2026-12-11T19:16:22+02:00",
   "items": [
    {
     "name": "البيض الأبيض",
@@ -180,7 +180,7 @@
  },
  "feed": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-11T17:27:19+02:00",
+  "updated_at": "2026-12-11T19:16:22+02:00",
   "companies": [
    {
     "name": "الايمان",
@@ -418,26 +418,26 @@
    },
    {
     "name": "صويا محلى 44%",
-    "price": 24800,
+    "price": 25800,
     "unit": "طن",
-    "change": null,
-    "change_dir": "same",
+    "change": 1000,
+    "change_dir": "up",
     "prev": 24800
    },
    {
     "name": "صويا محلى 46%",
-    "price": 25800,
+    "price": 26800,
     "unit": "طن",
-    "change": null,
-    "change_dir": "same",
+    "change": 1000,
+    "change_dir": "up",
     "prev": 25800
    },
    {
     "name": "صويا مستورد 47%",
-    "price": 25800,
+    "price": 26800,
     "unit": "طن",
-    "change": null,
-    "change_dir": "same",
+    "change": 1000,
+    "change_dir": "up",
     "prev": 25800
    }
   ],
@@ -445,7 +445,7 @@
  },
  "chicks": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-11T17:27:19+02:00",
+  "updated_at": "2026-12-11T19:16:22+02:00",
   "companies": [
    {
     "name": "القاهره",
