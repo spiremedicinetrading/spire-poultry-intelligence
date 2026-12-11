@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "updated_at": "2026-12-11T19:16:22+02:00",
- "date": "2026-12-11",
+ "updated_at": "2026-12-12T00:06:55+02:00",
+ "date": "2026-12-12",
  "sources": [
   "دواجن توداي",
   "أسعار كوم"
@@ -12,7 +12,7 @@
  },
  "meat": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-11T19:16:22+02:00",
+  "updated_at": "2026-12-12T00:06:55+02:00",
   "items": [
    {
     "name": "الفراخ البيضاء",
@@ -96,7 +96,7 @@
  },
  "eggs": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-11T19:16:22+02:00",
+  "updated_at": "2026-12-12T00:06:55+02:00",
   "items": [
    {
     "name": "البيض الأبيض",
@@ -180,7 +180,7 @@
  },
  "feed": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-11T19:16:22+02:00",
+  "updated_at": "2026-12-12T00:06:55+02:00",
   "companies": [
    {
     "name": "الايمان",
@@ -420,32 +420,32 @@
     "name": "صويا محلى 44%",
     "price": 25800,
     "unit": "طن",
-    "change": 1000,
-    "change_dir": "up",
-    "prev": 24800
+    "change": null,
+    "change_dir": "same",
+    "prev": 25800
    },
    {
     "name": "صويا محلى 46%",
     "price": 26800,
     "unit": "طن",
-    "change": 1000,
-    "change_dir": "up",
-    "prev": 25800
+    "change": null,
+    "change_dir": "same",
+    "prev": 26800
    },
    {
     "name": "صويا مستورد 47%",
     "price": 26800,
     "unit": "طن",
-    "change": 1000,
-    "change_dir": "up",
-    "prev": 25800
+    "change": null,
+    "change_dir": "same",
+    "prev": 26800
    }
   ],
   "stale": false
  },
  "chicks": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-11T19:16:22+02:00",
+  "updated_at": "2026-12-12T00:06:55+02:00",
   "companies": [
    {
     "name": "القاهره",
@@ -747,7 +747,7 @@
     "week_ago": null,
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-11"
+    "updated": "2026-12-12"
    },
    {
     "name": "كتكوت أبيض(قطعان)",
@@ -758,7 +758,7 @@
     "week_ago": null,
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-11"
+    "updated": "2026-12-12"
    },
    {
     "name": "كتكوت ساسو بيور",
@@ -769,7 +769,7 @@
     "week_ago": null,
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-11"
+    "updated": "2026-12-12"
    },
    {
     "name": "كتكوت ساسو",
@@ -780,7 +780,7 @@
     "week_ago": null,
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-11"
+    "updated": "2026-12-12"
    },
    {
     "name": "كتكوت بلدي",
@@ -791,7 +791,7 @@
     "week_ago": null,
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-11"
+    "updated": "2026-12-12"
    },
    {
     "name": "كتكوت بلدي مشعر",
@@ -802,7 +802,7 @@
     "week_ago": null,
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-11"
+    "updated": "2026-12-12"
    },
    {
     "name": "كتكوت هجين",
@@ -813,7 +813,7 @@
     "week_ago": null,
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-11"
+    "updated": "2026-12-12"
    },
    {
     "name": "كتكوت جيل ثاني",
@@ -824,7 +824,7 @@
     "week_ago": null,
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-11"
+    "updated": "2026-12-12"
    },
    {
     "name": "كتكوت روزي بيور",
@@ -835,7 +835,7 @@
     "week_ago": null,
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-11"
+    "updated": "2026-12-12"
    },
    {
     "name": "كتكوت جميزة بيور",
@@ -846,7 +846,7 @@
     "week_ago": null,
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-11"
+    "updated": "2026-12-12"
    }
   ],
   "stale": false
