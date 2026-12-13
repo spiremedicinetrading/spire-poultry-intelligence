@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-13T11:39:23+02:00",
+ "updated_at": "2026-12-13T13:10:47+02:00",
  "date": "2026-12-13",
  "sources": [
   "دواجن توداي",
@@ -12,12 +12,12 @@
  },
  "meat": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-13T11:39:23+02:00",
+  "updated_at": "2026-12-13T13:10:47+02:00",
   "items": [
    {
     "name": "الفراخ البيضاء",
     "unit": "كيلو",
-    "farm": "65 – 66",
+    "farm": 66,
     "consumer": null,
     "prev": "65 – 66",
     "week_ago": "65 – 66",
@@ -96,12 +96,12 @@
  },
  "eggs": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-13T11:39:23+02:00",
+  "updated_at": "2026-12-13T13:10:47+02:00",
   "items": [
    {
     "name": "البيض الأبيض",
     "unit": "كرتونة",
-    "farm": "108 – 110",
+    "farm": "108 – 111",
     "consumer": 120,
     "prev": "108 – 110",
     "week_ago": "130 – 140",
@@ -112,7 +112,7 @@
    {
     "name": "البيض الأحمر",
     "unit": "كرتونة",
-    "farm": "118 – 120",
+    "farm": "118 – 121",
     "consumer": 130,
     "prev": "118 – 120",
     "week_ago": "140 – 150",
@@ -123,12 +123,12 @@
    {
     "name": "البيض البلدي",
     "unit": "كرتونة",
-    "farm": "114 – 115",
+    "farm": "127 – 128",
     "consumer": null,
     "prev": "114 – 115",
     "week_ago": "114 – 115",
-    "change": null,
-    "change_dir": "same",
+    "change": 13,
+    "change_dir": "up",
     "updated": "2026-12-13"
    },
    {
@@ -180,7 +180,7 @@
  },
  "feed": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-13T11:39:23+02:00",
+  "updated_at": "2026-12-13T13:10:47+02:00",
   "companies": [
    {
     "name": "الايمان",
@@ -388,7 +388,7 @@
     "week_ago": "22,000 – 23,000",
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-07"
+    "updated": "2026-12-13"
    }
   ],
   "raw_materials": [
@@ -445,14 +445,14 @@
  },
  "chicks": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-13T11:39:23+02:00",
+  "updated_at": "2026-12-13T13:10:47+02:00",
   "companies": [
    {
     "name": "القاهره",
     "breed": "اربو",
-    "price": 13,
-    "change": null,
-    "change_dir": "same",
+    "price": 14,
+    "change": 1,
+    "change_dir": "up",
     "prev": 13
    },
    {
@@ -620,12 +620,12 @@
    {
     "name": "الكتكوت الأبيض",
     "unit": "كتكوت",
-    "farm": "9 – 9.5",
-    "consumer": "15 – 24",
+    "farm": "10 – 10.5",
+    "consumer": "15 – 20",
     "prev": "9 – 9.5",
     "week_ago": "15 – 24",
-    "change": null,
-    "change_dir": "same",
+    "change": 1,
+    "change_dir": "up",
     "updated": "2026-12-13"
    },
    {
