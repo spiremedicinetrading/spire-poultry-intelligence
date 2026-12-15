@@ -106,28 +106,34 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:13px}footer b
 </div></section>
 
 <section id="trade" class="tab"><div class="card"><h2>المشتريات والمبيعات</h2>
-<h3>بيتاخد لوحده من السجل اليومي</h3>
+<div class="note">ببساطة: أي فلوس <b>دفعتها</b> سجلها في «اشتريت إيه»، وأي فلوس <b>قبضتها</b> سجلها في «بعت إيه». البرنامج هيجمع لك كل قسم لوحده ويطلع الصافي تحت.</div>
+<div class="kpi" id="tradeKpi"></div>
+<h3>🛒 اشتريت إيه؟ (فلوس دفعتها)</h3><div class="grid">
+<div><label>التاريخ</label><input type="date" id="bDate"></div>
+<div><label>اشتريت إيه؟</label><select id="bItem"><option>علف</option><option>كتاكيت</option><option>أدوية</option><option>تحصينات</option><option>غاز / تدفئة</option><option>إيجار</option><option>عمالة</option><option>غيره</option></select></div>
+<div><label>اكتبها بكلامك</label><input id="bNote" placeholder="مثال: اشتريت 10 شكاير علف نامي"></div>
+<div><label>الكمية</label><input type="number" step="any" id="bQty" placeholder="مثال: 10" oninput="tradePreview2('b')"></div>
+<div><label>الوحدة</label><input id="bUnit" placeholder="مثال: شكارة"></div>
+<div><label>سعر الوحدة (جنيه)</label><input type="number" step="any" id="bPrice" placeholder="مثال: 1100" oninput="tradePreview2('b')"></div>
+<div><label>الإجمالي (جنيه) — بيتحسب لوحده</label><input type="number" step="any" id="bTotal" value="0" readonly></div>
+</div><button class="btn" onclick="addTrade2('شراء','b')">➕ سجّل اللي اشتريته</button>
+<div class="wrap" style="margin-top:12px"><table id="buyTable"></table></div>
+<h3>💰 بعت إيه؟ (فلوس قبضتها)</h3><div class="grid">
+<div><label>التاريخ</label><input type="date" id="sDate"></div>
+<div><label>بعت إيه؟</label><select id="sItem"><option>طيور</option><option>سبلة</option><option>علف مرتجع</option><option>غيره</option></select></div>
+<div><label>اكتبها بكلامك</label><input id="sNote" placeholder="مثال: بعت 500 طائر / بعت نقلة سبلة"></div>
+<div><label>الكمية</label><input type="number" step="any" id="sQty" placeholder="مثال: 500" oninput="tradePreview2('s')"></div>
+<div><label>الوحدة</label><input id="sUnit" placeholder="مثال: طائر / نقلة"></div>
+<div><label>سعر الوحدة (جنيه)</label><input type="number" step="any" id="sPrice" placeholder="مثال: 160" oninput="tradePreview2('s')"></div>
+<div><label>الإجمالي (جنيه) — بيتحسب لوحده</label><input type="number" step="any" id="sTotal" value="0" readonly></div>
+</div><button class="btn gold" onclick="addTrade2('بيع','s')">➕ سجّل اللي بعته</button>
+<div class="wrap" style="margin-top:12px"><table id="sellTable"></table></div>
+<h3>الصافي لكل بند</h3><div class="wrap"><table id="tradeSummary"></table></div>
+<button class="btn gold" onclick="window.print()">طباعة</button></div>
+<div class="card"><h2>من السجل اليومي لوحده (من غير ما تكتبه تاني)</h2>
+<div class="note">ده ملخص كميات بس بييجي لوحده من السجل اليومي: العلف الوارد والمستهلك والمتبقي في المخزن، ومرات الأدوية والتحصينات. الفلوس بتتسجل فوق في «اشتريت / بعت».</div>
 <div class="kpi" id="tradeAutoKpi"></div>
-<div class="wrap" style="margin-top:12px"><table id="tradeAutoTable"></table></div>
-<div class="note">العلف الوارد والمستهلك والأدوية والتحصينات بتظهر هنا لوحدها من السجل اليومي بالكميات، من غير ما تكتبها تاني. الفلوس بتتسجل في الإدخال اليدوي تحت.</div>
-<h3>إدخال يدوي — شراء أو بيع</h3>
-<div class="grid">
-<div><label>التاريخ</label><input type="date" id="tDate"></div>
-<div><label>النوع</label><select id="tKind"><option>شراء</option><option>بيع</option></select></div>
-<div><label>البند</label><select id="tItem"><option>طيور / كتاكيت</option><option>علف</option><option>أدوية</option><option>تحصينات</option><option>سبلة</option><option>غاز / تدفئة</option><option>إيجار</option><option>عمالة</option><option>غيره</option></select></div>
-<div><label>البيان</label><input id="tNote" placeholder="مثال: بيع طيور، بيع سبلة، شراء علف"></div>
-<div><label>الكمية</label><input type="number" step="any" id="tQty" value="1" oninput="tradePreview()"></div>
-<div><label>الوحدة</label><input id="tUnit" placeholder="طائر / شكارة / كجم / نقلة"></div>
-<div><label>سعر الوحدة (جنيه)</label><input type="number" step="any" id="tPrice" value="0" oninput="tradePreview()"></div>
-<div><label>الإجمالي (جنيه) — بيتحسب لوحده</label><input type="number" step="any" id="tTotal" value="0" readonly></div>
-</div>
-<button class="btn" onclick="addTrade()">إضافة العملية</button>
-<button class="btn gold" onclick="window.print()">طباعة</button>
-<div class="wrap" style="margin-top:12px"><table id="tradeTable"></table></div>
-<h3 style="margin-top:14px">إجماليات المشتريات والمبيعات</h3>
-<div class="kpi" id="tradeKpi" style="margin-top:8px"></div>
-<div class="wrap" style="margin-top:12px"><table id="tradeSummary"></table></div>
-</div></section>
+<div class="wrap" style="margin-top:12px"><table id="tradeAutoTable"></table></div></div></section>
 
 <section id="cycle" class="tab"><div class="card"><h2>حساب دورة التسمين كاملة</h2>
 <h3>المصاريف</h3><div class="grid">
@@ -230,25 +236,32 @@ Object.keys(names).map(k=>'<tr><td>'+names[k]+'</td><td>'+fmt(r.costs[k],0)+'</t
 $('reportBody').innerHTML='<p><b>المزرعة:</b> '+(S.farm||'—')+' | <b>السلالة:</b> '+(S.strain||'—')+' | <b>تاريخ الاستلام:</b> '+(S.start||'—')+'</p>'+$('cycleDetail').innerHTML+
 '<p style="margin-top:10px"><b>إجمالي البيع:</b> '+fmt(r.revenue,0)+' جنيه | <b>'+(r.profit>=0?'صافي الربح':'الخسارة')+':</b> '+fmt(Math.abs(r.profit),0)+' جنيه</p>'}
 function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function tradePreview(){$('tTotal').value=(num('tQty')*num('tPrice'))||0}
-function addTrade(){tradePreview();var d={date:$('tDate').value,kind:$('tKind').value,item:$('tItem').value,note:$('tNote').value,qty:num('tQty'),unit:$('tUnit').value,price:num('tPrice'),total:num('tTotal')};
-if(!d.date){alert('اكتب التاريخ');return}
-S.trade.push(d);S.trade.sort((a,b)=>a.date<b.date?-1:1);persist();render()}
-function delTrade(i){S.trade.splice(i,1);persist();render()}
+
+function tradePreview2(p){$(p+'Total').value=((parseFloat($(p+'Qty').value)||0)*(parseFloat($(p+'Price').value)||0))||0}
+function addTrade2(kind,p){tradePreview2(p);
+var d={date:$(p+'Date').value||todayStr(),kind:kind,item:$(p+'Item').value,note:$(p+'Note').value,
+qty:parseFloat($(p+'Qty').value)||0,unit:$(p+'Unit').value,price:parseFloat($(p+'Price').value)||0,total:parseFloat($(p+'Total').value)||0};
+if(!d.qty||!d.price){alert('اكتب الكمية وسعر الوحدة، والإجمالي هيتحسب لوحده');return}
+S.trade.push(d);S.trade.sort((a,b)=>a.date<b.date?-1:1);
+$(p+'Note').value='';$(p+'Qty').value='';$(p+'Price').value='';$(p+'Total').value=0;persist();render()}
+function delTrade(i){if(confirm('حذف العملية دي؟')){S.trade.splice(i,1);persist();render()}}
+function tradeRows(kind){var rows=S.trade.map((d,i)=>({d:d,i:i})).filter(x=>x.d.kind===kind)
+.map(x=>{var d=x.d;return '<tr><td>'+esc(d.date)+'</td><td><b>'+esc(d.item)+'</b></td><td>'+esc(d.note||'—')+'</td><td>'+fmt(d.qty||0)+' '+esc(d.unit||'')+'</td><td>'+fmt(d.price||0)+' ج</td><td><b>'+fmt(d.total||0)+' ج</b></td><td><button onclick="delTrade('+x.i+')">✕</button></td></tr>'}).join('');
+return '<tr><th>التاريخ</th><th>'+(kind==='شراء'?'اشتريت إيه':'بعت إيه')+'</th><th>بكلامك</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th><th></th></tr>'
++(rows||'<tr><td colspan="7">'+(kind==='شراء'?'لسه مسجلتش حاجة اشتريتها — مثال: 10 شكاير علف × 1100 جنيه':'لسه مسجلتش حاجة بعتها — مثال: 500 طائر أو نقلة سبلة')+'</td></tr>')}
 function renderTrade(){var t=totals(),innSacks=S.days.reduce((a,d)=>a+(+d.innSacks||0),0),eatSacks=S.days.reduce((a,d)=>a+(+d.sacks||0),0);
 var meds=S.days.filter(d=>d.meds),vacc=S.days.filter(d=>d.vacc);
 $('tradeAutoKpi').innerHTML=kpi([[fmt(innSacks,1)+' شكارة','إجمالي العلف الوارد'],[fmt(t.inn,0)+' كجم','الوارد بالكيلو'],[fmt(eatSacks,1)+' شكارة','إجمالي العلف المستهلك'],[fmt(t.feed,0)+' كجم','المستهلك بالكيلو'],[fmt(innSacks-eatSacks,1)+' شكارة','المتبقي في المخزن'],[fmt(meds.length,0),'مرات أدوية من السجل'],[fmt(vacc.length,0),'مرات تحصينات من السجل']]);
 var arows=S.days.filter(d=>(+d.innSacks||+d.sacks||d.meds||d.vacc)).map(d=>'<tr><td>'+esc(d.date)+'</td><td>'+fmt(d.innSacks||0)+'</td><td>'+fmt(d.sacks||0)+'</td><td>'+fmt(d.feed||0)+'</td><td>'+esc(d.meds||'—')+'</td><td>'+esc(d.vacc||'—')+'</td></tr>').join('');
 $('tradeAutoTable').innerHTML='<tr><th>التاريخ</th><th>علف وارد (شكاير)</th><th>علف مستهلك (شكاير)</th><th>علف مستهلك (كجم)</th><th>الأدوية المقدمة</th><th>التحصينات</th></tr>'+(arows||'<tr><td colspan="6">لسه مفيش بيانات في السجل اليومي</td></tr>');
 var buy=0,sell=0,by={};
-var rows=S.trade.map((d,i)=>{if(d.kind==='بيع')sell+=+d.total||0;else buy+=+d.total||0;
-by[d.item]=by[d.item]||{buy:0,sell:0};by[d.item][d.kind==='بيع'?'sell':'buy']+=+d.total||0;
-return '<tr><td>'+esc(d.date)+'</td><td>'+esc(d.kind)+'</td><td>'+esc(d.item)+'</td><td>'+esc(d.note||'—')+'</td><td>'+fmt(d.qty||0)+'</td><td>'+esc(d.unit||'—')+'</td><td>'+fmt(d.price||0)+'</td><td><b>'+fmt(d.total||0)+'</b></td><td><button onclick="delTrade('+i+')">✕</button></td></tr>'}).join('');
-$('tradeTable').innerHTML='<tr><th>التاريخ</th><th>النوع</th><th>البند</th><th>البيان</th><th>الكمية</th><th>الوحدة</th><th>سعر الوحدة (جنيه)</th><th>الإجمالي (جنيه)</th><th></th></tr>'+(rows||'<tr><td colspan="9">لسه مفيش عمليات يدوية</td></tr>');
+S.trade.forEach(d=>{if(d.kind==='بيع')sell+=+d.total||0;else buy+=+d.total||0;
+by[d.item]=by[d.item]||{buy:0,sell:0};by[d.item][d.kind==='بيع'?'sell':'buy']+=+d.total||0});
+$('buyTable').innerHTML=tradeRows('شراء');$('sellTable').innerHTML=tradeRows('بيع');
 var net=sell-buy;
-$('tradeKpi').innerHTML=kpi([[fmt(buy,0)+' ج','إجمالي المشتريات'],[fmt(sell,0)+' ج','إجمالي المبيعات'],[fmt(net,0)+' ج',net>=0?'الصافي (مبيعات − مشتريات)':'الصافي بالسالب (مشتريات أكتر)']]);
-var srows=Object.keys(by).map(k=>'<tr><td>'+esc(k)+'</td><td>'+fmt(by[k].buy,0)+'</td><td>'+fmt(by[k].sell,0)+'</td><td><b>'+fmt(by[k].sell-by[k].buy,0)+'</b></td></tr>').join('');
-$('tradeSummary').innerHTML='<tr><th>البند</th><th>مشتريات (جنيه)</th><th>مبيعات (جنيه)</th><th>الصافي (جنيه)</th></tr>'+(srows||'<tr><td colspan="4">—</td></tr>')+'<tr><td><b>الإجمالي</b></td><td><b>'+fmt(buy,0)+'</b></td><td><b>'+fmt(sell,0)+'</b></td><td><b>'+fmt(net,0)+'</b></td></tr>'}
+$('tradeKpi').innerHTML=kpi([[fmt(buy,0)+' ج','🛒 إجمالي اللي اشتريته (دفعته)'],[fmt(sell,0)+' ج','💰 إجمالي اللي بعته (قبضته)'],[fmt(net,0)+' ج',net>=0?'الصافي (قبضت أكتر ما دفعت)':'الصافي بالسالب (دفعت أكتر ما قبضت)']]);
+var srows=Object.keys(by).map(k=>'<tr><td>'+esc(k)+'</td><td>'+fmt(by[k].buy,0)+' ج</td><td>'+fmt(by[k].sell,0)+' ج</td><td><b>'+fmt(by[k].sell-by[k].buy,0)+' ج</b></td></tr>').join('');
+$('tradeSummary').innerHTML='<tr><th>البند</th><th>اشتريت (جنيه)</th><th>بعت (جنيه)</th><th>الصافي (جنيه)</th></tr>'+(srows||'<tr><td colspan="4">—</td></tr>')+'<tr><td><b>الإجمالي</b></td><td><b>'+fmt(buy,0)+' ج</b></td><td><b>'+fmt(sell,0)+' ج</b></td><td><b>'+fmt(net,0)+' ج</b></td></tr>'}
 
 var DEFVACC=[
 {age:1,name:'تحصين المعمل / الاستلام (حسب مصدر الكتكوت)',route:'حسب المعمل — سجّل اللي اتعمل فعلاً',done:false,doneDate:''},
@@ -304,7 +317,7 @@ $('strain').innerHTML=DATA.breeds.map(b=>'<option>'+b.ar+' ('+b.en+')</option>')
 $('refSel').innerHTML=Object.keys(DATA.ref).map(k=>'<option>'+k+'</option>').join('');
 ['farm','strain','start','chicks','chickPrice','sackKg'].forEach(i=>{if(S[i])$(i).value=S[i]});
 Object.keys(S.cycle).forEach(i=>{if($(i))$(i).value=S.cycle[i]});
-$('dDate').value=new Date().toISOString().slice(0,10);$('tDate').value=new Date().toISOString().slice(0,10);
+$('dDate').value=new Date().toISOString().slice(0,10);$('bDate').value=new Date().toISOString().slice(0,10);$('sDate').value=new Date().toISOString().slice(0,10);
 
 var PRICES=null;
 function tempRange(age){if(age<=3)return[32,34];if(age<=7)return[30,32];if(age<=14)return[28,30];if(age<=21)return[26,28];if(age<=28)return[24,26];return[22,24]}
