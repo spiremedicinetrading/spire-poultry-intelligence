@@ -25,6 +25,7 @@ tr:nth-child(even) td{background:#f4faf5}.wrap{overflow-x:auto}
 .note{background:var(--warn);border-radius:8px;padding:10px;font-size:13px;margin:10px 0}
 .breed{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}.breed b{font-size:17px;color:var(--g900)}
 .breed .en{direction:ltr;text-align:left;color:var(--muted);font-size:12px}.breed p{font-size:13px;margin-top:5px}
+.good{color:#0F5F2D;font-weight:800}.bad{color:#B91F26;font-weight:800}
 .tag{display:inline-block;background:var(--ok);border-radius:12px;padding:2px 10px;font-size:12px;font-weight:700}
 footer{text-align:center;padding:20px;color:var(--muted);font-size:13px}footer b{color:var(--g700)}
 @media print{nav,.btn,header .p{display:none}}
@@ -46,7 +47,8 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:13px}footer b
 <div><label>تاريخ الاستلام</label><input type="date" id="start" onchange="save()"></div>
 <div><label>عدد الكتاكيت المستلمة</label><input type="number" id="chicks" oninput="save()"></div>
 <div><label>سعر الكتكوت (جنيه)</label><input type="number" step="any" id="chickPrice" oninput="save()"></div>
-</div><div class="note">كل البيانات بتتحفظ على الجهاز (offline) وبتفضل موجودة بعد قفل الصفحة.</div>
+<div><label>وزن شكارة العلف (كجم)</label><input type="number" step="any" id="sackKg" value="50" oninput="save()"></div>
+</div><div class="note">كل البيانات بتتحفظ على الجهاز (من غير نت) وبتفضل موجودة بعد قفل الصفحة.</div>
 <div class="kpi" id="homeKpi"></div></div></section>
 
 <section id="breeds" class="tab"><div class="card"><h2>سلالات التسمين ومراجعها</h2>
@@ -61,18 +63,19 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:13px}footer b
 <div class="grid">
 <div><label>التاريخ</label><input type="date" id="dDate"></div>
 <div><label>العمر (يوم)</label><input type="number" id="dAge"></div>
-<div><label>النافق اليومي</label><input type="number" id="dMort" value="0"></div>
-<div><label>العلف المستهلك (كجم)</label><input type="number" step="any" id="dFeed" value="0"></div>
-<div><label>الوارد علف (كجم)</label><input type="number" step="any" id="dIn" value="0"></div>
+<div><label>نافق اليوم (عدد)</label><input type="number" id="dMort" value="0"></div>
+<div><label>علف اليوم (شكاير)</label><input type="number" step="any" id="dSacks" value="0" oninput="feedPreview()"></div>
+<div><label>علف اليوم (كجم) — بيتحسب لوحده</label><input type="number" step="any" id="dFeed" value="0" readonly></div>
+<div><label>الوارد علف اليوم (شكاير)</label><input type="number" step="any" id="dInSacks" value="0"></div>
 <div><label>سحب الكمية / متوسط الوزن (جم)</label><input type="number" step="any" id="dWeight"></div>
 <div><label>درجة الحرارة (°م)</label><input type="number" step="any" id="dTemp"></div>
-<div><label>الأدوية المقدمة</label><input id="dMeds" placeholder="اسم الدواء / الجرعة"></div>
-<div><label>برنامج التحصينات</label><input id="dVacc" placeholder="التحصين اليوم"></div>
+<div><label>الأدوية المقدمة اليوم</label><input id="dMeds" placeholder="اكتب الدواء اللي اديته النهاردة"></div>
+<div><label>التحصينات اليوم</label><input id="dVacc" placeholder="اكتب التحصين اللي اديته النهاردة"></div>
 </div>
 <button class="btn" onclick="addDay()">إضافة اليوم</button>
 <button class="btn gold" onclick="window.print()">طباعة السجل</button>
 <div class="wrap" style="margin-top:12px"><table id="dailyTable"></table></div>
-<div class="kpi" id="dailyKpi" style="margin-top:12px"></div></div></section>
+<h3 style="margin-top:14px">إجماليات السجل</h3><div class="kpi" id="dailyKpi" style="margin-top:8px"></div><div class="note" id="fcrNote"></div></div></section>
 
 <section id="cycle" class="tab"><div class="card"><h2>حساب دورة التسمين كاملة</h2>
 <h3>المصاريف</h3><div class="grid">
@@ -93,7 +96,7 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:13px}footer b
 
 <section id="report" class="tab"><div class="card"><h2>التقرير النهائي للدورة</h2>
 <div id="reportBody"></div>
-<button class="btn gold" onclick="window.print()">طباعة / حفظ PDF</button>
+<button class="btn gold" onclick="window.print()">طباعة / حفظ ملف</button>
 <button class="btn red" onclick="if(confirm('مسح كل بيانات الدورة؟')){localStorage.removeItem(K);location.reload()}">دورة جديدة (مسح البيانات)</button>
 </div></section>
 </main>
@@ -105,8 +108,12 @@ function $(i){return document.getElementById(i)}function num(i){return parseFloa
 function fmt(n,d){return (n||0).toLocaleString('ar-EG',{maximumFractionDigits:d==null?2:d})}
 function tab(b,id){document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
 document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));$(id).classList.add('on');render()}
-function save(){['farm','strain','start','chicks','chickPrice'].forEach(i=>S[i]=$(i).value);
+function save(){['farm','strain','start','chicks','chickPrice','sackKg'].forEach(i=>S[i]=$(i).value);
 localStorage.setItem(K,JSON.stringify(S));render()}
+var REFMAP={'روس 308':'Aviagen | Ross 308 / 308 FF (2022) | As-hatched','إنديان ريفر':'Aviagen | Indian River (2022) | As-hatched','أربور إيكرز بلس':'Aviagen | Arbor Acres Plus (2022) | As-hatched','كوب 500':'Cobb-Vantress | Cobb 500 (2022) | As-hatched','دقي 4':'Egypt local (research) | Dokki-4 | As-hatched','مندرة':'Egypt local (research) | Mandarah | As-hatched','إنشاص':'Egypt local (research) | Inshas (Anshas) | As-hatched','السلام':'Egypt local (research) | El-Salam (Al-Salam) | As-hatched','هابرد إيفيشنسي بلس':'Hubbard | Efficiency Plus (V-2026-01) | As-hatched'};
+function sackKg(){return parseFloat(S.sackKg)||parseFloat($('sackKg').value)||50}
+function feedPreview(){$('dFeed').value=(num('dSacks')*sackKg())||0}
+function targetFcr(age){var ar=(S.strain||'').split(' (')[0],k=REFMAP[ar];if(!k||!DATA.ref[k])return null;var r=DATA.ref[k][String(age)];return r&&r.fcr?r.fcr:null}
 function totals(){var m=0,f=0,inn=0;S.days.forEach(d=>{m+=+d.mort||0;f+=+d.feed||0;inn+=+d.inn||0});
 var chicks=parseFloat(S.chicks)||0,alive=chicks-m,last=S.days[S.days.length-1];
 var w=last&&last.weight?+last.weight/1000:0;
@@ -118,19 +125,22 @@ $('breedList').innerHTML=DATA.breeds.filter(b=>!q||b.ar.includes(q)||b.en.toLowe
 function renderRef(){var t=DATA.ref[$('refSel').value];if(!t)return;
 var rows=Object.keys(t).sort((a,b)=>a-b).map(d=>{var r=t[d];
 return '<tr><td>'+d+'</td><td>'+(r.bw??'—')+'</td><td>'+(r.gain??'—')+'</td><td>'+(r.intake??'—')+'</td><td>'+(r.cum??'—')+'</td><td>'+(r.fcr??'—')+'</td></tr>'}).join('');
-$('refTable').innerHTML='<tr><th>العمر (يوم)</th><th>الوزن (جم)</th><th>الزيادة اليومية (جم)</th><th>العلف اليومي (جم)</th><th>العلف التراكمي (جم)</th><th>معامل التحويل FCR</th></tr>'+rows}
-function addDay(){var d={date:$('dDate').value,age:num('dAge'),mort:num('dMort'),feed:num('dFeed'),inn:num('dIn'),
+$('refTable').innerHTML='<tr><th>العمر (يوم)</th><th>الوزن (جم)</th><th>الزيادة اليومية (جم)</th><th>العلف اليومي (جم)</th><th>العلف التراكمي (جم)</th><th>معامل التحويل الغذائي</th></tr>'+rows}
+function addDay(){feedPreview();var d={date:$('dDate').value,age:num('dAge'),mort:num('dMort'),sacks:num('dSacks'),feed:num('dFeed'),inn:num('dInSacks')*sackKg(),innSacks:num('dInSacks'),
 weight:num('dWeight'),temp:$('dTemp').value,meds:$('dMeds').value,vacc:$('dVacc').value};
 if(!d.date){alert('اكتب التاريخ');return}
 S.days.push(d);S.days.sort((a,b)=>a.date<b.date?-1:1);localStorage.setItem(K,JSON.stringify(S));render()}
 function delDay(i){S.days.splice(i,1);localStorage.setItem(K,JSON.stringify(S));render()}
-function renderDaily(){var cm=0,cf=0;
-var rows=S.days.map((d,i)=>{cm+=+d.mort||0;cf+=+d.feed||0;
-return '<tr><td>'+d.date+'</td><td>'+d.age+'</td><td>'+d.mort+'</td><td>'+cm+'</td><td>'+fmt(d.feed)+'</td><td>'+fmt(cf)+'</td><td>'+fmt(d.inn)+'</td><td>'+(d.weight||'—')+'</td><td>'+(d.temp||'—')+'</td><td>'+(d.meds||'—')+'</td><td>'+(d.vacc||'—')+'</td><td><button onclick="delDay('+i+')">✕</button></td></tr>'}).join('');
-$('dailyTable').innerHTML='<tr><th>التاريخ</th><th>العمر</th><th>النافق</th><th>إجمالي النافق</th><th>العلف المستهلك (كجم)</th><th>إجمالي العلف (كجم)</th><th>الوارد (كجم)</th><th>سحب الكمية/الوزن (جم)</th><th>الحرارة</th><th>الأدوية المقدمة</th><th>التحصينات</th><th></th></tr>'+rows;
-var t=totals();
-$('dailyKpi').innerHTML=kpi([[fmt(t.alive,0),'الطيور الحية'],[fmt(t.mort,0),'إجمالي النافق'],[fmt(t.mortPct,1)+'%','نسبة النافق'],[fmt(t.feed,0)+' كجم','إجمالي العلف'],[t.fcr?fmt(t.fcr,2):'—','معامل التحويل FCR']]);
-$('homeKpi').innerHTML=kpi([[fmt(t.alive,0),'الطيور الحية'],[t.age||'—','العمر (يوم)'],[fmt(t.mortPct,1)+'%','نسبة النافق'],[t.fcr?fmt(t.fcr,2):'—','FCR']])}
+function renderDaily(){var cm=0,cf=0,chicks=parseFloat(S.chicks)||0;
+var rows=S.days.map((d,i)=>{cm+=+d.mort||0;cf+=+d.feed||0;var alive=chicks-cm;
+var fcr=(alive>0&&d.weight)?cf/(alive*(+d.weight/1000)):0,tgt=targetFcr(d.age);
+var cmp='—';if(fcr&&tgt){var diff=fcr-tgt;cmp=diff<=0?'<span class="good">أحسن من هدف السلالة بـ '+fmt(Math.abs(diff),2)+'</span>':'<span class="bad">أعلى من هدف السلالة بـ '+fmt(diff,2)+'</span>'}
+return '<tr><td>'+d.date+'</td><td>'+d.age+'</td><td>'+d.mort+'</td><td><b>'+cm+'</b></td><td>'+fmt(d.sacks||0)+'</td><td>'+fmt(d.feed)+'</td><td><b>'+fmt(cf)+'</b></td><td>'+fmt(d.innSacks||0)+'</td><td>'+(d.weight||'—')+'</td><td>'+(d.temp||'—')+'</td><td>'+(fcr?fmt(fcr,2):'—')+'</td><td>'+(tgt?fmt(tgt,2):'—')+'</td><td>'+cmp+'</td><td>'+(d.meds||'—')+'</td><td>'+(d.vacc||'—')+'</td><td><button onclick="delDay('+i+')">✕</button></td></tr>'}).join('');
+$('dailyTable').innerHTML='<tr><th>التاريخ</th><th>العمر (يوم)</th><th>نافق اليوم</th><th>إجمالي النافق</th><th>علف اليوم (شكاير)</th><th>علف اليوم (كجم)</th><th>إجمالي العلف (كجم)</th><th>الوارد (شكاير)</th><th>متوسط الوزن (جم)</th><th>الحرارة (°م)</th><th>معامل التحويل الغذائي</th><th>هدف السلالة</th><th>المقارنة بالسلالة</th><th>الأدوية المقدمة</th><th>التحصينات</th><th></th></tr>'+rows;
+var t=totals(),tgt=targetFcr(t.age);
+$('dailyKpi').innerHTML=kpi([[fmt(t.alive,0),'الطيور الحية'],[fmt(t.mort,0),'إجمالي النافق'],[fmt(t.mortPct,1)+'%','نسبة النافق'],[fmt(t.feed,0)+' كجم','إجمالي العلف اللي اتاكل'],[fmt(t.feed/sackKg(),1)+' شكارة','إجمالي العلف بالشكاير'],[t.fcr?fmt(t.fcr,2):'—','معامل التحويل الغذائي'],[tgt?fmt(tgt,2):'—','هدف السلالة لعمر '+t.age+' يوم']]);
+$('fcrNote').innerHTML=(t.fcr&&tgt)?(t.fcr<=tgt?'<span class="good">معامل التحويل أحسن من هدف السلالة ('+fmt(t.fcr,2)+' مقابل '+fmt(tgt,2)+')</span>':'<span class="bad">معامل التحويل أعلى من هدف السلالة ('+fmt(t.fcr,2)+' مقابل '+fmt(tgt,2)+') — راجع العلف والوزن والنافق</span>'):'معامل التحويل الغذائي بيتحسب لوحده من إجمالي العلف ÷ (الطيور الحية × متوسط الوزن)، وبيتقارن بهدف السلالة لما السلالة ليها جدول أهداف محمّل ويكون متوسط الوزن مكتوب.';
+$('homeKpi').innerHTML=kpi([[fmt(t.alive,0),'الطيور الحية'],[t.age||'—','العمر (يوم)'],[fmt(t.mortPct,1)+'%','نسبة النافق'],[t.fcr?fmt(t.fcr,2):'—','معامل التحويل الغذائي']])}
 function kpi(a){return a.map(x=>'<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('')}
 function calc(){var ids=['cChick','cFeedTon','cFeedPrice','cMed','cGas','cRent','cLabor','cMisc','cSold','cAvgW','cSellPrice'];
 ids.forEach(i=>S.cycle[i]=$(i).value);localStorage.setItem(K,JSON.stringify(S));renderCycle()}
@@ -145,7 +155,7 @@ return{costs:costs,total:total,sold:sold,kg:kg,revenue:revenue,profit:profit,fcr
 perBird:sold?total/sold:0,perKg:kg?total/kg:0,mortPct:t.mortPct}}
 function renderCycle(){var r=cycleCalc(),names={chick:'كتكوت',feed:'علف',med:'علاج وتحصينات',gas:'غاز / تدفئة',rent:'إيجار',labor:'عمالة',misc:'نثريات'};
 $('cycleKpi').innerHTML=kpi([[fmt(r.total,0)+' ج','إجمالي التكلفة'],[fmt(r.revenue,0)+' ج','إجمالي البيع'],
-[fmt(r.profit,0)+' ج',r.profit>=0?'صافي الربح':'الخسارة'],[r.fcr?fmt(r.fcr,2):'—','معامل التحويل FCR'],
+[fmt(r.profit,0)+' ج',r.profit>=0?'صافي الربح':'الخسارة'],[r.fcr?fmt(r.fcr,2):'—','معامل التحويل الغذائي'],
 [fmt(r.perKg,2)+' ج','تكلفة الكيلو'],[fmt(r.perBird,2)+' ج','تكلفة الطائر']]);
 $('cycleDetail').innerHTML='<div class="wrap"><table><tr><th>البند</th><th>القيمة (جنيه)</th><th>% من التكلفة</th></tr>'+
 Object.keys(names).map(k=>'<tr><td>'+names[k]+'</td><td>'+fmt(r.costs[k],0)+'</td><td>'+(r.total?fmt(r.costs[k]/r.total*100,1):0)+'%</td></tr>').join('')+
@@ -156,7 +166,7 @@ $('reportBody').innerHTML='<p><b>المزرعة:</b> '+(S.farm||'—')+' | <b>ا
 function render(){renderDaily();renderCycle()}
 $('strain').innerHTML=DATA.breeds.map(b=>'<option>'+b.ar+' ('+b.en+')</option>').join('');
 $('refSel').innerHTML=Object.keys(DATA.ref).map(k=>'<option>'+k+'</option>').join('');
-['farm','strain','start','chicks','chickPrice'].forEach(i=>{if(S[i])$(i).value=S[i]});
+['farm','strain','start','chicks','chickPrice','sackKg'].forEach(i=>{if(S[i])$(i).value=S[i]});
 Object.keys(S.cycle).forEach(i=>{if($(i))$(i).value=S.cycle[i]});
 $('dDate').value=new Date().toISOString().slice(0,10);
 renderBreeds();renderRef();render();
