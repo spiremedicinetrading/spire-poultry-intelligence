@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-15T07:32:26+02:00",
+ "updated_at": "2026-12-15T09:39:17+02:00",
  "date": "2026-12-15",
  "sources": [
   "دواجن توداي",
@@ -12,7 +12,7 @@
  },
  "meat": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-15T07:32:26+02:00",
+  "updated_at": "2026-12-15T09:39:17+02:00",
   "items": [
    {
     "name": "الفراخ البيضاء",
@@ -96,7 +96,7 @@
  },
  "eggs": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-15T07:32:26+02:00",
+  "updated_at": "2026-12-15T09:39:17+02:00",
   "items": [
    {
     "name": "البيض الأبيض",
@@ -180,7 +180,7 @@
  },
  "feed": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-15T07:32:26+02:00",
+  "updated_at": "2026-12-15T09:39:17+02:00",
   "companies": [
    {
     "name": "الايمان",
@@ -394,26 +394,26 @@
   "raw_materials": [
    {
     "name": "ذرة أرجنتيني",
-    "price": 14500,
+    "price": 14900,
     "unit": "طن",
-    "change": null,
-    "change_dir": "same",
+    "change": 400,
+    "change_dir": "up",
     "prev": 14500
    },
    {
     "name": "ذرة برازيلي",
-    "price": 14500,
+    "price": 14900,
     "unit": "طن",
-    "change": null,
-    "change_dir": "same",
+    "change": 400,
+    "change_dir": "up",
     "prev": 14500
    },
    {
     "name": "ذرة اوكراني",
-    "price": 15000,
+    "price": 15400,
     "unit": "طن",
-    "change": null,
-    "change_dir": "same",
+    "change": 400,
+    "change_dir": "up",
     "prev": 15000
    },
    {
@@ -445,7 +445,7 @@
  },
  "chicks": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-15T07:32:26+02:00",
+  "updated_at": "2026-12-15T09:39:17+02:00",
   "companies": [
    {
     "name": "القاهره",
