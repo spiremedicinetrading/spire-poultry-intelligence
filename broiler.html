@@ -52,16 +52,24 @@ tr:nth-child(even) td{background:#f4faf5}.wrap{overflow-x:auto}
 <button onclick="tab(this,'report')">التقرير النهائي</button>
 <button onclick="tab(this,'compare')">مقارنة الدورات</button>
 </nav>
-<div class="selbar"><div class="grid">
-<div><label>🏠 المزرعة</label><select id="farmSel" onchange="switchFarm(this.value)"></select></div>
-<div><label>🐣 الدورة</label><select id="cycleSel" onchange="switchCycle(this.value)"></select></div>
-</div><div class="btns">
-<button class="btn gold" onclick="addFarm()">➕ مزرعة جديدة</button>
-<button class="btn gold" onclick="addCycle()">➕ دورة جديدة</button>
-<button class="btn" id="archiveBtn" onclick="toggleArchive()">📦 إنهاء الدورة وأرشفتها</button>
-<button class="btn gold" onclick="renameFarm()">✏️ تعديل اسم المزرعة</button>
+<div class="selbar">
+<div class="note" style="margin:0 0 10px"><b>إيه الفرق بين العنبر والدورة؟</b><br>
+🏠 <b>المزرعة / العنبر</b> = المكان الثابت (مثال: عنبر ١، عنبر ٢).<br>
+🐣 <b>الدورة</b> = قطيع واحد جوه العنبر من يوم استلام الكتاكيت لحد البيع (مثال: دورة الشتا).<br>
+العنبر الواحد ممكن يكون فيه دورات كتير ورا بعض، وكل دورة أرقامها لوحدها: السجل اليومي والمشتريات والمصاريف والحسابات. لما تبدل العنبر أو الدورة، كل الشاشات بتتغير لأرقام المختار بس، ولما ترجع بتلاقي أرقامك زي ما هي.</div>
+<div class="grid">
+<div><label>١) اختار المزرعة / العنبر 🏠</label><select id="farmSel" onchange="switchFarm(this.value)"></select></div>
+<div><label>٢) اختار الدورة جوه العنبر ده 🐣</label><select id="cycleSel" onchange="switchCycle(this.value)"></select></div>
+</div>
+<div style="color:#fff;font-weight:800;margin-top:10px">🏠 إدارة العنبر:</div><div class="btns">
+<button class="btn gold" onclick="addFarm()">➕ عنبر جديد</button>
+<button class="btn gold" onclick="renameFarm()">✏️ تعديل اسم العنبر</button>
+<button class="btn red" onclick="deleteFarm()">🗑️ حذف العنبر</button>
+</div>
+<div style="color:#fff;font-weight:800;margin-top:8px">🐣 إدارة الدورة:</div><div class="btns">
+<button class="btn gold" onclick="addCycle()">➕ دورة جديدة في العنبر ده</button>
 <button class="btn gold" onclick="renameCycle()">✏️ تعديل اسم الدورة</button>
-<button class="btn red" onclick="deleteFarm()">🗑️ حذف المزرعة</button>
+<button class="btn" id="archiveBtn" onclick="toggleArchive()">📦 إنهاء الدورة وأرشفتها</button>
 <button class="btn red" onclick="deleteCycle()">🗑️ حذف الدورة</button>
 </div><div id="selInfo" style="color:#fff;font-size:13px;margin-top:8px"></div></div>
 <main>
