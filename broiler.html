@@ -127,7 +127,8 @@ table{font-size:11px}.wrap{overflow:visible}th,td{padding:4px 3px}
 <h3 class="noprint" style="margin-top:16px">إضافة تحصين للجدول</h3><div class="grid noprint">
 <div><label>العمر (يوم)</label><input type="number" id="vAge" min="1"></div>
 <div><label>اسم التحصين</label><input id="vName" placeholder="مثال: تحصين جمبورو"></div>
-<div><label>طريقة الإعطاء / ملاحظة</label><input id="vRoute" placeholder="مثال: مية الشرب / رش / تقطير"></div>
+<div><label>طريقة الإعطاء — اختار</label><select id="vRouteSel"><option>مياه شرب</option><option>رش</option><option>تقطير عين</option><option>حقن</option><option>وخز جناح</option><option>أخرى</option></select></div>
+<div><label>أو اكتبها بكلامك</label><input id="vRoute" placeholder="اكتب طريقة الإعطاء بنفسك لو اخترت أخرى أو عايز توضيح"></div>
 </div>
 <button class="btn" onclick="addVacc()">إضافة للجدول</button>
 <button class="btn gold" onclick="resetVacc()">رجوع للجدول المقترح</button>
@@ -316,13 +317,20 @@ $('tradeSummary').innerHTML='<tr><th>البند</th><th>اشتريت (جنيه)<
 
 var DEFVACC=[
 {age:1,name:'تحصين المعمل / الاستلام (حسب مصدر الكتكوت)',route:'حسب المعمل — سجّل اللي اتعمل فعلاً',done:false,doneDate:''},
-{age:6,name:'نيوكاسل + التهاب شعبي (Hitchner B1 + IB)',route:'رش أو تقطير — حسب برنامج الطبيب',done:false,doneDate:''},
-{age:11,name:'جمبورو (IBD) — جرعة أولى',route:'مية الشرب — حسب برنامج الطبيب',done:false,doneDate:''},
-{age:15,name:'جمبورو (IBD) — جرعة منشطة',route:'مية الشرب — حسب برنامج الطبيب',done:false,doneDate:''},
-{age:18,name:'التهاب شعبي (IB) — منشط',route:'رش أو مية الشرب — حسب برنامج الطبيب',done:false,doneDate:''},
-{age:22,name:'نيوكاسل (Lasota / Clone) — منشط',route:'مية الشرب — حسب برنامج الطبيب',done:false,doneDate:''},
-{age:28,name:'نيوكاسل — منشط أخير قبل البيع',route:'مية الشرب — حسب برنامج الطبيب',done:false,doneDate:''}
+{age:6,name:'نيوكاسل + التهاب شعبي (Hitchner B1 + IB)',route:'تقطير عين',done:false,doneDate:''},
+{age:11,name:'جمبورو (IBD) — جرعة أولى',route:'مياه شرب',done:false,doneDate:''},
+{age:15,name:'جمبورو (IBD) — جرعة منشطة',route:'مياه شرب',done:false,doneDate:''},
+{age:18,name:'التهاب شعبي (IB) — منشط',route:'رش',done:false,doneDate:''},
+{age:22,name:'نيوكاسل (Lasota / Clone) — منشط',route:'مياه شرب',done:false,doneDate:''},
+{age:28,name:'نيوكاسل — منشط أخير قبل البيع',route:'مياه شرب',done:false,doneDate:''}
 ];
+var VROUTES=['مياه شرب','رش','تقطير عين','حقن','وخز جناح','أخرى'];
+function routeCell(v,i){var cur=v.route||'',isStd=VROUTES.includes(cur)&&cur!=='أخرى';
+var opts=VROUTES.map(r=>'<option'+((isStd?cur:'أخرى')===r?' selected':'')+'>'+r+'</option>').join('');
+return '<select style="min-width:130px" onchange="editVaccRouteSel('+i+',this)">'+opts+'</select>'
++'<input value="'+escV(isStd?'':cur)+'" placeholder="أو اكتبها بكلامك" style="min-width:150px;margin-top:6px" onchange="editVacc('+i+',\'route\',this.value)">';
+}
+function editVaccRouteSel(i,sel){if(sel.value==='أخرى'){var inp=sel.parentElement.querySelector('input');if(inp){inp.focus();if(inp.value.trim())editVacc(i,'route',inp.value.trim())}return}editVacc(i,'route',sel.value)}
 function vaccList(){if(!Array.isArray(S.vacc))S.vacc=JSON.parse(JSON.stringify(DEFVACC));return S.vacc}
 function todayStr(){return new Date().toISOString().slice(0,10)}
 function currentAge(){if(S.start){var d=Math.floor((new Date(todayStr())-new Date(S.start))/864e5)+1;if(d>0)return d}
@@ -333,8 +341,8 @@ function saveVacc(){persist();render()}
 function editVacc(i,f,v){var x=vaccList()[i];x[f]=(f==='age'?parseFloat(v)||0:v);if(f==='doneDate')x.done=!!v;saveVacc()}
 function delVacc(i){if(confirm('حذف التحصين ده من الجدول؟')){vaccList().splice(i,1);saveVacc()}}
 function addVacc(){var age=num('vAge'),name=$('vName').value.trim();if(!age||!name){alert('اكتب العمر واسم التحصين');return}
-vaccList().push({age:age,name:name,route:$('vRoute').value.trim(),done:false,doneDate:''});
-$('vAge').value='';$('vName').value='';$('vRoute').value='';saveVacc()}
+vaccList().push({age:age,name:name,route:$('vRoute').value.trim()||$('vRouteSel').value,done:false,doneDate:''});
+$('vAge').value='';$('vName').value='';$('vRoute').value='';$('vRouteSel').selectedIndex=0;saveVacc()}
 function resetVacc(){if(confirm('رجوع للجدول المقترح؟ التعديلات وعلامات «اتعمل» هتتمسح.')){S.vacc=JSON.parse(JSON.stringify(DEFVACC));saveVacc()}}
 function toggleVacc(i){var v=vaccList()[i],today=todayStr();
 if(!v.done){v.done=true;v.doneDate=today;
@@ -352,7 +360,7 @@ function renderVacc(){var list=vaccList().map((v,i)=>({v:v,i:i})).sort((a,b)=>a.
 var rows=list.map(x=>{var v=x.v,st=vaccStatus(v),due=vaccDueDate(v.age);
 return '<tr><td><input type="number" min="1" value="'+v.age+'" style="min-width:64px" onchange="editVacc('+x.i+',\'age\',this.value)"></td>'
 +'<td><input value="'+escV(v.name)+'" style="min-width:190px" onchange="editVacc('+x.i+',\'name\',this.value)"></td>'
-+'<td><input value="'+escV(v.route)+'" style="min-width:170px" onchange="editVacc('+x.i+',\'route\',this.value)"></td>'
++'<td>'+routeCell(v,x.i)+'</td>'
 +'<td>'+(due||'—')+'</td><td class="'+st[1]+'"><b>'+st[0]+'</b></td>'
 +'<td><button class="btn '+(v.done?'gold':'')+'" style="padding:8px 12px" onclick="toggleVacc('+x.i+')">'+(v.done?'إلغاء «اتعمل»':'علّم إنه اتعمل ✅')+'</button></td>'
 +'<td><input type="date" value="'+(v.doneDate||'')+'" style="min-width:140px" onchange="editVacc('+x.i+',\'doneDate\',this.value)"></td><td class="rowbtns"><button class="del" onclick="delVacc('+x.i+')">🗑️ حذف</button></td></tr>'}).join('');
