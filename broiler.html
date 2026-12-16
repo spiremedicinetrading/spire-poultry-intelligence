@@ -16,6 +16,7 @@ main{max-width:1100px;margin:0 auto;padding:14px}.tab{display:none}.tab.on{displ
 label{font-size:13px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px}
 input,select,textarea{width:100%;padding:12px;border:1.5px solid #BFD8C2;border-radius:10px;background:var(--input);font-size:16px;font-family:inherit;color:var(--g900);font-weight:700}input[type=number]{color:var(--g700);font-variant-numeric:tabular-nums;letter-spacing:.3px}input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-color:var(--g600);background:#FFFDF2}td b,.kpi b{font-variant-numeric:tabular-nums}td b{color:var(--g700)}.selbar{position:sticky;top:0;z-index:10;background:linear-gradient(135deg,var(--g900),var(--g800));padding:12px 14px;box-shadow:0 4px 14px rgba(6,38,26,.25)}.selbar .grid{grid-template-columns:1fr 1fr}.selbar label{color:var(--gold);font-size:14px}.selbar select{background:#FFFDF2;border-color:var(--gold);color:var(--g900);font-size:16px}.selbar .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.selbar .btn{flex:1;min-width:120px;margin:0;padding:11px 8px}@media(max-width:640px){main{padding:10px}.card{padding:14px;border-radius:14px}header h1{font-size:23px}.grid{grid-template-columns:1fr 1fr}.kpi{grid-template-columns:1fr 1fr}.kpi b{font-size:19px}nav button{font-size:14px;padding:12px 10px}}
 .btn{background:var(--g700);color:#fff;border:0;border-radius:9px;padding:12px 20px;font-size:15px;font-weight:800;cursor:pointer;margin:6px 0 0 6px}
+.rowbtns{white-space:nowrap}.rowbtns button{border:0;border-radius:7px;padding:7px 10px;margin:2px;font-weight:800;cursor:pointer;font-family:inherit}.rowbtns .ed{background:var(--gold);color:#06261A}.rowbtns .del{background:var(--red);color:#fff}
 .btn.gold{background:var(--gold);color:#06261A}.btn.red{background:var(--red)}
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .kpi div{background:linear-gradient(135deg,var(--g900),var(--g700));color:#fff;border-radius:12px;padding:14px;text-align:center}
@@ -58,6 +59,10 @@ tr:nth-child(even) td{background:#f4faf5}.wrap{overflow-x:auto}
 <button class="btn gold" onclick="addFarm()">➕ مزرعة جديدة</button>
 <button class="btn gold" onclick="addCycle()">➕ دورة جديدة</button>
 <button class="btn" id="archiveBtn" onclick="toggleArchive()">📦 إنهاء الدورة وأرشفتها</button>
+<button class="btn gold" onclick="renameFarm()">✏️ تعديل اسم المزرعة</button>
+<button class="btn gold" onclick="renameCycle()">✏️ تعديل اسم الدورة</button>
+<button class="btn red" onclick="deleteFarm()">🗑️ حذف المزرعة</button>
+<button class="btn red" onclick="deleteCycle()">🗑️ حذف الدورة</button>
 </div><div id="selInfo" style="color:#fff;font-size:13px;margin-top:8px"></div></div>
 <main>
 
@@ -94,7 +99,9 @@ tr:nth-child(even) td{background:#f4faf5}.wrap{overflow-x:auto}
 <div><label>الأدوية المقدمة اليوم</label><input id="dMeds" placeholder="اكتب الدواء اللي اديته النهاردة"></div>
 <div><label>التحصينات اليوم</label><input id="dVacc" placeholder="اكتب التحصين اللي اديته النهاردة"></div>
 </div>
-<button class="btn" onclick="addDay()">إضافة اليوم</button>
+<button class="btn" id="dayBtn" onclick="addDay()">➕ إضافة اليوم</button>
+<button class="btn red" id="dayCancel" style="display:none" onclick="cancelEditDay()">إلغاء التعديل</button>
+<div class="note">كل يوم في الجدول تحت ليه زرار <b>✏️ تعديل</b> و<b>🗑️ حذف</b>. وعمود <b>الباقي من العلف</b> بيتحسب لوحده في نفس الجدول: إجمالي الوارد ناقص إجمالي اللي اتاكل لحد اليوم ده.</div>
 <button class="btn gold" onclick="window.print()">طباعة السجل</button>
 <div class="wrap" style="margin-top:12px"><table id="dailyTable"></table></div>
 <h3 style="margin-top:14px">إجماليات السجل</h3><div class="kpi" id="dailyKpi" style="margin-top:8px"></div><div class="note" id="fcrNote"></div><h3 style="margin-top:14px">منحنى الوزن مقارنة بهدف السلالة</h3><div id="weightChart"></div><h3 style="margin-top:14px">العلف المتبقي هيكفي كام يوم؟</h3><div class="kpi" id="feedDaysKpi"></div></div></section>
@@ -125,7 +132,7 @@ tr:nth-child(even) td{background:#f4faf5}.wrap{overflow-x:auto}
 <div><label>الوحدة</label><input id="bUnit" placeholder="مثال: شكارة"></div>
 <div><label>سعر الوحدة (جنيه)</label><input type="number" step="any" id="bPrice" placeholder="مثال: 1100" oninput="tradePreview2('b')"></div>
 <div><label>الإجمالي (جنيه) — بيتحسب لوحده</label><input type="number" step="any" id="bTotal" value="0" readonly></div>
-</div><button class="btn" onclick="addTrade2('شراء','b')">➕ سجّل اللي اشتريته</button>
+</div><button class="btn" id="bBtn" onclick="addTrade2('شراء','b')">➕ سجّل اللي اشتريته</button><button class="btn red" id="bCancel" style="display:none" onclick="cancelEditTrade('b')">إلغاء التعديل</button>
 <div class="wrap" style="margin-top:12px"><table id="buyTable"></table></div>
 <h3>💰 بعت إيه؟ (فلوس قبضتها)</h3><div class="grid">
 <div><label>التاريخ</label><input type="date" id="sDate"></div>
@@ -135,7 +142,7 @@ tr:nth-child(even) td{background:#f4faf5}.wrap{overflow-x:auto}
 <div><label>الوحدة</label><input id="sUnit" placeholder="مثال: طائر / نقلة"></div>
 <div><label>سعر الوحدة (جنيه)</label><input type="number" step="any" id="sPrice" placeholder="مثال: 160" oninput="tradePreview2('s')"></div>
 <div><label>الإجمالي (جنيه) — بيتحسب لوحده</label><input type="number" step="any" id="sTotal" value="0" readonly></div>
-</div><button class="btn gold" onclick="addTrade2('بيع','s')">➕ سجّل اللي بعته</button>
+</div><button class="btn gold" id="sBtn" onclick="addTrade2('بيع','s')">➕ سجّل اللي بعته</button><button class="btn red" id="sCancel" style="display:none" onclick="cancelEditTrade('s')">إلغاء التعديل</button>
 <div class="wrap" style="margin-top:12px"><table id="sellTable"></table></div>
 <h3>الصافي لكل بند</h3><div class="wrap"><table id="tradeSummary"></table></div>
 <button class="btn gold" onclick="window.print()">طباعة</button></div>
@@ -160,7 +167,7 @@ tr:nth-child(even) td{background:#f4faf5}.wrap{overflow-x:auto}
 <div><label>عدد الطيور الحية للبيع — بيتحسب لوحده</label><input type="number" id="cSold" readonly></div>
 <div><label>متوسط الوزن (كجم) — من آخر سحب كمية</label><input type="number" step="any" id="cAvgW" readonly></div>
 <div><label>سعر كيلو البيع (جنيه)</label><input type="number" step="any" id="cSellPrice" oninput="calc()"></div></div><h3>مرتجع العلف بعد الدورة</h3><div class="grid"><div><label>مرتجع علف (شكاير)</label><input type="number" step="any" id="cReturnSacks" oninput="calc()"></div><div><label>سعر شكارة المرتجع (جنيه)</label><input type="number" step="any" id="cReturnPrice" oninput="calc()"></div><div><label>قيمة المرتجع (جنيه) — بتتحسب لوحدها</label><input type="number" step="any" id="cReturnValue" readonly></div>
-</div><div class="kpi" id="cycleKpi" style="margin-top:14px"></div>
+</div><button class="btn red" onclick="clearExpenses()">🗑️ مسح المصاريف والبيع والمرتجع (تأكيد قبل المسح)</button><div class="note">كل خانات المصاريف والأسعار والبيع والمرتجع قابلة للتعديل في أي وقت — اكتب الرقم الجديد وهيتحسب لوحده.</div><div class="kpi" id="cycleKpi" style="margin-top:14px"></div>
 <div id="cycleDetail" style="margin-top:12px"></div></div></section>
 
 <section id="report" class="tab"><div class="card"><h2>التقرير النهائي للدورة</h2>
@@ -199,7 +206,7 @@ function feedPreview(){$('dFeed').value=(num('dSacks')*sackKg())||0}
 function targetFcr(age){var ar=(S.strain||'').split(' (')[0],k=REFMAP[ar];if(!k||!DATA.ref[k])return null;var r=DATA.ref[k][String(age)];return r&&r.fcr?r.fcr:null}
 function totals(x){x=x||S;x.days=x.days||[];var m=0,f=0,inn=0,wtr=0;x.days.forEach(d=>{m+=+d.mort||0;f+=+d.feed||0;inn+=+d.inn||0;wtr+=+d.water||0});
 var chicks=parseFloat(x.chicks)||0,alive=chicks-m,last=x.days[x.days.length-1];
-var w=last&&last.weight?+last.weight/1000:0;
+var lw=[...x.days].reverse().find(d=>+d.weight>0);var w=lw?+lw.weight/1000:0;
 return{mort:m,feed:f,inn:inn,water:wtr,alive:alive,mortPct:chicks?m/chicks*100:0,
 fcr:(alive&&w)?f/(alive*w):0,age:last?last.age:0,weight:w}}
 function renderBreeds(){var q=$('breedSearch').value.trim();
@@ -209,24 +216,34 @@ function renderRef(){var t=DATA.ref[$('refSel').value];if(!t)return;
 var rows=Object.keys(t).sort((a,b)=>a-b).map(d=>{var r=t[d];
 return '<tr><td>'+d+'</td><td>'+(r.bw??'—')+'</td><td>'+(r.gain??'—')+'</td><td>'+(r.intake??'—')+'</td><td>'+(r.cum??'—')+'</td><td>'+(r.fcr??'—')+'</td></tr>'}).join('');
 $('refTable').innerHTML='<tr><th>العمر (يوم)</th><th>الوزن (جم)</th><th>الزيادة اليومية (جم)</th><th>العلف اليومي (جم)</th><th>العلف التراكمي (جم)</th><th>معامل التحويل الغذائي</th></tr>'+rows}
+var editDayIdx=-1;
+function editDay(i){var d=S.days[i];if(!d)return;editDayIdx=i;
+$('dDate').value=d.date||'';$('dAge').value=d.age??'';$('dMort').value=d.mort||0;$('dSacks').value=d.sacks||0;$('dFeed').value=d.feed||0;$('dInSacks').value=d.innSacks||0;$('dWater').value=d.water||0;$('dWeight').value=d.weight||'';$('dTemp').value=d.temp||'';$('dMeds').value=d.meds||'';$('dVacc').value=d.vacc||'';
+$('dayBtn').textContent='💾 حفظ تعديل يوم '+d.date;$('dayCancel').style.display='inline-block';
+document.querySelector('#daily .card').scrollIntoView({behavior:'smooth'});$('dDate').focus()}
+function cancelEditDay(){editDayIdx=-1;$('dayBtn').textContent='➕ إضافة اليوم';$('dayCancel').style.display='none';
+['dAge','dWeight','dTemp','dMeds','dVacc'].forEach(i=>$(i).value='');['dMort','dSacks','dFeed','dInSacks','dWater'].forEach(i=>$(i).value='0')}
 function addDay(){feedPreview();var d={date:$('dDate').value,age:num('dAge'),mort:num('dMort'),sacks:num('dSacks'),feed:num('dFeed'),inn:num('dInSacks')*sackKg(),innSacks:num('dInSacks'),
 water:num('dWater'),weight:num('dWeight'),temp:$('dTemp').value,meds:$('dMeds').value,vacc:$('dVacc').value};
 if(!d.date){alert('اكتب التاريخ');return}
-S.days.push(d);S.days.sort((a,b)=>a.date<b.date?-1:1);persist();render()}
-function delDay(i){S.days.splice(i,1);persist();render()}
-function renderDaily(){var cm=0,cf=0,cw=0,chicks=parseFloat(S.chicks)||0;
-var rows=S.days.map((d,i)=>{cm+=+d.mort||0;cf+=+d.feed||0;cw+=+d.water||0;var alive=chicks-cm;
+if(editDayIdx>=0&&S.days[editDayIdx]){S.days[editDayIdx]=d;cancelEditDay()}else S.days.push(d);
+S.days.sort((a,b)=>a.date<b.date?-1:1);persist();render()}
+function delDay(i){var d=S.days[i];if(!d)return;
+if(!confirm('حذف سجل يوم '+d.date+' نهائياً؟ الإجماليات والباقي من العلف هيتعدلوا لوحدهم.'))return;
+if(editDayIdx===i)cancelEditDay();S.days.splice(i,1);persist();render()}
+function renderDaily(){var cm=0,cf=0,cw=0,cinn=0,cinnS=0,chicks=parseFloat(S.chicks)||0;
+var rows=S.days.map((d,i)=>{cm+=+d.mort||0;cf+=+d.feed||0;cw+=+d.water||0;cinn+=+d.inn||0;cinnS+=+d.innSacks||0;var alive=chicks-cm,stockKg=cinn-cf,stockSacks=cinnS-(cf/sackKg());
 var fcr=(alive>0&&d.weight)?cf/(alive*(+d.weight/1000)):0,tgt=targetFcr(d.age);
 var cmp='—';if(fcr&&tgt){var diff=fcr-tgt;cmp=diff<=0?'<span class="good">أحسن من هدف السلالة بـ '+fmt(Math.abs(diff),2)+'</span>':'<span class="bad">أعلى من هدف السلالة بـ '+fmt(diff,2)+'</span>'}
-return '<tr><td>'+d.date+'</td><td>'+d.age+'</td><td>'+d.mort+'</td><td><b>'+cm+'</b></td><td>'+fmt(d.sacks||0)+'</td><td>'+fmt(d.feed)+'</td><td><b>'+fmt(cf)+'</b></td><td>'+fmt(d.innSacks||0)+'</td><td>'+fmt(d.water||0)+'</td><td><b>'+fmt(cw)+'</b></td><td>'+(d.weight||'—')+'</td><td>'+(d.temp||'—')+'</td><td>'+(fcr?fmt(fcr,2):'—')+'</td><td>'+(tgt?fmt(tgt,2):'—')+'</td><td>'+cmp+'</td><td>'+(d.meds||'—')+'</td><td>'+(d.vacc||'—')+'</td><td><button onclick="delDay('+i+')">✕</button></td></tr>'}).join('');
-$('dailyTable').innerHTML='<tr><th>التاريخ</th><th>العمر (يوم)</th><th>نافق اليوم</th><th>إجمالي النافق</th><th>علف اليوم (شكاير)</th><th>علف اليوم (كجم)</th><th>إجمالي العلف (كجم)</th><th>الوارد (شكاير)</th><th>مية اليوم (لتر)</th><th>إجمالي المية (لتر)</th><th>متوسط الوزن (جم)</th><th>الحرارة (°م)</th><th>معامل التحويل الغذائي</th><th>هدف السلالة</th><th>المقارنة بالسلالة</th><th>الأدوية المقدمة</th><th>التحصينات</th><th></th></tr>'+rows;
+return '<tr><td>'+esc(d.date)+'</td><td>'+d.age+'</td><td>'+d.mort+'</td><td><b>'+cm+'</b></td><td>'+fmt(d.sacks||0)+'</td><td>'+fmt(d.feed)+'</td><td><b>'+fmt(cf)+'</b></td><td>'+fmt(d.innSacks||0)+'</td><td class="'+(stockKg<0?'bad':'good')+'"><b>'+fmt(stockSacks,1)+' شكارة</b><br>'+fmt(stockKg,0)+' كجم</td><td>'+fmt(d.water||0)+'</td><td><b>'+fmt(cw)+'</b></td><td>'+(d.weight||'—')+'</td><td>'+(d.temp||'—')+'</td><td>'+(fcr?fmt(fcr,2):'—')+'</td><td>'+(tgt?fmt(tgt,2):'—')+'</td><td>'+cmp+'</td><td>'+esc(d.meds||'—')+'</td><td>'+esc(d.vacc||'—')+'</td><td class="rowbtns"><button class="ed" onclick="editDay('+i+')">✏️ تعديل</button><button class="del" onclick="delDay('+i+')">🗑️ حذف</button></td></tr>'}).join('');
+$('dailyTable').innerHTML='<tr><th>التاريخ</th><th>العمر (يوم)</th><th>نافق اليوم</th><th>إجمالي النافق</th><th>علف اليوم (شكاير)</th><th>علف اليوم (كجم)</th><th>إجمالي العلف (كجم)</th><th>الوارد (شكاير)</th><th>الباقي من العلف في المخزن</th><th>مية اليوم (لتر)</th><th>إجمالي المية (لتر)</th><th>متوسط الوزن (جم)</th><th>الحرارة (°م)</th><th>معامل التحويل الغذائي</th><th>هدف السلالة</th><th>المقارنة بالسلالة</th><th>الأدوية المقدمة</th><th>التحصينات</th><th>تعديل / حذف</th></tr>'+rows;
 var t=totals(),tgt=targetFcr(t.age);
-$('dailyKpi').innerHTML=kpi([[fmt(t.alive,0),'الطيور الحية'],[fmt(t.mort,0),'إجمالي النافق'],[fmt(t.mortPct,1)+'%','نسبة النافق'],[fmt(t.feed,0)+' كجم','إجمالي العلف اللي اتاكل'],[fmt(t.feed/sackKg(),1)+' شكارة','إجمالي العلف بالشكاير'],[fmt(t.water,0)+' لتر','إجمالي المية اللي اتشربت'],[t.fcr?fmt(t.fcr,2):'—','معامل التحويل الغذائي'],[tgt?fmt(tgt,2):'—','هدف السلالة لعمر '+t.age+' يوم']]);
+$('dailyKpi').innerHTML=kpi([[fmt(t.alive,0),'الطيور الحية'],[fmt(t.mort,0),'إجمالي النافق'],[fmt(t.mortPct,1)+'%','نسبة النافق'],[fmt(t.feed,0)+' كجم','إجمالي العلف اللي اتاكل'],[fmt(t.feed/sackKg(),1)+' شكارة','إجمالي العلف بالشكاير'],[fmt(t.water,0)+' لتر','إجمالي المية اللي اتشربت'],[fmt((t.inn-t.feed)/sackKg(),1)+' شكارة ('+fmt(t.inn-t.feed,0)+' كجم)','الباقي من العلف في المخزن'],[t.fcr?fmt(t.fcr,2):'—','معامل التحويل الغذائي'],[tgt?fmt(tgt,2):'—','هدف السلالة لعمر '+t.age+' يوم']]);
 $('fcrNote').innerHTML=(t.fcr&&tgt)?(t.fcr<=tgt?'<span class="good">معامل التحويل أحسن من هدف السلالة ('+fmt(t.fcr,2)+' مقابل '+fmt(tgt,2)+')</span>':'<span class="bad">معامل التحويل أعلى من هدف السلالة ('+fmt(t.fcr,2)+' مقابل '+fmt(tgt,2)+') — راجع العلف والوزن والنافق</span>'):'معامل التحويل الغذائي بيتحسب لوحده من إجمالي العلف ÷ (الطيور الحية × متوسط الوزن)، وبيتقارن بهدف السلالة لما السلالة ليها جدول أهداف محمّل ويكون متوسط الوزن مكتوب.';
 $('homeKpi').innerHTML=kpi([[fmt(t.alive,0),'الطيور الحية'],[t.age||'—','العمر (يوم)'],[fmt(t.mortPct,1)+'%','نسبة النافق'],[t.fcr?fmt(t.fcr,2):'—','معامل التحويل الغذائي']])}
 function kpi(a){return a.map(x=>'<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('')}
 function calc(){var ids=['cChick','cFeedTon','cFeedPrice','cMed','cGas','cRent','cLabor','cMisc','cSold','cAvgW','cSellPrice','cReturnSacks','cReturnPrice'];
-ids.forEach(i=>S.cycle[i]=$(i).value);persist();renderCycle()}
+ids.forEach(i=>S.cycle[i]=$(i).value);persist();renderCycle();if(typeof renderCycleTotals==='function')renderCycleTotals();if(typeof renderExpected==='function')renderExpected()}
 function cycleCalc(x){x=x||S;x.cycle=x.cycle||{};var c=x.cycle,g=i=>parseFloat(c[i])||0,t=totals(x);
 var chick=(parseFloat(x.chicks)||0)*(parseFloat(x.chickPrice)||0);
 var feedTon=t.feed/1000,feedCost=feedTon*g('cFeedPrice');
@@ -251,16 +268,23 @@ $('reportBody').innerHTML='<p><b>المزرعة:</b> '+(S.farm||'—')+' | <b>ا
 function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 function tradePreview2(p){$(p+'Total').value=((parseFloat($(p+'Qty').value)||0)*(parseFloat($(p+'Price').value)||0))||0}
+var editTradeIdx=-1;
+function editTrade(i){var d=S.trade[i];if(!d)return;editTradeIdx=i;var p=d.kind==='بيع'?'s':'b';
+$(p+'Date').value=d.date||'';$(p+'Item').value=d.item||$(p+'Item').options[0].value;$(p+'Note').value=d.note||'';$(p+'Qty').value=d.qty||'';$(p+'Unit').value=d.unit||'';$(p+'Price').value=d.price||'';tradePreview2(p);
+$(p+'Btn').textContent='💾 حفظ التعديل';$(p+'Cancel').style.display='inline-block';
+$(p+'Date').scrollIntoView({behavior:'smooth',block:'center'});$(p+'Note').focus()}
+function cancelEditTrade(p){editTradeIdx=-1;$(p+'Btn').textContent=p==='b'?'➕ سجّل اللي اشتريته':'➕ سجّل اللي بعته';$(p+'Cancel').style.display='none';
+[p+'Note',p+'Qty',p+'Unit',p+'Price'].forEach(i=>$(i).value='');$(p+'Total').value=0}
 function addTrade2(kind,p){tradePreview2(p);
 var d={date:$(p+'Date').value||todayStr(),kind:kind,item:$(p+'Item').value,note:$(p+'Note').value,
 qty:parseFloat($(p+'Qty').value)||0,unit:$(p+'Unit').value,price:parseFloat($(p+'Price').value)||0,total:parseFloat($(p+'Total').value)||0};
 if(!d.qty||!d.price){alert('اكتب الكمية وسعر الوحدة، والإجمالي هيتحسب لوحده');return}
-S.trade.push(d);S.trade.sort((a,b)=>a.date<b.date?-1:1);
+if(editTradeIdx>=0&&S.trade[editTradeIdx]){S.trade[editTradeIdx]=d;cancelEditTrade(p)}else S.trade.push(d);S.trade.sort((a,b)=>a.date<b.date?-1:1);
 $(p+'Note').value='';$(p+'Qty').value='';$(p+'Price').value='';$(p+'Total').value=0;persist();render()}
-function delTrade(i){if(confirm('حذف العملية دي؟')){S.trade.splice(i,1);persist();render()}}
+function delTrade(i){var d=S.trade[i];if(d&&confirm('حذف عملية «'+d.item+'» بتاريخ '+d.date+' نهائياً؟')){if(editTradeIdx===i)cancelEditTrade(d.kind==='بيع'?'s':'b');S.trade.splice(i,1);persist();render()}}
 function tradeRows(kind){var rows=S.trade.map((d,i)=>({d:d,i:i})).filter(x=>x.d.kind===kind)
-.map(x=>{var d=x.d;return '<tr><td>'+esc(d.date)+'</td><td><b>'+esc(d.item)+'</b></td><td>'+esc(d.note||'—')+'</td><td>'+fmt(d.qty||0)+' '+esc(d.unit||'')+'</td><td>'+fmt(d.price||0)+' ج</td><td><b>'+fmt(d.total||0)+' ج</b></td><td><button onclick="delTrade('+x.i+')">✕</button></td></tr>'}).join('');
-return '<tr><th>التاريخ</th><th>'+(kind==='شراء'?'اشتريت إيه':'بعت إيه')+'</th><th>بكلامك</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th><th></th></tr>'
+.map(x=>{var d=x.d;return '<tr><td>'+esc(d.date)+'</td><td><b>'+esc(d.item)+'</b></td><td>'+esc(d.note||'—')+'</td><td>'+fmt(d.qty||0)+' '+esc(d.unit||'')+'</td><td>'+fmt(d.price||0)+' ج</td><td><b>'+fmt(d.total||0)+' ج</b></td><td class="rowbtns"><button class="ed" onclick="editTrade('+x.i+')">✏️ تعديل</button><button class="del" onclick="delTrade('+x.i+')">🗑️ حذف</button></td></tr>'}).join('');
+return '<tr><th>التاريخ</th><th>'+(kind==='شراء'?'اشتريت إيه':'بعت إيه')+'</th><th>بكلامك</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th><th>تعديل / حذف</th></tr>'
 +(rows||'<tr><td colspan="7">'+(kind==='شراء'?'لسه مسجلتش حاجة اشتريتها — مثال: 10 شكاير علف × 1100 جنيه':'لسه مسجلتش حاجة بعتها — مثال: 500 طائر أو نقلة سبلة')+'</td></tr>')}
 function renderTrade(){var t=totals(),innSacks=S.days.reduce((a,d)=>a+(+d.innSacks||0),0),eatSacks=S.days.reduce((a,d)=>a+(+d.sacks||0),0);
 var meds=S.days.filter(d=>d.meds),vacc=S.days.filter(d=>d.vacc);
@@ -292,7 +316,7 @@ var last=S.days[S.days.length-1];return last?+last.age||0:0}
 function vaccDueDate(age){if(!S.start)return'';var d=new Date(S.start);d.setDate(d.getDate()+(+age||1)-1);return d.toISOString().slice(0,10)}
 function escV(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
 function saveVacc(){persist();render()}
-function editVacc(i,f,v){vaccList()[i][f]=(f==='age'?parseFloat(v)||0:v);saveVacc()}
+function editVacc(i,f,v){var x=vaccList()[i];x[f]=(f==='age'?parseFloat(v)||0:v);if(f==='doneDate')x.done=!!v;saveVacc()}
 function delVacc(i){if(confirm('حذف التحصين ده من الجدول؟')){vaccList().splice(i,1);saveVacc()}}
 function addVacc(){var age=num('vAge'),name=$('vName').value.trim();if(!age||!name){alert('اكتب العمر واسم التحصين');return}
 vaccList().push({age:age,name:name,route:$('vRoute').value.trim(),done:false,doneDate:''});
@@ -317,8 +341,8 @@ return '<tr><td><input type="number" min="1" value="'+v.age+'" style="min-width:
 +'<td><input value="'+escV(v.route)+'" style="min-width:170px" onchange="editVacc('+x.i+',\'route\',this.value)"></td>'
 +'<td>'+(due||'—')+'</td><td class="'+st[1]+'"><b>'+st[0]+'</b></td>'
 +'<td><button class="btn '+(v.done?'gold':'')+'" style="padding:8px 12px" onclick="toggleVacc('+x.i+')">'+(v.done?'إلغاء «اتعمل»':'علّم إنه اتعمل ✅')+'</button></td>'
-+'<td><button onclick="delVacc('+x.i+')" title="حذف">✕</button></td></tr>'}).join('');
-$('vaccTable').innerHTML='<tr><th>العمر (يوم)</th><th>التحصين</th><th>طريقة الإعطاء / ملاحظة</th><th>التاريخ المتوقع</th><th>الحالة</th><th>التسجيل</th><th></th></tr>'+(rows||'<tr><td colspan="7">الجدول فاضي — ضيف تحصين تحت أو ارجع للجدول المقترح.</td></tr>');
++'<td><input type="date" value="'+(v.doneDate||'')+'" style="min-width:140px" onchange="editVacc('+x.i+',\'doneDate\',this.value)"></td><td class="rowbtns"><button class="del" onclick="delVacc('+x.i+')">🗑️ حذف</button></td></tr>'}).join('');
+$('vaccTable').innerHTML='<tr><th>العمر (يوم)</th><th>التحصين</th><th>طريقة الإعطاء / ملاحظة</th><th>التاريخ المتوقع</th><th>الحالة</th><th>التسجيل</th><th>تاريخ التنفيذ (قابل للتعديل)</th><th>حذف</th></tr>'+(rows||'<tr><td colspan="8">الجدول فاضي — ضيف تحصين تحت أو ارجع للجدول المقترح.</td></tr>');
 var due=list.filter(x=>!x.v.done&&age&&age>=x.v.age),soon=list.filter(x=>!x.v.done&&age&&x.v.age>age&&x.v.age-age<=2);
 var msg=due.length?'<div class="note" style="background:#F8D7DA">🔴 <b>تحصين مستحق دلوقتي:</b> '+due.map(x=>escV(x.v.name)+' (عمر '+x.v.age+' يوم)').join('، ')+'</div>'
 :soon.length?'<div class="note">🟡 <b>تحصين قرب:</b> '+soon.map(x=>escV(x.v.name)+' عند عمر '+x.v.age+' يوم (فاضل '+(x.v.age-age)+' يوم)').join('، ')+'</div>'
@@ -380,7 +404,7 @@ $('cycleTotalsKpi').innerHTML=kpi([[fmt(parseFloat(S.chicks)||0,0),'الكتاك
 [fmt(r.total,0)+' ج','إجمالي المصاريف'],[fmt(r.revenue,0)+' ج','إجمالي البيع + المرتجع'],
 [fmt(r.retSacks,1)+' شكارة','مرتجع العلف'],[fmt(r.retValue,0)+' ج','قيمة مرتجع العلف'],
 [fmt(buy,0)+' ج','إجمالي المشتريات اليدوية'],[fmt(sell,0)+' ج','إجمالي المبيعات اليدوية'],
-[fmt(r.profit,0)+' ج',r.profit>=0?'صافي الربح':'الخسارة']]);
+[fmt(r.profit,0)+' ج',r.profit>=0?'صافي ربح الدورة':'خسارة الدورة'],[fmt(r.profit+sell-buy,0)+' ج','الصافي الشامل بعد المشتريات والمبيعات اليدوية']]);
 $('cycleTotalsTable').innerHTML='<div class="wrap"><table><tr><th>البند</th><th>الإجمالي</th></tr>'
 +[['العمر الحالي',t.age+' يوم'],['متوسط الوزن الحالي',t.weight?fmt(t.weight,2)+' كجم':'—'],
 ['العلف الوارد',fmt(t.inn/1000,2)+' طن'],['العلف المتبقي في المخزن',fmt(Math.max(t.inn-t.feed,0)/sackKg(),1)+' شكارة'],
@@ -413,7 +437,7 @@ $('cycleSel').innerHTML=f.cycles.map(x=>'<option value="'+x.id+'"'+(x.id===c.id?
 $('archiveBtn').textContent=c.archived?'♻️ إعادة فتح الدورة':'📦 إنهاء الدورة وأرشفتها';
 var t=totals();$('selInfo').innerHTML='المختار دلوقتي: <b>'+esc(f.name)+'</b> — <b>'+esc(c.name)+'</b>'+(c.archived?' (مؤرشفة)':'')+' | الطيور الحية '+fmt(t.alive,0)+' | العمر '+(t.age||'—')+' يوم | إجمالي النافق '+fmt(t.mort,0);
 renderFarmOverview();renderCompare()}
-function applySelection(){S=curCycle().data;
+function applySelection(){editDayIdx=-1;editTradeIdx=-1;S=curCycle().data;
 ['dDate','dAge','dMort','dSacks','dFeed','dInSacks','dWater','dWeight','dTemp','dMeds','dVacc','bDate','bNote','bQty','bUnit','bPrice','bTotal','sDate','sNote','sQty','sUnit','sPrice','sTotal','vAge','vName','vRoute'].forEach(i=>{if($(i))$(i).value=['dMort','dSacks','dFeed','dInSacks','dWater','bTotal','sTotal'].includes(i)?'0':''});S.days=S.days||[];S.cycle=S.cycle||{};S.trade=S.trade||[];S.vacc=S.vacc||null;
 fillInputs();persist();renderSelector();render()}
 function switchFarm(id){syncInputs();DB.farmId=id;var f=curFarm();
@@ -428,6 +452,17 @@ if(name===null)return;var cy={id:uid(),name:(name.trim()||('دورة '+(f.cycles
 f.cycles.push(cy);DB.cycleId=cy.id;applySelection();alert('بدأت «'+cy.name+'» بأرقام فاضية لوحدها ✅')}
 function toggleArchive(){syncInputs();var c=curCycle();c.archived=!c.archived;persist();renderSelector();render();
 alert(c.archived?'اتأرشفت «'+c.name+'» 📦 أرقامها محفوظة وتقدر ترجعلها من قائمة الدورات.':'اتفتحت «'+c.name+'» تاني ♻️')}
+function renameFarm(){syncInputs();var f=curFarm(),name=prompt('اسم المزرعة / العنبر:',f.name);
+if(!name||!name.trim())return;f.name=name.trim();f.cycles.forEach(c=>c.data.farm=f.name);persist();fillInputs();renderSelector();render()}
+function deleteFarm(){syncInputs();var f=curFarm();
+if(!confirm('حذف مزرعة «'+f.name+'» نهائياً بكل دوراتها وأرقامها ('+f.cycles.length+' دورة)؟'))return;
+DB.farms=DB.farms.filter(x=>x.id!==f.id);
+if(!DB.farms.length){var nf={id:uid(),name:'مزرعتي',cycles:[{id:uid(),name:'الدورة الأولى',archived:false,data:freshData('مزرعتي')}]};DB.farms=[nf]}
+DB.farmId=DB.farms[0].id;DB.cycleId=DB.farms[0].cycles[0].id;applySelection()}
+function renameCycle(){syncInputs();var c=curCycle(),name=prompt('اسم الدورة:',c.name);
+if(!name||!name.trim())return;c.name=name.trim();persist();renderSelector();render()}
+function clearExpenses(){if(!confirm('مسح كل المصاريف والأسعار والبيع والمرتجع في الدورة المختارة؟ السجل اليومي والمشتريات والمبيعات مش هيتمسحوا.'))return;
+['cFeedPrice','cMed','cGas','cRent','cLabor','cMisc','cSold','cAvgW','cSellPrice','cReturnSacks','cReturnPrice'].forEach(i=>{S.cycle[i]='';if($(i))$(i).value=''});persist();render()}
 function deleteCycle(){var f=curFarm(),c=curCycle();
 if(!confirm('حذف «'+c.name+'» من «'+f.name+'» نهائياً بكل أرقامها؟'))return;
 f.cycles=f.cycles.filter(x=>x.id!==c.id);
