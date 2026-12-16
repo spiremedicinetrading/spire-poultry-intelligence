@@ -70,6 +70,16 @@ self.addEventListener('fetch', function (event) {
   /* V12 (market prices): prices.json changes hourly, so it is NOT in the
      install precache. Network-first with a cache fallback: online users
      always get the newest file, offline users get the last cached copy. */
+  /* Broiler program updates frequently: network-first, never stale. */
+  if (url.pathname.indexOf('broiler') > -1) {
+    event.respondWith(
+      fetch(event.request).then(function (resp) {
+        if (resp && resp.ok) { var copy = resp.clone(); caches.open(CACHE_NAME).then(function (c) { c.put(event.request, copy); }); }
+        return resp;
+      }).catch(function () { return caches.match(event.request, { ignoreSearch: true }); })
+    );
+    return;
+  }
   if (url.pathname === '/prices.json' || url.pathname.slice(-12) === '/prices.json') {
     event.respondWith(
       fetch(event.request).then(function (resp) {
