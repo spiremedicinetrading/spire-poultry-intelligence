@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="theme-color" content="#062E22"><meta name="spire-broiler-build" content="2026-12-16-1410"><!-- spire-broiler-build:2026-12-16-1410 --><title>برنامج التسمين SPIRE</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="theme-color" content="#062E22"><meta name="spire-broiler-build" content="2026-12-16-1420"><!-- spire-broiler-build:2026-12-16-1420 --><title>برنامج التسمين SPIRE</title>
 <style>
 :root{--g900:#06261A;--g800:#0B3A22;--g700:#0F5F2D;--g600:#16853F;--gold:#C9A227;--red:#B91F26;--ink:#1A2B22;--muted:#5F6B63;--bg:#F0F6F1;--card:#fff;--input:#F4F8E9;--line:#D9E6DC;--ok:#C6EFCE;--warn:#FFEB9C}
 *{box-sizing:border-box;margin:0;padding:0}body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:linear-gradient(180deg,#E7F2E4,var(--bg) 220px);color:var(--ink);line-height:1.55}
@@ -14,7 +14,7 @@ main{max-width:1100px;margin:0 auto;padding:14px}.tab{display:none}.tab.on{displ
 .card h2{color:var(--g900);font-size:19px;margin-bottom:10px}.card h3{color:var(--g700);margin:12px 0 8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
 label{font-size:13px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px}
-input,select,textarea{width:100%;padding:12px;border:1.5px solid #BFD8C2;border-radius:10px;background:var(--input);font-size:16px;font-family:inherit;color:var(--g900);font-weight:700}input[type=number]{color:var(--g700);font-variant-numeric:tabular-nums;letter-spacing:.3px}input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-color:var(--g600);background:#FFFDF2}td b,.kpi b{font-variant-numeric:tabular-nums}td b{color:var(--g700)}.selbar{position:sticky;top:0;z-index:10;background:linear-gradient(135deg,var(--g900),var(--g800));padding:12px 14px;box-shadow:0 4px 14px rgba(6,38,26,.25)}.selbar .grid{grid-template-columns:1fr 1fr}.selbar label{color:var(--gold);font-size:14px}.selbar select{background:#FFFDF2;border-color:var(--gold);color:var(--g900);font-size:16px}.selbar .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.selbar .btn{flex:1;min-width:120px;margin:0;padding:11px 8px}@media(max-width:640px){main{padding:10px}.card{padding:14px;border-radius:14px}header h1{font-size:23px}.grid{grid-template-columns:1fr 1fr}.kpi{grid-template-columns:1fr 1fr}.kpi b{font-size:19px}nav button{font-size:14px;padding:12px 10px}}
+input,select,textarea{width:100%;padding:12px;border:1.5px solid #BFD8C2;border-radius:10px;background:var(--input);font-size:16px;font-family:inherit;color:var(--g900);font-weight:700}input[type=number]{color:var(--g700);font-variant-numeric:tabular-nums;letter-spacing:.3px}input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-color:var(--g600);background:#FFFDF2}td b,.kpi b{font-variant-numeric:tabular-nums}td b{color:var(--g700)}.selbar{position:sticky;top:0;z-index:10;background:linear-gradient(135deg,var(--g900),var(--g800));padding:12px 14px;box-shadow:0 4px 14px rgba(6,38,26,.25)}.selbar .grid{grid-template-columns:1fr 1fr}.selbar label{color:var(--gold);font-size:14px}.selbar select{background:#FFFDF2;border-color:var(--gold);color:var(--g900);font-size:16px}.selbar .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.selbar .btn{flex:1;min-width:120px;margin:0;padding:11px 8px}@media(max-width:640px){.selbar{position:static}main{padding:10px}.card{padding:14px;border-radius:14px}header h1{font-size:23px}.grid{grid-template-columns:1fr 1fr}.kpi{grid-template-columns:1fr 1fr}.kpi b{font-size:19px}nav button{font-size:14px;padding:12px 10px}}
 .btn{background:var(--g700);color:#fff;border:0;border-radius:9px;padding:12px 20px;font-size:15px;font-weight:800;cursor:pointer;margin:6px 0 0 6px}
 .rowbtns{white-space:nowrap}.rowbtns button{border:0;border-radius:7px;padding:7px 10px;margin:2px;font-weight:800;cursor:pointer;font-family:inherit}.rowbtns .ed{background:var(--gold);color:#06261A}.rowbtns .del{background:var(--red);color:#fff}
 .btn.gold{background:var(--gold);color:#06261A}.btn.red{background:var(--red)}
@@ -516,18 +516,28 @@ persist();renderBreeds();renderRef();fillInputs();renderSelector();render();
 <label>الاسم</label><input id="regName" autocomplete="name" placeholder="اكتب اسمك">
 <label>رقم التليفون</label><input id="regPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:left">
 <div id="regErr"></div>
-<button class="btn gold" onclick="doRegister()">دخول البرنامج</button>
+<button class="btn gold" onclick="doRegister()">دخول البرنامج</button><div class="note" style="margin-top:12px">بيانات مزرعتك محفوظة على جهازك فقط. عند التسجيل يُرسل الاسم ورقم التليفون مرة واحدة إلى شركة سباير (جدول Google Sheets) للتواصل معك.</div>
 </div></div>
 <script>
-(function(){try{var r=JSON.parse(localStorage.getItem('spire-broiler-reg')||'null');
-if(!r||!r.name||!r.phone)document.getElementById('regGate').style.display='flex';}catch(e){document.getElementById('regGate').style.display='flex';}})();
+var BROILER_REG_ENDPOINT='https://script.google.com/macros/s/AKfycbxKsI9OnCu4CVfzedy-iexGyZoC4wa9jW3NM_YAJKALuygsoQkft84Q9pe0qMb4aygAbA/exec';
+function broilerGetReg(){try{return JSON.parse(localStorage.getItem('spire-broiler-reg')||'null')}catch(e){return null}}
+function broilerSendReg(r){if(!r||!r.name||!r.phone||r.sent)return Promise.resolve(false);
+return fetch(BROILER_REG_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name:r.name,phone:r.phone,version:'broiler'})})
+.then(function(){var u=broilerGetReg();if(u){u.sent=true;try{localStorage.setItem('spire-broiler-reg',JSON.stringify(u))}catch(e){}}return true})
+.catch(function(){return false});}
+(function(){var r=broilerGetReg();
+if(!r||!r.name||!r.phone){document.getElementById('regGate').style.display='flex';}
+else if(!r.sent){broilerSendReg(r);}
+window.addEventListener('online',function(){broilerSendReg(broilerGetReg());});})();
 function doRegister(){var n=document.getElementById('regName').value.trim();
 var ph=document.getElementById('regPhone').value.replace(/[^0-9]/g,'');
 var err=document.getElementById('regErr');
 if(n.length<2){err.textContent='اكتب الاسم';return}
 if(!/^01[0-9]{9}$/.test(ph)){err.textContent='اكتب رقم تليفون صحيح 11 رقم يبدأ بـ 01';return}
-localStorage.setItem('spire-broiler-reg',JSON.stringify({name:n,phone:ph,at:new Date().toISOString()}));
-document.getElementById('regGate').style.display='none';}
+var rec={name:n,phone:ph,at:new Date().toISOString(),sent:false};
+try{localStorage.setItem('spire-broiler-reg',JSON.stringify(rec))}catch(e){}
+document.getElementById('regGate').style.display='none';
+broilerSendReg(rec);}
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&document.getElementById('regGate').style.display!=='none')doRegister()});
 </script>
 <script>(function(){try{if(!window.caches)return;var k='spireBroilerPurged20261216';if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');caches.keys().then(function(keys){keys.forEach(function(n){caches.open(n).then(function(c){c.keys().then(function(reqs){reqs.forEach(function(r){if(r.url.indexOf('broiler')>-1)c.delete(r);});});});});});}catch(e){}})();</script></body></html>
