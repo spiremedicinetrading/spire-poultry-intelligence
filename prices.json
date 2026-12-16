@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-16T09:50:17+02:00",
+ "updated_at": "2026-12-16T10:46:50+02:00",
  "date": "2026-12-16",
  "sources": [
   "دواجن توداي",
@@ -12,7 +12,7 @@
  },
  "meat": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-16T09:50:17+02:00",
+  "updated_at": "2026-12-16T10:46:50+02:00",
   "items": [
    {
     "name": "الفراخ البيضاء",
@@ -96,7 +96,7 @@
  },
  "eggs": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-16T09:50:17+02:00",
+  "updated_at": "2026-12-16T10:46:50+02:00",
   "items": [
    {
     "name": "البيض الأبيض",
@@ -180,7 +180,7 @@
  },
  "feed": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-16T09:50:17+02:00",
+  "updated_at": "2026-12-16T10:46:50+02:00",
   "companies": [
    {
     "name": "الايمان",
@@ -234,12 +234,12 @@
    },
    {
     "name": "المجد",
-    "starter": 22650,
-    "grower": 22550,
-    "finisher": 22450,
-    "starter_grower": 22700,
-    "change": null,
-    "change_dir": "same",
+    "starter": 23150,
+    "grower": 23050,
+    "finisher": 22950,
+    "starter_grower": 22900,
+    "change": 500,
+    "change_dir": "up",
     "prev": 22650
    },
    {
@@ -264,12 +264,12 @@
    },
    {
     "name": "الحمد",
-    "starter": 25500,
-    "grower": 25450,
-    "finisher": 25350,
-    "starter_grower": 23900,
-    "change": null,
-    "change_dir": "same",
+    "starter": 26000,
+    "grower": 25950,
+    "finisher": 25850,
+    "starter_grower": 24400,
+    "change": 500,
+    "change_dir": "up",
     "prev": 25500
    },
    {
@@ -445,7 +445,7 @@
  },
  "chicks": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-16T09:50:17+02:00",
+  "updated_at": "2026-12-16T10:46:50+02:00",
   "companies": [
    {
     "name": "القاهره",
