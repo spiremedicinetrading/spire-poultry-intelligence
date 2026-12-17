@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "updated_at": "2026-12-16T18:29:00+02:00",
- "date": "2026-12-16",
+ "updated_at": "2026-12-17T21:36:51+02:00",
+ "date": "2026-12-17",
  "sources": [
   "دواجن توداي",
   "أسعار كوم"
@@ -12,62 +12,62 @@
  },
  "meat": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-16T18:29:00+02:00",
+  "updated_at": "2026-12-17T21:36:51+02:00",
   "items": [
    {
     "name": "الفراخ البيضاء",
     "unit": "كيلو",
     "farm": "60 – 61",
-    "consumer": null,
-    "prev": "63 – 64",
-    "week_ago": "65 – 66",
-    "change": 3,
-    "change_dir": "down",
-    "updated": "2026-12-16"
+    "consumer": 72,
+    "prev": "60 – 61",
+    "week_ago": null,
+    "change": null,
+    "change_dir": "same",
+    "updated": "2026-12-17"
    },
    {
     "name": "الفراخ الساسو",
     "unit": "كيلو",
-    "farm": "90 – 91",
+    "farm": "88 – 89",
     "consumer": null,
     "prev": "90 – 91",
     "week_ago": "90 – 91",
-    "change": null,
-    "change_dir": "same",
-    "updated": "2026-12-16"
+    "change": 2,
+    "change_dir": "down",
+    "updated": "2026-12-17"
    },
    {
     "name": "الفراخ الحمراء",
     "unit": "كيلو",
-    "farm": "108 – 110",
+    "farm": "94 – 95",
     "consumer": null,
     "prev": "108 – 110",
-    "week_ago": "80 – 81",
-    "change": null,
-    "change_dir": "same",
-    "updated": "2026-12-15"
+    "week_ago": "94 – 95",
+    "change": 14,
+    "change_dir": "down",
+    "updated": "2026-12-17"
    },
    {
     "name": "الفراخ البلدي",
     "unit": "كيلو",
-    "farm": 97,
-    "consumer": null,
-    "prev": "100 – 101",
-    "week_ago": 96,
-    "change": null,
-    "change_dir": "same",
-    "updated": "2026-12-16"
+    "farm": 93,
+    "consumer": 103,
+    "prev": 97,
+    "week_ago": null,
+    "change": 4,
+    "change_dir": "down",
+    "updated": "2026-12-17"
    },
    {
     "name": "الفراخ الأمهات",
     "unit": "كيلو",
     "farm": 52,
-    "consumer": null,
+    "consumer": 70,
     "prev": 52,
-    "week_ago": 52,
+    "week_ago": null,
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-16"
+    "updated": "2026-12-17"
    },
    {
     "name": "الفراخ الفيومي",
@@ -96,18 +96,18 @@
  },
  "eggs": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-16T18:29:00+02:00",
+  "updated_at": "2026-12-17T21:36:51+02:00",
   "items": [
    {
     "name": "البيض الأبيض",
     "unit": "كرتونة",
     "farm": "108 – 111",
-    "consumer": 110,
+    "consumer": null,
     "prev": "108 – 111",
-    "week_ago": 120,
+    "week_ago": "108 – 110",
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-16"
+    "updated": "2026-12-17"
    },
    {
     "name": "البيض الأحمر",
@@ -115,21 +115,21 @@
     "farm": "118 – 121",
     "consumer": 150,
     "prev": "118 – 121",
-    "week_ago": 130,
+    "week_ago": null,
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-16"
+    "updated": "2026-12-17"
    },
    {
     "name": "البيض البلدي",
     "unit": "كرتونة",
     "farm": "129 – 130",
-    "consumer": "152.5 – 157.5",
+    "consumer": null,
     "prev": "129 – 130",
-    "week_ago": 152.5,
+    "week_ago": "114 – 115",
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-16"
+    "updated": "2026-12-17"
    },
    {
     "name": "بيض السمان",
@@ -180,7 +180,7 @@
  },
  "feed": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-16T18:29:00+02:00",
+  "updated_at": "2026-12-17T21:36:51+02:00",
   "companies": [
    {
     "name": "الايمان",
@@ -188,9 +188,9 @@
     "grower": 22950,
     "finisher": 22800,
     "starter_grower": 21950,
-    "change": 300,
-    "change_dir": "up",
-    "prev": 22750
+    "change": null,
+    "change_dir": "same",
+    "prev": 23050
    },
    {
     "name": "الشيماء",
@@ -208,9 +208,9 @@
     "grower": 26000,
     "finisher": 25900,
     "starter_grower": 24100,
-    "change": 500,
-    "change_dir": "up",
-    "prev": 25900
+    "change": null,
+    "change_dir": "same",
+    "prev": 26400
    },
    {
     "name": "الفجر",
@@ -238,28 +238,28 @@
     "grower": 23050,
     "finisher": 22950,
     "starter_grower": 22900,
-    "change": 500,
-    "change_dir": "up",
-    "prev": 22650
+    "change": null,
+    "change_dir": "same",
+    "prev": 23150
    },
    {
     "name": "سترو",
-    "starter": 24500,
-    "grower": 24400,
-    "finisher": 24200,
-    "starter_grower": 22950,
-    "change": null,
-    "change_dir": "same",
+    "starter": 25000,
+    "grower": 24900,
+    "finisher": 24700,
+    "starter_grower": 23450,
+    "change": 500,
+    "change_dir": "up",
     "prev": 24500
    },
    {
     "name": "الصلاح",
-    "starter": 24900,
-    "grower": 24700,
-    "finisher": 24400,
+    "starter": 25500,
+    "grower": 25300,
+    "finisher": 25000,
     "starter_grower": null,
-    "change": null,
-    "change_dir": "same",
+    "change": 600,
+    "change_dir": "up",
     "prev": 24900
    },
    {
@@ -268,9 +268,9 @@
     "grower": 25950,
     "finisher": 25850,
     "starter_grower": 24400,
-    "change": 500,
-    "change_dir": "up",
-    "prev": 25500
+    "change": null,
+    "change_dir": "same",
+    "prev": 26000
    },
    {
     "name": "الفتح",
@@ -284,22 +284,22 @@
    },
    {
     "name": "القائد",
-    "starter": 26000,
-    "grower": 25800,
-    "finisher": 25300,
-    "starter_grower": 23300,
-    "change": null,
-    "change_dir": "same",
+    "starter": 26400,
+    "grower": 26200,
+    "finisher": 26100,
+    "starter_grower": 23700,
+    "change": 400,
+    "change_dir": "up",
     "prev": 26000
    },
    {
     "name": "الاهرام",
-    "starter": 24400,
-    "grower": 24300,
-    "finisher": 24150,
-    "starter_grower": 23100,
-    "change": null,
-    "change_dir": "same",
+    "starter": 24900,
+    "grower": 24800,
+    "finisher": 24650,
+    "starter_grower": 23600,
+    "change": 500,
+    "change_dir": "up",
     "prev": 24400
    },
    {
@@ -329,10 +329,10 @@
     "unit": "طن",
     "farm": "22,800 – 26,400",
     "consumer": null,
-    "prev": "22,500 – 26,000",
-    "week_ago": "22,500 – 25,900",
-    "change": 300,
-    "change_dir": "up",
+    "prev": "22,800 – 26,400",
+    "week_ago": "22,500 – 26,000",
+    "change": null,
+    "change_dir": "same",
     "updated": "2026-12-16"
    },
    {
@@ -340,40 +340,40 @@
     "unit": "طن",
     "farm": "23,050 – 26,400",
     "consumer": null,
-    "prev": "22,750 – 26,000",
-    "week_ago": "22,750 – 25,900",
-    "change": 300,
-    "change_dir": "up",
-    "updated": "2026-12-16"
+    "prev": "23,050 – 26,400",
+    "week_ago": "22,750 – 26,000",
+    "change": null,
+    "change_dir": "same",
+    "updated": "2026-12-17"
    },
    {
     "name": "علف نامي",
     "unit": "طن",
-    "farm": "22,950 – 26,000",
+    "farm": "22,950 – 26,200",
     "consumer": null,
-    "prev": "22,650 – 25,950",
-    "week_ago": "22,650 – 25,600",
-    "change": 300,
-    "change_dir": "up",
-    "updated": "2026-12-16"
+    "prev": "22,950 – 26,000",
+    "week_ago": "22,650 – 25,800",
+    "change": null,
+    "change_dir": "same",
+    "updated": "2026-12-17"
    },
    {
     "name": "علف ناهي",
     "unit": "طن",
-    "farm": "22,800 – 25,900",
+    "farm": "22,800 – 26,100",
     "consumer": null,
-    "prev": "22,500 – 25,850",
+    "prev": "22,800 – 25,900",
     "week_ago": "22,500 – 25,450",
-    "change": 300,
-    "change_dir": "up",
-    "updated": "2026-12-16"
+    "change": null,
+    "change_dir": "same",
+    "updated": "2026-12-17"
    },
    {
     "name": "علف البياض",
     "unit": "طن",
     "farm": "17,750 – 22,700",
     "consumer": null,
-    "prev": "17,750 – 22,200",
+    "prev": "17,750 – 22,700",
     "week_ago": "17,750 – 22,200",
     "change": null,
     "change_dir": "same",
@@ -394,26 +394,26 @@
   "raw_materials": [
    {
     "name": "ذرة أرجنتيني",
-    "price": 14900,
+    "price": 15000,
     "unit": "طن",
-    "change": null,
-    "change_dir": "same",
+    "change": 100,
+    "change_dir": "up",
     "prev": 14900
    },
    {
     "name": "ذرة برازيلي",
-    "price": 14900,
+    "price": 15000,
     "unit": "طن",
-    "change": null,
-    "change_dir": "same",
+    "change": 100,
+    "change_dir": "up",
     "prev": 14900
    },
    {
     "name": "ذرة اوكراني",
-    "price": 15400,
+    "price": 14500,
     "unit": "طن",
-    "change": null,
-    "change_dir": "same",
+    "change": 900,
+    "change_dir": "down",
     "prev": 15400
    },
    {
@@ -445,15 +445,15 @@
  },
  "chicks": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-16T18:29:00+02:00",
+  "updated_at": "2026-12-17T21:36:51+02:00",
   "companies": [
    {
     "name": "القاهره",
     "breed": "اربو",
-    "price": 14,
-    "change": 1,
+    "price": 11,
+    "change": 3,
     "change_dir": "down",
-    "prev": 15
+    "prev": 14
    },
    {
     "name": "الوطنيه",
@@ -474,25 +474,25 @@
    {
     "name": "الدقهلية للدواجن",
     "breed": null,
-    "price": 16,
-    "change": null,
-    "change_dir": "same",
+    "price": 19,
+    "change": 3,
+    "change_dir": "up",
     "prev": 16
    },
    {
     "name": "الوادى",
     "breed": "روص",
-    "price": 18,
-    "change": null,
-    "change_dir": "same",
+    "price": 16,
+    "change": 2,
+    "change_dir": "down",
     "prev": 18
    },
    {
     "name": "العنانى",
     "breed": null,
-    "price": 20,
-    "change": null,
-    "change_dir": "same",
+    "price": 15,
+    "change": 5,
+    "change_dir": "down",
     "prev": 20
    },
    {
@@ -506,9 +506,9 @@
    {
     "name": "نيوجين",
     "breed": null,
-    "price": 15,
-    "change": null,
-    "change_dir": "same",
+    "price": 13,
+    "change": 2,
+    "change_dir": "down",
     "prev": 15
    },
    {
@@ -522,17 +522,17 @@
    {
     "name": "دلتا مصر",
     "breed": null,
-    "price": 15,
-    "change": null,
-    "change_dir": "same",
+    "price": 19,
+    "change": 4,
+    "change_dir": "up",
     "prev": 15
    },
    {
     "name": "عبدالسلام حجازى",
     "breed": null,
-    "price": 14,
-    "change": null,
-    "change_dir": "same",
+    "price": 19,
+    "change": 5,
+    "change_dir": "up",
     "prev": 14
    },
    {
@@ -620,13 +620,13 @@
    {
     "name": "الكتكوت الأبيض",
     "unit": "كتكوت",
-    "farm": "10 – 10.5",
-    "consumer": "15 – 20",
+    "farm": "8 – 8.5",
+    "consumer": "11 – 20",
     "prev": "10 – 10.5",
     "week_ago": "15 – 24",
-    "change": null,
-    "change_dir": "same",
-    "updated": "2026-12-16"
+    "change": 2,
+    "change_dir": "down",
+    "updated": "2026-12-17"
    },
    {
     "name": "الكتكوت الساسو",
@@ -637,7 +637,7 @@
     "week_ago": "17 – 18",
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-16"
+    "updated": "2026-12-17"
    },
    {
     "name": "الكتكوت البلدي",
@@ -648,7 +648,7 @@
     "week_ago": "7 – 8",
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-16"
+    "updated": "2026-12-17"
    },
    {
     "name": "كتكوت البط",
@@ -659,7 +659,7 @@
     "week_ago": "42 – 43",
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-16"
+    "updated": "2026-12-17"
    },
    {
     "name": "كتكوت الوز",
@@ -703,7 +703,7 @@
     "week_ago": "13 – 14",
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-16"
+    "updated": "2026-12-17"
    },
    {
     "name": "كتكوت البط الفرنساوي",
@@ -714,7 +714,7 @@
     "week_ago": "26 – 27",
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-16"
+    "updated": "2026-12-17"
    },
    {
     "name": "كتكوت البط المسكوفي",
@@ -725,7 +725,7 @@
     "week_ago": "40 – 41",
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-16"
+    "updated": "2026-12-17"
    },
    {
     "name": "كتكوت البط البلدي",
@@ -741,24 +741,24 @@
    {
     "name": "معلن شركات الكتاكيت",
     "unit": "كتكوت",
-    "farm": "15 – 20",
+    "farm": "11 – 20",
     "consumer": null,
     "prev": "15 – 20",
     "week_ago": null,
-    "change": null,
-    "change_dir": "same",
-    "updated": "2026-12-16"
+    "change": 4,
+    "change_dir": "down",
+    "updated": "2026-12-17"
    },
    {
     "name": "كتكوت أبيض(قطعان)",
     "unit": "كتكوت",
-    "farm": "10 – 10.5",
+    "farm": "8 – 8.5",
     "consumer": null,
     "prev": "10 – 10.5",
     "week_ago": null,
-    "change": null,
-    "change_dir": "same",
-    "updated": "2026-12-16"
+    "change": 2,
+    "change_dir": "down",
+    "updated": "2026-12-17"
    },
    {
     "name": "كتكوت ساسو بيور",
@@ -769,7 +769,7 @@
     "week_ago": null,
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-16"
+    "updated": "2026-12-17"
    },
    {
     "name": "كتكوت ساسو",
@@ -780,7 +780,7 @@
     "week_ago": null,
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-16"
+    "updated": "2026-12-17"
    },
    {
     "name": "كتكوت بلدي",
@@ -791,7 +791,7 @@
     "week_ago": null,
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-16"
+    "updated": "2026-12-17"
    },
    {
     "name": "كتكوت بلدي مشعر",
@@ -802,7 +802,7 @@
     "week_ago": null,
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-16"
+    "updated": "2026-12-17"
    },
    {
     "name": "كتكوت هجين",
@@ -813,7 +813,7 @@
     "week_ago": null,
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-16"
+    "updated": "2026-12-17"
    },
    {
     "name": "كتكوت جيل ثاني",
@@ -824,7 +824,7 @@
     "week_ago": null,
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-16"
+    "updated": "2026-12-17"
    },
    {
     "name": "كتكوت روزي بيور",
@@ -835,7 +835,7 @@
     "week_ago": null,
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-16"
+    "updated": "2026-12-17"
    },
    {
     "name": "كتكوت جميزة بيور",
@@ -846,7 +846,7 @@
     "week_ago": null,
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-16"
+    "updated": "2026-12-17"
    }
   ],
   "stale": false
