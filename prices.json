@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-17T12:35:34+02:00",
+ "updated_at": "2026-12-17T13:28:41+02:00",
  "date": "2026-12-17",
  "sources": [
   "دواجن توداي",
@@ -12,7 +12,7 @@
  },
  "meat": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-17T12:35:34+02:00",
+  "updated_at": "2026-12-17T13:28:41+02:00",
   "items": [
    {
     "name": "الفراخ البيضاء",
@@ -96,7 +96,7 @@
  },
  "eggs": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-17T12:35:34+02:00",
+  "updated_at": "2026-12-17T13:28:41+02:00",
   "items": [
    {
     "name": "البيض الأبيض",
@@ -180,7 +180,7 @@
  },
  "feed": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-17T12:35:34+02:00",
+  "updated_at": "2026-12-17T13:28:41+02:00",
   "companies": [
    {
     "name": "الايمان",
@@ -254,12 +254,12 @@
    },
    {
     "name": "الصلاح",
-    "starter": 24900,
-    "grower": 24700,
-    "finisher": 24400,
+    "starter": 25500,
+    "grower": 25300,
+    "finisher": 25000,
     "starter_grower": null,
-    "change": null,
-    "change_dir": "same",
+    "change": 600,
+    "change_dir": "up",
     "prev": 24900
    },
    {
@@ -284,12 +284,12 @@
    },
    {
     "name": "القائد",
-    "starter": 26000,
-    "grower": 25800,
-    "finisher": 25300,
-    "starter_grower": 23300,
-    "change": null,
-    "change_dir": "same",
+    "starter": 26400,
+    "grower": 26200,
+    "finisher": 26100,
+    "starter_grower": 23700,
+    "change": 400,
+    "change_dir": "up",
     "prev": 26000
    },
    {
@@ -445,14 +445,14 @@
  },
  "chicks": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-17T12:35:34+02:00",
+  "updated_at": "2026-12-17T13:28:41+02:00",
   "companies": [
    {
     "name": "القاهره",
     "breed": "اربو",
-    "price": 14,
-    "change": null,
-    "change_dir": "same",
+    "price": 13,
+    "change": 1,
+    "change_dir": "down",
     "prev": 14
    },
    {
@@ -482,17 +482,17 @@
    {
     "name": "الوادى",
     "breed": "روص",
-    "price": 18,
-    "change": null,
-    "change_dir": "same",
+    "price": 16,
+    "change": 2,
+    "change_dir": "down",
     "prev": 18
    },
    {
     "name": "العنانى",
     "breed": null,
-    "price": 20,
-    "change": null,
-    "change_dir": "same",
+    "price": 15,
+    "change": 5,
+    "change_dir": "down",
     "prev": 20
    },
    {
@@ -506,9 +506,9 @@
    {
     "name": "نيوجين",
     "breed": null,
-    "price": 15,
-    "change": null,
-    "change_dir": "same",
+    "price": 13,
+    "change": 2,
+    "change_dir": "down",
     "prev": 15
    },
    {
@@ -752,12 +752,12 @@
    {
     "name": "كتكوت أبيض(قطعان)",
     "unit": "كتكوت",
-    "farm": "10 – 10.5",
+    "farm": "8 – 8.5",
     "consumer": null,
     "prev": "10 – 10.5",
     "week_ago": null,
-    "change": null,
-    "change_dir": "same",
+    "change": 2,
+    "change_dir": "down",
     "updated": "2026-12-17"
    },
    {
