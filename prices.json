@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-17T08:43:22+02:00",
+ "updated_at": "2026-12-17T09:50:31+02:00",
  "date": "2026-12-17",
  "sources": [
   "دواجن توداي",
@@ -12,7 +12,7 @@
  },
  "meat": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-17T08:43:22+02:00",
+  "updated_at": "2026-12-17T09:50:31+02:00",
   "items": [
    {
     "name": "الفراخ البيضاء",
@@ -96,7 +96,7 @@
  },
  "eggs": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-17T08:43:22+02:00",
+  "updated_at": "2026-12-17T09:50:31+02:00",
   "items": [
    {
     "name": "البيض الأبيض",
@@ -180,7 +180,7 @@
  },
  "feed": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-17T08:43:22+02:00",
+  "updated_at": "2026-12-17T09:50:31+02:00",
   "companies": [
    {
     "name": "الايمان",
@@ -394,26 +394,26 @@
   "raw_materials": [
    {
     "name": "ذرة أرجنتيني",
-    "price": 14900,
+    "price": 15000,
     "unit": "طن",
-    "change": null,
-    "change_dir": "same",
+    "change": 100,
+    "change_dir": "up",
     "prev": 14900
    },
    {
     "name": "ذرة برازيلي",
-    "price": 14900,
+    "price": 15000,
     "unit": "طن",
-    "change": null,
-    "change_dir": "same",
+    "change": 100,
+    "change_dir": "up",
     "prev": 14900
    },
    {
     "name": "ذرة اوكراني",
-    "price": 15400,
+    "price": 14500,
     "unit": "طن",
-    "change": null,
-    "change_dir": "same",
+    "change": 900,
+    "change_dir": "down",
     "prev": 15400
    },
    {
@@ -445,7 +445,7 @@
  },
  "chicks": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-17T08:43:22+02:00",
+  "updated_at": "2026-12-17T09:50:31+02:00",
   "companies": [
    {
     "name": "القاهره",
@@ -474,9 +474,9 @@
    {
     "name": "الدقهلية للدواجن",
     "breed": null,
-    "price": 16,
-    "change": null,
-    "change_dir": "same",
+    "price": 19,
+    "change": 3,
+    "change_dir": "up",
     "prev": 16
    },
    {
@@ -522,17 +522,17 @@
    {
     "name": "دلتا مصر",
     "breed": null,
-    "price": 15,
-    "change": null,
-    "change_dir": "same",
+    "price": 19,
+    "change": 4,
+    "change_dir": "up",
     "prev": 15
    },
    {
     "name": "عبدالسلام حجازى",
     "breed": null,
-    "price": 14,
-    "change": null,
-    "change_dir": "same",
+    "price": 19,
+    "change": 5,
+    "change_dir": "up",
     "prev": 14
    },
    {
