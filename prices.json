@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-17T09:50:31+02:00",
+ "updated_at": "2026-12-17T10:42:19+02:00",
  "date": "2026-12-17",
  "sources": [
   "دواجن توداي",
@@ -12,7 +12,7 @@
  },
  "meat": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-17T09:50:31+02:00",
+  "updated_at": "2026-12-17T10:42:19+02:00",
   "items": [
    {
     "name": "الفراخ البيضاء",
@@ -50,12 +50,12 @@
    {
     "name": "الفراخ البلدي",
     "unit": "كيلو",
-    "farm": 93,
+    "farm": "100 – 100.5",
     "consumer": 103,
     "prev": 97,
     "week_ago": null,
-    "change": 4,
-    "change_dir": "down",
+    "change": null,
+    "change_dir": "same",
     "updated": "2026-12-17"
    },
    {
@@ -96,7 +96,7 @@
  },
  "eggs": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-17T09:50:31+02:00",
+  "updated_at": "2026-12-17T10:42:19+02:00",
   "items": [
    {
     "name": "البيض الأبيض",
@@ -180,7 +180,7 @@
  },
  "feed": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-17T09:50:31+02:00",
+  "updated_at": "2026-12-17T10:42:19+02:00",
   "companies": [
    {
     "name": "الايمان",
@@ -244,12 +244,12 @@
    },
    {
     "name": "سترو",
-    "starter": 24500,
-    "grower": 24400,
-    "finisher": 24200,
-    "starter_grower": 22950,
-    "change": null,
-    "change_dir": "same",
+    "starter": 25000,
+    "grower": 24900,
+    "finisher": 24700,
+    "starter_grower": 23450,
+    "change": 500,
+    "change_dir": "up",
     "prev": 24500
    },
    {
@@ -294,12 +294,12 @@
    },
    {
     "name": "الاهرام",
-    "starter": 24400,
-    "grower": 24300,
-    "finisher": 24150,
-    "starter_grower": 23100,
-    "change": null,
-    "change_dir": "same",
+    "starter": 24900,
+    "grower": 24800,
+    "finisher": 24650,
+    "starter_grower": 23600,
+    "change": 500,
+    "change_dir": "up",
     "prev": 24400
    },
    {
@@ -445,7 +445,7 @@
  },
  "chicks": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-17T09:50:31+02:00",
+  "updated_at": "2026-12-17T10:42:19+02:00",
   "companies": [
    {
     "name": "القاهره",
@@ -648,7 +648,7 @@
     "week_ago": "7 – 8",
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-16"
+    "updated": "2026-12-17"
    },
    {
     "name": "كتكوت البط",
