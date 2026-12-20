@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-20T19:44:43+02:00",
+ "updated_at": "2026-12-20T20:39:25+02:00",
  "date": "2026-12-20",
  "sources": [
   "دواجن توداي",
@@ -12,7 +12,7 @@
  },
  "meat": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-20T19:44:43+02:00",
+  "updated_at": "2026-12-20T20:39:25+02:00",
   "items": [
    {
     "name": "الفراخ البيضاء",
@@ -96,7 +96,7 @@
  },
  "eggs": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-20T19:44:43+02:00",
+  "updated_at": "2026-12-20T20:39:25+02:00",
   "items": [
    {
     "name": "البيض الأبيض",
@@ -180,7 +180,7 @@
  },
  "feed": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-20T19:44:43+02:00",
+  "updated_at": "2026-12-20T20:39:25+02:00",
   "companies": [
    {
     "name": "الايمان",
@@ -445,7 +445,7 @@
  },
  "chicks": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-20T19:44:43+02:00",
+  "updated_at": "2026-12-20T20:39:25+02:00",
   "companies": [
    {
     "name": "القاهره",
@@ -506,9 +506,9 @@
    {
     "name": "نيوجين",
     "breed": null,
-    "price": 13,
-    "change": null,
-    "change_dir": "same",
+    "price": 14,
+    "change": 1,
+    "change_dir": "up",
     "prev": 13
    },
    {
@@ -631,12 +631,12 @@
    {
     "name": "الكتكوت الساسو",
     "unit": "كتكوت",
-    "farm": "17 – 18",
+    "farm": "11 – 12",
     "consumer": null,
     "prev": "17 – 18",
     "week_ago": "17 – 18",
-    "change": null,
-    "change_dir": "same",
+    "change": 6,
+    "change_dir": "down",
     "updated": "2026-12-20"
    },
    {
@@ -653,12 +653,12 @@
    {
     "name": "كتكوت البط",
     "unit": "كتكوت",
-    "farm": "42 – 43",
+    "farm": "24 – 25",
     "consumer": null,
     "prev": "42 – 43",
     "week_ago": "42 – 43",
-    "change": null,
-    "change_dir": "same",
+    "change": 18,
+    "change_dir": "down",
     "updated": "2026-12-20"
    },
    {
@@ -697,34 +697,34 @@
    {
     "name": "الكتكوت الأحمر (الروزي)",
     "unit": "كتكوت",
-    "farm": "13 – 14",
+    "farm": "6 – 7",
     "consumer": null,
     "prev": "13 – 14",
     "week_ago": "13 – 14",
-    "change": null,
-    "change_dir": "same",
+    "change": 7,
+    "change_dir": "down",
     "updated": "2026-12-20"
    },
    {
     "name": "كتكوت البط الفرنساوي",
     "unit": "كتكوت",
-    "farm": "26 – 27",
+    "farm": "12 – 12.5",
     "consumer": null,
     "prev": "26 – 27",
     "week_ago": "26 – 27",
-    "change": null,
-    "change_dir": "same",
+    "change": 14,
+    "change_dir": "down",
     "updated": "2026-12-20"
    },
    {
     "name": "كتكوت البط المسكوفي",
     "unit": "كتكوت",
-    "farm": "40 – 41",
+    "farm": "18 – 19",
     "consumer": null,
     "prev": "40 – 41",
     "week_ago": "40 – 41",
-    "change": null,
-    "change_dir": "same",
+    "change": 22,
+    "change_dir": "down",
     "updated": "2026-12-20"
    },
    {
