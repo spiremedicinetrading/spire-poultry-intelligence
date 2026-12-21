@@ -468,10 +468,10 @@ var last=flock[flock.length-1],lastLabel=last?'<text x="'+Math.min(X(last.age)+8
 return '<svg viewBox="0 0 '+W+' '+H+'" role="img" style="width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:12px">'
 +'<text x="'+(W/2)+'" y="24" text-anchor="middle" font-size="17" font-weight="bold" fill="#0F5F2D">'+title+'</text>'+grid
 +line(ref,'#B54708',3,true)+line(flock,color,4,false)+dots+lastLabel
-+'<circle cx="'+(W-205)+'" cy="'+(pt+4)+'" r="5" fill="'+color+'"/><text x="'+(W-192)+'" y="'+(pt+9)+'" font-size="13" font-weight="bold">قطيعك</text>'
-+(ref.length?'<line x1="'+(W-125)+'" y1="'+(pt+4)+'" x2="'+(W-95)+'" y2="'+(pt+4)+'" stroke="#B54708" stroke-width="3" stroke-dasharray="7 5"/><text x="'+(W-88)+'" y="'+(pt+9)+'" font-size="13" font-weight="bold">هدف السلالة</text>':'')
++'<circle cx="'+(W-300)+'" cy="'+(pt+4)+'" r="5" fill="'+color+'"/><text x="'+(W-262)+'" y="'+(pt+9)+'" text-anchor="middle" font-size="13" font-weight="bold">قطيعك</text>'
++(ref.length?'<line x1="'+(W-215)+'" y1="'+(pt+4)+'" x2="'+(W-185)+'" y2="'+(pt+4)+'" stroke="#B54708" stroke-width="3" stroke-dasharray="7 5"/><text x="'+(W-128)+'" y="'+(pt+9)+'" text-anchor="middle" font-size="13" font-weight="bold">هدف السلالة</text>':'')
 +'<text x="'+(W/2)+'" y="'+(H-6)+'" text-anchor="middle" font-size="13" fill="#344054">العمر (يوم)</text>'
-+'<text x="16" y="'+(pt-8)+'" font-size="13" fill="#344054">'+unit+'</text></svg>'}
++'<text x="36" y="'+(pt-8)+'" text-anchor="middle" font-size="13" fill="#344054">'+unit+'</text></svg>'}
 function renderChart(){var flock=S.days.filter(d=>+d.weight>0&&+d.age>0).map(d=>({age:+d.age,v:+d.weight})).sort((a,b)=>a.age-b.age);
 var key=refKey(),ref=[],fref=[];
 if(key&&DATA.ref[key]){Object.keys(DATA.ref[key]).forEach(a=>{var r=DATA.ref[key][a];if(r.bw)ref.push({age:+a,v:+r.bw});if(r.fcr)fref.push({age:+a,v:+r.fcr})});
