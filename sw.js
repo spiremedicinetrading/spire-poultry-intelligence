@@ -1,5 +1,5 @@
 /* SPIRE Poultry Intelligence — service worker.
-   Owner: SPIRE for Medicine Trading. Version 2026.12.21.2.
+   Owner: SPIRE for Medicine Trading. Version 2026.12.21.3.
 
    Automatic safe-update contract (Ahmed's five rules):
    1. Updates reach the user automatically: the page checks on open,
@@ -28,9 +28,9 @@
      use never depends on a licence server.
    Release rule for SPIRE: bump VERSION (and version.json hashes) with
    every release; keep PREVIOUS_CACHE = the prior release cache. */
-var VERSION = '2026.12.21.2';
+var VERSION = '2026.12.21.3';
 var CACHE_NAME = 'spire-pwa-' + VERSION;
-var PREVIOUS_CACHE = 'spire-pwa-2026.12.21.1';
+var PREVIOUS_CACHE = 'spire-pwa-2026.12.21.2';
 var RUNTIME_CACHE = 'spire-runtime';
 var META_CACHE = 'spire-meta';
 var META_KEY = '/__spire_active_cache__';
