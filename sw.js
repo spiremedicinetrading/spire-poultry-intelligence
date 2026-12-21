@@ -16,7 +16,7 @@
    - On activate, every cache whose name is not the current version is
      deleted, so an old version can never serve stale files after an update.
    Cache name is tied to the app version: bump it with every release. */
-var CACHE_NAME = 'spire-poultry-v12';
+var CACHE_NAME = 'spire-poultry-v12-20261221';
 /* Essential shell: everything the app needs to open offline. demo.html
    (~7 MB) is deferred — see APP_SHELL_DEFERRED below. */
 var APP_SHELL_ESSENTIAL = [
@@ -73,7 +73,7 @@ self.addEventListener('fetch', function (event) {
   /* Broiler program updates frequently: network-first, never stale. */
   if (url.pathname.indexOf('broiler') > -1) {
     event.respondWith(
-      fetch(event.request).then(function (resp) {
+      fetch(event.request, { cache: 'no-store' }).then(function (resp) {
         if (resp && resp.ok) { var copy = resp.clone(); caches.open(CACHE_NAME).then(function (c) { c.put(event.request, copy); }); }
         return resp;
       }).catch(function () { return caches.match(event.request, { ignoreSearch: true }); })
