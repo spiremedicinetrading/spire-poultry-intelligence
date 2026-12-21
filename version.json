@@ -39,5 +39,5 @@
       "bytes": 9059
     }
   },
-  "notes": "test staging"
+  "notes": "Automatic safe update: checks on open/reconnect/visible/30min; SHA-256 verified before install; activates automatically only at a safe moment (never during data entry, form values snapshotted across the reload); previous release cache kept for rollback; user data in localStorage is never cleared by updates."
 }
