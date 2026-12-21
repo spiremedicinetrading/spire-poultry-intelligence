@@ -743,9 +743,15 @@ $('cycleSel').innerHTML=f.cycles.map(x=>'<option value="'+x.id+'"'+(x.id===c.id?
 $('archiveBtn').textContent=c.archived?'♻️ إعادة فتح الدورة':'📦 إنهاء الدورة وأرشفتها';
 var t=totals();$('selInfo').innerHTML='المختار دلوقتي: <b>'+esc(f.name)+'</b> — <b>'+esc(c.name)+'</b>'+(c.archived?' (مؤرشفة)':'')+' | الطيور الحية '+fmt(t.alive,0)+' | العمر '+(t.age||'—')+' يوم | إجمالي النافق '+fmt(t.mort,0);
 renderFarmOverview();renderCompare()}
+function cleanTransientForms(){var keep=['farm','strain','start','chicks','chickPrice','sackKg','farmSel','cycleSel','regName','regPhone','cmpA','cmpB','refSel','stockSource','returnSource'];
+document.querySelectorAll('main input,main textarea').forEach(function(x){if(keep.indexOf(x.id)>-1||x.id.indexOf('c')===0&&x.closest('#cycle'))return;if(x.type==='file')return;x.value=['dMort','dSacks','dFeed','dInSacks','dWater','bTotal','sTotal'].indexOf(x.id)>-1?'0':''});
+document.querySelectorAll('main select').forEach(function(x){if(keep.indexOf(x.id)>-1)return;if(x.options.length)x.selectedIndex=0});
+['dayCancel','bCancel','sCancel','depCancel'].forEach(function(i){if($(i))$(i).style.display='none'});
+if($('dayBtn'))$('dayBtn').textContent='➕ إضافة اليوم';if($('bBtn'))$('bBtn').textContent='➕ إضافة المشتريات';if($('sBtn'))$('sBtn').textContent='➕ إضافة المبيعات';if($('depBtn'))$('depBtn').textContent='➕ إضافة سحبة بيع';
+if(window.resetDepEdit)resetDepEdit()}
 function applySelection(){editDayIdx=-1;editTradeIdx=-1;S=curCycle().data;
-['dDate','dAge','dMort','dSacks','dFeed','dInSacks','dWater','dWeight','dTemp','dMeds','dVacc','bDate','bNote','bQty','bUnit','bPrice','bTotal','sDate','sNote','sQty','sUnit','sPrice','sTotal','vAge','vName','vRoute'].forEach(i=>{if($(i))$(i).value=['dMort','dSacks','dFeed','dInSacks','dWater','bTotal','sTotal'].includes(i)?'0':''});S.days=dedupeDays(S.days||[]);S.cycle=S.cycle||{};S.trade=S.trade||[];S.vacc=S.vacc||null;
-fillInputs();persist();renderSelector();render()}
+S.days=dedupeDays(S.days||[]);S.cycle=S.cycle||{};S.trade=S.trade||[];S.vacc=S.vacc||null;
+fillInputs();cleanTransientForms();persist();renderSelector();render();if(window.renderFarmer)renderFarmer()}
 function switchFarm(id){syncInputs();DB.farmId=id;var f=curFarm();
 var open=f.cycles.filter(c=>!c.archived);DB.cycleId=(open[open.length-1]||f.cycles[f.cycles.length-1]).id;applySelection()}
 function switchCycle(id){syncInputs();DB.cycleId=id;applySelection()}
@@ -959,7 +965,7 @@ function renderOps(){var fc=feedCalc(),w=waterCalc(),t=totals();
  var audits=[];S.days.forEach(d=>(d.history||[]).forEach(h=>audits.push({date:d.date,at:h.at,text:h.text})));
  el('auditBox').innerHTML=audits.length?'<div class="fscroll"><table class="ftable"><tr><th>اليوم</th><th>وقت التعديل</th><th>اللي اتغيّر</th></tr>'+audits.slice().reverse().map(a=>'<tr><td>'+esc(a.date)+'</td><td>'+esc(a.at)+'</td><td style="text-align:right">'+esc(a.text)+'</td></tr>').join('')+'</table></div>'
  :'<div class="note">أي تعديل على يوم قديم هيتسجل هنا بتاريخه واللي اتغيّر.</div>'}
-var editDepId=null;
+var editDepId=null;window.resetDepEdit=function(){editDepId=null};
 window.renderDepPreview=function(){var b=n(el('depBirds').value),kg=n(el('depKg').value),p=n(el('depPrice').value);
  el('depPreview').innerHTML=b&&kg?'متوسط وزن السحبة <b>'+fmt(kg/b,3)+' كجم</b> • الإيراد <b>'+fmt(kg*p,0)+' جنيه</b>':'اكتب عدد الطيور والوزن الإجمالي وسعر الكيلو، والمتوسط والإيراد هيتحسبوا لوحدهم.'};
 window.addDepletion=function(){var f=F(),d={id:editDepId||uid(),date:el('depDate').value||todayStr(),birds:n(el('depBirds').value),kg:n(el('depKg').value),price:n(el('depPrice').value),remainW:n(el('depRemainW').value),cashStatus:el('depCashStatus')?el('depCashStatus').value:'received',cashDate:el('depCashDate')&&el('depCashDate').value?el('depCashDate').value:(el('depDate').value||todayStr()),cashAmount:el('depCashAmount')&&el('depCashAmount').value!==''?n(el('depCashAmount').value):null};
