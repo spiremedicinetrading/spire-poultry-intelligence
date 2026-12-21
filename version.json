@@ -1,17 +1,18 @@
 {
   "app": "SPIRE Poultry Intelligence",
   "owner": "SPIRE for Medicine Trading",
-  "version": "2026.12.21.1",
+  "version": "2026.12.21.2",
+  "previous_version": "2026.12.21.1",
   "released": "2026-12-21",
   "start_url": "broiler-2026.html",
   "assets": {
     "broiler-2026.html": {
-      "sha256": "df3bdce556d5a7a4fef30dfb1c6313346314446b76184a673850afcaa0cc9d3a",
-      "bytes": 705927
+      "sha256": "a25fc232e45313f808246e98492f047d5a0703dda1e28288a05a0c30210b4932",
+      "bytes": 712610
     },
     "broiler.html": {
-      "sha256": "df3bdce556d5a7a4fef30dfb1c6313346314446b76184a673850afcaa0cc9d3a",
-      "bytes": 705927
+      "sha256": "a25fc232e45313f808246e98492f047d5a0703dda1e28288a05a0c30210b4932",
+      "bytes": 712610
     },
     "manifest.webmanifest": {
       "sha256": "8407008b9e7c6fb719e5d5c78c1ec9876fbbc23027d95b3da70fdbd465512f81",
@@ -34,9 +35,9 @@
       "bytes": 1166
     },
     "sw.js": {
-      "sha256": "defaf5b444e969ba56f288cd584a58774830119914540ba76eff9deb9f21e43d",
-      "bytes": 5047
+      "sha256": "4eb0bdba648a6242f28f566e9294d4fb279ef841ce45de74b4c103762d0a08c5",
+      "bytes": 9059
     }
   },
-  "notes": "Safe update: new service worker waits until the farmer approves; user data in localStorage is never cleared by updates."
+  "notes": "test staging"
 }
