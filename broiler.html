@@ -108,6 +108,7 @@ header .phone{color:#B22222!important;-webkit-text-fill-color:#B22222;font-size:
 .selbar .quickadd{display:flex;gap:8px;margin-top:10px}
 .selbar .quickadd .btn{flex:1;margin:0;padding:13px 8px;font-size:16px}
 
+.pdetails{margin-top:10px;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff}.pdetails summary{font-weight:900;color:var(--g700);cursor:pointer;padding:6px 2px}.pdetails table{font-size:12.5px}.pdetails td:first-child{text-align:right;font-weight:700}.psrc{font-size:12px;color:#475467;margin-top:8px;line-height:1.7}.up{color:#B42318;font-weight:900}.down{color:#027A48;font-weight:900}
 /* print + WhatsApp every feature 2026-12-21 */
 .sharebar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 .sharebar button{flex:1;min-width:132px;border:0;border-radius:10px;padding:11px 10px;font-family:inherit;font-size:14px;font-weight:900;cursor:pointer;background:var(--g700);color:#fff}
@@ -661,13 +662,23 @@ $('feedDaysKpi').innerHTML=kpi([[fmt(Math.max(stock,0)/sackKg(),1)+' شكارة'
 [avg?fmt(Math.max(stock,0)/avg,1)+' يوم':'—','هيكفي تقريباً (على متوسط آخر 3 أيام)'],[fmt(avg/sackKg(),1)+' شكارة/يوم','متوسط الاستهلاك اليومي']])}
 function avg(a){a=a.filter(x=>x>0);return a.length?a.reduce((x,y)=>x+y,0)/a.length:0}
 function parsePrice(x){if(x==null)return 0;var m=String(x).match(/[\d.]+/g);return m?avg(m.map(Number)):0}
+function pchg(c){if(!c||c.change==null)return '—';var a=Math.abs(+c.change);return c.change_dir==='up'?'<span class="up">▲ '+fmt(a,2)+'</span>':c.change_dir==='down'?'<span class="down">▼ '+fmt(a,2)+'</span>':'—'}
+function ptable(head,rows){return '<div class="wrap"><table><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.join('')+'</table></div>'}
 function renderPrices(){if(!PRICES)return;var meat=(PRICES.meat.items.find(i=>i.name.includes('البيضاء'))||{}),
 chickAvg=avg(PRICES.chicks.companies.map(c=>+c.price||0)),
 feedAvg=avg(PRICES.feed.companies.map(c=>+c.grower||+c.starter||0));
 PRICES._meat=parsePrice(meat.farm);PRICES._chick=chickAvg;PRICES._feed=feedAvg;
+var chicks=ptable(['الشركة','السلالة / النوع','سعر الكتكوت (ج)','التغير'],PRICES.chicks.companies.map(c=>'<tr><td>'+esc(c.name)+'</td><td>'+esc(c.breed||'تسمين')+'</td><td><b>'+fmt(+c.price,2)+'</b></td><td>'+pchg(c)+'</td></tr>'));
+var feed=ptable(['الشركة','بادي 23%','نامي 21%','ناهي 19%','بادي/نامي','التغير'],PRICES.feed.companies.map(c=>'<tr><td>'+esc(c.name)+'</td><td>'+(c.starter?fmt(+c.starter,0):'—')+'</td><td><b>'+(c.grower?fmt(+c.grower,0):'—')+'</b></td><td>'+(c.finisher?fmt(+c.finisher,0):'—')+'</td><td>'+(c.starter_grower?fmt(+c.starter_grower,0):'—')+'</td><td>'+pchg(c)+'</td></tr>'));
+function itemsTable(sec){return ptable(['الصنف','الوحدة','سعر المزرعة (ج)','سعر المستهلك (ج)','السابق'],sec.items.map(i=>'<tr><td>'+esc(i.name)+'</td><td>'+esc(i.unit||'')+'</td><td><b>'+(i.farm==null?'—':esc(String(i.farm)))+'</b></td><td>'+(i.consumer==null?'—':esc(String(i.consumer)))+'</td><td>'+(i.prev==null?'—':esc(String(i.prev)))+'</td></tr>'))}
+var raw=(PRICES.feed.raw_materials&&PRICES.feed.raw_materials.length)?'<details class="pdetails"><summary>🌾 خامات العلف — أسعار الطن</summary>'+ptable(['الخامة','السعر (ج/طن)','التغير'],PRICES.feed.raw_materials.map(c=>'<tr><td>'+esc(c.name)+'</td><td><b>'+esc(String(c.price==null?'—':c.price))+'</b></td><td>'+pchg(c)+'</td></tr>'))+'</details>':'';
 $('pricesBox').innerHTML='<div class="kpi">'+kpi([[fmt(chickAvg,1)+' ج','متوسط سعر الكتكوت'],[fmt(feedAvg,0)+' ج','متوسط طن العلف (نامي)'],
 [(meat.farm||'—')+' ج','كيلو الفراخ البيضاء (مزرعة)'],[PRICES.date||'—','تاريخ الأسعار']])+'</div>'
-+'';
++'<details class="pdetails"><summary>🐣 أسعار الكتاكيت — كل شركة ('+PRICES.chicks.companies.length+')</summary>'+chicks+'</details>'
++'<details class="pdetails"><summary>🌽 أسعار العلف — كل شركة، طن ('+PRICES.feed.companies.length+')</summary>'+feed+'</details>'
++'<details class="pdetails"><summary>🍗 أسعار اللحم والأمهات — كيلو</summary>'+itemsTable(PRICES.meat)+'</details>'
++'<details class="pdetails"><summary>🥚 أسعار البيض وبيض التفقيس</summary>'+itemsTable(PRICES.eggs)+'</details>'+raw
++'<div class="psrc">المصدر: '+esc((PRICES.sources||[]).join(' + '))+' — بتتحدث باستمرار، وآخر تحديث: '+esc(String(PRICES.updated_at||PRICES.date||'').replace('T',' ').slice(0,16))+(PRICES._offline?' — <b>دي آخر أسعار محفوظة على جهازك (مفيش نت دلوقتي)</b>':'')+'. الأسعار استرشادية وبتختلف من منطقة لمنطقة.</div>';
 renderExpected()}
 function renderExpected(){var t=totals(),r=cycleCalc(),meat=PRICES?PRICES._meat||0:0,
 rev=t.alive*t.weight*meat,exp=rev-r.total+r.otherRevenue;
@@ -700,7 +711,7 @@ rd.onload=function(){try{var d=JSON.parse(rd.result);if(!d||typeof d!=='object')
 if(Array.isArray(d.farms)&&d.farms.length){DB=d}else{d.days=d.days||[];d.cycle=d.cycle||{};d.trade=d.trade||[];d.vacc=d.vacc||null;
 var f={id:uid(),name:d.farm||'مزرعتي',cycles:[{id:uid(),name:'الدورة الحالية',archived:false,data:d}]};DB={farms:[f],farmId:f.id,cycleId:f.cycles[0].id}}
 persist();alert('اتستعادت النسخة الاحتياطية ✅');location.reload()}catch(e){alert('الملف مش نسخة احتياطية صحيحة')}};rd.readAsText(f)}
-fetch('prices.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{PRICES=d;renderPrices()}).catch(()=>{$('pricesBox').innerHTML=''});
+fetch('prices.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{PRICES=d;try{localStorage.setItem('spirePricesCache',JSON.stringify(d))}catch(e){}renderPrices()}).catch(()=>{try{var c=JSON.parse(localStorage.getItem('spirePricesCache'));if(c){c._offline=1;PRICES=c;renderPrices();return}}catch(e){}$('pricesBox').innerHTML='<div class="note">الأسعار محتاجة نت أول مرة، وبعدها آخر أسعار هتفضل محفوظة على جهازك.</div>'});
 var _render=render;render=function(){_render();renderAlerts();renderChart();renderFeedDays();renderCycleTotals();renderExpected();renderSelector()};
 
 
@@ -1118,7 +1129,7 @@ function cleanClone(el){
    else if(o.tagName==='SELECT')v=(o.selectedOptions&&o.selectedOptions[0])?o.selectedOptions[0].textContent.trim():(o.value||'—');
    else v=(o.value===''||o.value==null)?'—':o.value;}
    var sp=document.createElement('span');sp.className='print-val';sp.textContent=v;x.replaceWith(sp);});
- c.querySelectorAll('[id]').forEach(function(x){x.removeAttribute('id')});
+ c.querySelectorAll('details').forEach(function(d){d.open=true});c.querySelectorAll('[id]').forEach(function(x){x.removeAttribute('id')});
  c.removeAttribute('id');return c;
 }
 function printElement(el){
@@ -1136,21 +1147,32 @@ function printElement(el){
 }
 window.printFeature=function(btn){printElement(btn.closest('.card,.breed')||btn.parentNode)};
 window.printSection=function(id){printElement(document.getElementById(id))};
+function waTable(t){
+ var rows=[].map.call(t.querySelectorAll('tr'),function(tr){return [].map.call(tr.querySelectorAll('th,td'),function(c){return (c.textContent||'').trim().replace(/\s+/g,' ')})}).filter(function(r){return r.some(Boolean)});
+ if(!rows.length)return '';
+ if(rows[0].length===2)return rows.map(function(r,i){return i===0?'':('• '+r[0]+': *'+r[1]+'*')}).filter(Boolean).join('\n');
+ var w=rows[0].map(function(_,i){return Math.min(22,Math.max.apply(null,rows.map(function(r){return (r[i]||'').length})))});
+ function line(r){return r.map(function(c,i){c=(c||'');if(c.length>w[i])c=c.slice(0,w[i]-1)+'…';return c+' '.repeat(Math.max(0,w[i]-c.length))}).join(' | ')}
+ return '```\n'+line(rows[0])+'\n'+w.map(function(x){return '-'.repeat(x)}).join('-+-')+'\n'+rows.slice(1).map(line).join('\n')+'\n```';
+}
 function featureText(el){
  refresh();var c=cleanClone(el);
+ c.querySelectorAll('svg').forEach(function(x){x.remove()});
+ var tables=[];c.querySelectorAll('table').forEach(function(t){var wt=waTable(t);if(wt)tables.push(wt);t.remove()});
  var box=document.createElement('div');box.style.cssText='position:absolute;visibility:hidden;left:-10000px;top:0;width:720px';
  box.appendChild(c);document.body.appendChild(box);
  var txt=(c.innerText||c.textContent||'');box.remove();
  txt=txt.split('\n').map(function(x){return x.trim()}).filter(function(x,i,a){return x&&x!==a[i-1]}).join('\n');
- var head='*'+titleOf(el)+' — برنامج التسمين SPIRE*\nالمزرعة / العنبر: '+(window.curFarm?curFarm().name:'—')+' | الدورة: '+(window.curCycle?curCycle().name:'—')+'\nالتاريخ: '+new Date().toLocaleDateString('ar-EG')+'\n----------------\n';
- var body=head+txt+'\n----------------\nمعنا دائماً.. أنت في القمة\n01004588191 - 01001126403';
- if(body.length>6500)body=body.slice(0,6400)+'\n…(باقي التفاصيل في طباعة / PDF من نفس الخاصية)\nمعنا دائماً.. أنت في القمة';
+ var farm='—',cyc='—',strain='—';try{farm=curFarm().name;cyc=curCycle().name;strain=S.strain||'—'}catch(e){}
+ var head='🐔 *'+titleOf(el)+' — برنامج التسمين SPIRE*\n━━━━━━━━━━━━━━\n🏠 المزرعة / العنبر: *'+farm+'*\n📋 الدورة: *'+cyc+'*\n🐣 السلالة: '+strain+'\n📅 التاريخ: '+new Date().toLocaleDateString('ar-EG')+'\n━━━━━━━━━━━━━━\n';
+ var body=head+txt+(tables.length?'\n\n📊 *الجداول:*\n'+tables.join('\n\n'):'')+'\n━━━━━━━━━━━━━━\n*SPIRE for Medicine Trading*\nمعنا دائماً.. أنت في القمة\n📞 01004588191 - 01001126403';
+ if(body.length>9000)body=body.slice(0,8800)+'\n…(باقي التفاصيل في طباعة / PDF من نفس الخاصية)\nمعنا دائماً.. أنت في القمة';
  return body;
 }
 function sendWhats(el){var txt=featureText(el);
  try{var file=new File(['\ufeff'+txt],titleOf(el).replace(/[^\w\u0600-\u06FF -]+/g,'')+'.txt',{type:'text/plain;charset=utf-8'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:titleOf(el),text:titleOf(el)+' — برنامج التسمين SPIRE'}).catch(function(){});return}}catch(e){}
- var short=txt.length>1300?txt.slice(0,1200)+'\n…(باقي التفاصيل في طباعة / PDF من نفس الخاصية)\nمعنا دائماً.. أنت في القمة':txt;
+ var short=txt.length>3500?txt.slice(0,3400)+'\n…(باقي التفاصيل في طباعة / PDF من نفس الخاصية)\nمعنا دائماً.. أنت في القمة':txt;
  window.open('https://wa.me/?text='+encodeURIComponent(short),'_blank')}
 window.whatsFeature=function(btn){sendWhats(btn.closest('.card,.breed')||btn.parentNode)};
 window.shareWhats=function(){sendWhats(document.getElementById('report'))};
