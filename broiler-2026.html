@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
 <meta name="format-detection" content="telephone=no"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="theme-color" content="#062E22"><meta name="spire-broiler-build" content="2026-12-21-print-whatsapp-egyptian-breeds"><!-- spire-broiler-build:2026-12-21-print-whatsapp-egyptian-breeds --><title>برنامج التسمين SPIRE</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="theme-color" content="#062E22"><meta name="spire-broiler-build" content="2026-12-21-whatsapp-average-wipe-lastcycle"><!-- spire-broiler-build:2026-12-21-whatsapp-average-wipe-lastcycle --><title>برنامج التسمين SPIRE</title>
 <style>
 :root{--g900:#06261A;--g800:#0B3A22;--g700:#0F5F2D;--g600:#16853F;--gold:#C9A227;--red:#B91F26;--ink:#1A2B22;--muted:#5F6B63;--bg:#F0F6F1;--card:#fff;--input:#F4F8E9;--line:#D9E6DC;--ok:#C6EFCE;--warn:#FFEB9C}
 *{box-sizing:border-box;margin:0;padding:0}body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:linear-gradient(180deg,#E7F2E4,var(--bg) 220px);color:var(--ink);line-height:1.55}
@@ -682,14 +682,14 @@ function parsePrice(x){if(x==null)return 0;var m=String(x).match(/[\d.]+/g);retu
 function pchg(c){if(!c||c.change==null)return '—';var a=Math.abs(+c.change);return c.change_dir==='up'?'<span class="up">▲ '+fmt(a,2)+'</span>':c.change_dir==='down'?'<span class="down">▼ '+fmt(a,2)+'</span>':'—'}
 function ptable(head,rows){return '<div class="wrap"><table><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.join('')+'</table></div>'}
 function renderPrices(){if(!PRICES)return;var meat=(PRICES.meat.items.find(i=>i.name.includes('البيضاء'))||{}),
-chickAvg=avg(PRICES.chicks.companies.map(c=>+c.price||0)),
+chickAvg=avg(PRICES.chicks.companies.filter(c=>!/بلد|روزي|فيومي|جميزة|ساسو/.test(c.breed||'')).map(c=>+c.price||0)),
 feedAvg=avg(PRICES.feed.companies.map(c=>+c.grower||+c.starter||0));
 PRICES._meat=parsePrice(meat.farm);PRICES._chick=chickAvg;PRICES._feed=feedAvg;
 var chicks=ptable(['الشركة','السلالة / النوع','سعر الكتكوت (ج)','التغير'],PRICES.chicks.companies.map(c=>'<tr><td>'+esc(c.name)+'</td><td>'+esc(c.breed||'تسمين')+'</td><td><b>'+fmt(+c.price,2)+'</b></td><td>'+pchg(c)+'</td></tr>'));
 var feed=ptable(['الشركة','بادي 23%','نامي 21%','ناهي 19%','بادي/نامي','التغير'],PRICES.feed.companies.map(c=>'<tr><td>'+esc(c.name)+'</td><td>'+(c.starter?fmt(+c.starter,0):'—')+'</td><td><b>'+(c.grower?fmt(+c.grower,0):'—')+'</b></td><td>'+(c.finisher?fmt(+c.finisher,0):'—')+'</td><td>'+(c.starter_grower?fmt(+c.starter_grower,0):'—')+'</td><td>'+pchg(c)+'</td></tr>'));
 function itemsTable(sec){return ptable(['الصنف','الوحدة','سعر المزرعة (ج)','سعر المستهلك (ج)','السابق'],sec.items.map(i=>'<tr><td>'+esc(i.name)+'</td><td>'+esc(i.unit||'')+'</td><td><b>'+(i.farm==null?'—':esc(String(i.farm)))+'</b></td><td>'+(i.consumer==null?'—':esc(String(i.consumer)))+'</td><td>'+(i.prev==null?'—':esc(String(i.prev)))+'</td></tr>'))}
 var raw=(PRICES.feed.raw_materials&&PRICES.feed.raw_materials.length)?'<details class="pdetails"><summary>🌾 خامات العلف — أسعار الطن</summary>'+ptable(['الخامة','السعر (ج/طن)','التغير'],PRICES.feed.raw_materials.map(c=>'<tr><td>'+esc(c.name)+'</td><td><b>'+esc(String(c.price==null?'—':c.price))+'</b></td><td>'+pchg(c)+'</td></tr>'))+'</details>':'';
-$('pricesBox').innerHTML='<div class="kpi">'+kpi([[fmt(chickAvg,1)+' ج','متوسط سعر الكتكوت'],[fmt(feedAvg,0)+' ج','متوسط طن العلف (نامي)'],
+$('pricesBox').innerHTML='<div class="kpi">'+kpi([[fmt(chickAvg,1)+' ج','متوسط كتكوت التسمين الأبيض'],[fmt(feedAvg,0)+' ج','متوسط طن العلف (نامي)'],
 [(meat.farm||'—')+' ج','كيلو الفراخ البيضاء (مزرعة)'],[PRICES.date||'—','تاريخ الأسعار']])+'</div>'
 +'<details class="pdetails"><summary>🐣 أسعار الكتاكيت — كل شركة ('+PRICES.chicks.companies.length+')</summary>'+chicks+'</details>'
 +'<details class="pdetails"><summary>🌽 أسعار العلف — كل شركة، طن ('+PRICES.feed.companies.length+')</summary>'+feed+'</details>'
@@ -749,11 +749,12 @@ document.querySelectorAll('main select').forEach(function(x){if(keep.indexOf(x.i
 ['dayCancel','bCancel','sCancel','depCancel'].forEach(function(i){if($(i))$(i).style.display='none'});
 if($('dayBtn'))$('dayBtn').textContent='➕ إضافة اليوم';if($('bBtn'))$('bBtn').textContent='➕ إضافة المشتريات';if($('sBtn'))$('sBtn').textContent='➕ إضافة المبيعات';if($('depBtn'))$('depBtn').textContent='➕ إضافة سحبة بيع';
 if(window.resetDepEdit)resetDepEdit()}
-function applySelection(){editDayIdx=-1;editTradeIdx=-1;S=curCycle().data;
+function applySelection(){editDayIdx=-1;editTradeIdx=-1;curFarm().lastCycleId=DB.cycleId;S=curCycle().data;
 S.days=dedupeDays(S.days||[]);S.cycle=S.cycle||{};S.trade=S.trade||[];S.vacc=S.vacc||null;
 fillInputs();cleanTransientForms();persist();renderSelector();render();if(window.renderFarmer)renderFarmer()}
-function switchFarm(id){syncInputs();DB.farmId=id;var f=curFarm();
-var open=f.cycles.filter(c=>!c.archived);DB.cycleId=(open[open.length-1]||f.cycles[f.cycles.length-1]).id;applySelection()}
+function switchFarm(id){syncInputs();curFarm().lastCycleId=DB.cycleId;DB.farmId=id;var f=curFarm();
+var last=f.cycles.find(c=>c.id===f.lastCycleId),open=f.cycles.filter(c=>!c.archived);
+DB.cycleId=(last||open[open.length-1]||f.cycles[f.cycles.length-1]).id;applySelection()}
 function switchCycle(id){syncInputs();DB.cycleId=id;applySelection()}
 function addFarm(){syncInputs();var def='عنبر '+(DB.farms.length+1);var name=prompt('اسم المزرعة / العنبر الجديد:',def);if(name===null)return;if(!name.trim())name=def;
 var cy={id:uid(),name:'الدورة الأولى',archived:false,data:freshData(name.trim())};
@@ -1170,33 +1171,76 @@ function printElement(el){
 }
 window.printFeature=function(btn){printElement(btn.closest('.card,.breed')||btn.parentNode)};
 window.printSection=function(id){printElement(document.getElementById(id))};
-function waTable(t){
- var rows=[].map.call(t.querySelectorAll('tr'),function(tr){return [].map.call(tr.querySelectorAll('th,td'),function(c){return (c.textContent||'').trim().replace(/\s+/g,' ')})}).filter(function(r){return r.some(Boolean)});
- if(!rows.length)return '';
+function waRows(t){
+ return [].map.call(t.querySelectorAll('tr'),function(tr){return [].map.call(tr.querySelectorAll('th,td'),function(c){return (c.textContent||'').trim().replace(/\s+/g,' ')})}).filter(function(r){return r.some(Boolean)});
+}
+function waTable(t,compact){
+ var rows=waRows(t);if(!rows.length)return '';
  if(rows[0].length===2)return rows.map(function(r,i){return i===0?'':('• '+r[0]+': *'+r[1]+'*')}).filter(Boolean).join('\n');
+ if(compact){
+  /* compact but complete: every row, no padding, nothing dropped */
+  return rows.slice(1).map(function(r){
+   var head=r[0],rest=[];
+   for(var i=1;i<r.length;i++){if(r[i]&&r[i]!=='—')rest.push((rows[0][i]?rows[0][i]+': ':'')+r[i])}
+   return '• *'+head+'*'+(rest.length?' — '+rest.join(' | '):'');
+  }).join('\n');
+ }
  var w=rows[0].map(function(_,i){return Math.min(22,Math.max.apply(null,rows.map(function(r){return (r[i]||'').length})))});
  function line(r){return r.map(function(c,i){c=(c||'');if(c.length>w[i])c=c.slice(0,w[i]-1)+'…';return c+' '.repeat(Math.max(0,w[i]-c.length))}).join(' | ')}
  return '```\n'+line(rows[0])+'\n'+w.map(function(x){return '-'.repeat(x)}).join('-+-')+'\n'+rows.slice(1).map(line).join('\n')+'\n```';
 }
-function featureText(el){
+function waTextOf(el){return (el.textContent||'').trim().replace(/\s+/g,' ')}
+function featureText(el,compact){
  refresh();var c=cleanClone(el);
  c.querySelectorAll('svg').forEach(function(x){x.remove()});
- var tables=[];c.querySelectorAll('table').forEach(function(t){var wt=waTable(t);if(wt)tables.push(wt);t.remove()});
- var box=document.createElement('div');box.style.cssText='position:absolute;visibility:hidden;left:-10000px;top:0;width:720px';
- box.appendChild(c);document.body.appendChild(box);
- var txt=(c.innerText||c.textContent||'');box.remove();
- txt=txt.split('\n').map(function(x){return x.trim()}).filter(function(x,i,a){return x&&x!==a[i-1]}).join('\n');
+ var title=titleOf(el),lines=[],seenTitle=false;
+ function push(x){x=(x||'').trim();if(!x)return;if(lines.length&&lines[lines.length-1]===x)return;lines.push(x)}
+ function blank(){if(lines.length&&lines[lines.length-1]!=='')lines.push('')}
+ function walk(node){
+  if(node.nodeType===3){var tx=node.textContent.trim().replace(/\s+/g,' ');if(tx)push(tx);return}
+  if(node.nodeType!==1)return;
+  var tag=node.tagName;
+  if(tag==='SCRIPT'||tag==='STYLE'||tag==='BUTTON')return;
+  if(node.classList&&(node.classList.contains('sharebar')||node.classList.contains('noprint')))return;
+  if(tag==='TABLE'){blank();push(waTable(node,compact));blank();return}
+  if(tag==='SUMMARY'){blank();push('*'+waTextOf(node)+'*');return}
+  if(/^H[2-4]$/.test(tag)){var h=waTextOf(node);if(!seenTitle&&h===title){seenTitle=true;return}blank();push('*'+h+'*');return}
+  /* KPI / dashboard cards: label + value on one clear line */
+  if(node.classList&&(node.classList.contains('fcard')||(node.parentNode&&node.parentNode.classList&&node.parentNode.classList.contains('kpi')))){
+   var b=node.querySelector('b'),sp=node.querySelector('span'),sm=node.querySelector('small');
+   if(b&&sp){push('• '+waTextOf(sp)+': *'+waTextOf(b)+'*'+(sm&&waTextOf(sm)?' ('+waTextOf(sm)+')':''));return}
+  }
+  /* labelled field: <div><label>..</label><span class=print-val>..</span></div> */
+  var lab=node.querySelector?node.querySelector(':scope > label'):null;
+  var val=node.querySelector?node.querySelector(':scope > .print-val'):null;
+  if(lab&&val){push('• '+waTextOf(lab).replace(/[:：]\s*$/,'')+': *'+waTextOf(val)+'*');return}
+  if(tag==='LI'){push('• '+waTextOf(node));return}
+  if(tag==='P'||(node.classList&&(node.classList.contains('note')||node.classList.contains('psrc')||node.classList.contains('alert')))){
+   if(!node.querySelector('table')){push(waTextOf(node));return}
+  }
+  if(tag==='DETAILS'){blank();[].forEach.call(node.childNodes,walk);blank();return}
+  [].forEach.call(node.childNodes,walk);
+ }
+ walk(c);
+ var txt=lines.join('\n').replace(/\n{3,}/g,'\n\n').trim();
  var farm='—',cyc='—',strain='—';try{farm=curFarm().name;cyc=curCycle().name;strain=S.strain||'—'}catch(e){}
- var head='🐔 *'+titleOf(el)+' — برنامج التسمين SPIRE*\n━━━━━━━━━━━━━━\n🏠 المزرعة / العنبر: *'+farm+'*\n📋 الدورة: *'+cyc+'*\n🐣 السلالة: '+strain+'\n📅 التاريخ: '+new Date().toLocaleDateString('ar-EG')+'\n━━━━━━━━━━━━━━\n';
- var body=head+txt+(tables.length?'\n\n📊 *الجداول:*\n'+tables.join('\n\n'):'')+'\n━━━━━━━━━━━━━━\n*SPIRE for Medicine Trading*\nمعنا دائماً.. أنت في القمة\n📞 01004588191 - 01001126403';
- if(body.length>9000)body=body.slice(0,8800)+'\n…(باقي التفاصيل في طباعة / PDF من نفس الخاصية)\nمعنا دائماً.. أنت في القمة';
- return body;
+ var head='🐔 *'+title+' — برنامج التسمين SPIRE*\n━━━━━━━━━━━━━━\n🏠 المزرعة / العنبر: *'+farm+'*\n📋 الدورة: *'+cyc+'*\n🐣 السلالة: '+strain+'\n📅 التاريخ: '+new Date().toLocaleDateString('ar-EG')+'\n━━━━━━━━━━━━━━\n';
+ var foot='\n━━━━━━━━━━━━━━\n*SPIRE for Medicine Trading*\nمعنا دائماً.. أنت في القمة\n📞 01004588191 - 01001126403';
+ return head+txt+foot;
 }
-function sendWhats(el){var txt=featureText(el);
- try{var file=new File(['\ufeff'+txt],titleOf(el).replace(/[^\w\u0600-\u06FF -]+/g,'')+'.txt',{type:'text/plain;charset=utf-8'});
+function sendWhats(el){
+ var full=featureText(el,false);
+ try{var file=new File(['\ufeff'+full],titleOf(el).replace(/[^\w\u0600-\u06FF -]+/g,'')+'.txt',{type:'text/plain;charset=utf-8'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:titleOf(el),text:titleOf(el)+' — برنامج التسمين SPIRE'}).catch(function(){});return}}catch(e){}
- var short=txt.length>3500?txt.slice(0,3400)+'\n…(باقي التفاصيل في طباعة / PDF من نفس الخاصية)\nمعنا دائماً.. أنت في القمة':txt;
- window.open('https://wa.me/?text='+encodeURIComponent(short),'_blank')}
+ /* wa.me fallback: compact-but-complete version (all sections/rows + footer).
+    Only if even that is too long, cut at a line boundary and keep the footer. */
+ var txt=full.length<=3500?full:featureText(el,true);
+ if(txt.length>7000){
+  var foot='\n━━━━━━━━━━━━━━\n*SPIRE for Medicine Trading*\nمعنا دائماً.. أنت في القمة\n📞 01004588191 - 01001126403';
+  var keep=txt.slice(0,6800),cut=keep.lastIndexOf('\n');
+  txt=keep.slice(0,cut>0?cut:6800)+'\n…(باقي التفاصيل في طباعة / PDF من نفس الخاصية)'+foot;
+ }
+ window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')}
 window.whatsFeature=function(btn){sendWhats(btn.closest('.card,.breed')||btn.parentNode)};
 window.shareWhats=function(){sendWhats(document.getElementById('report'))};
 function addBar(el,mini){
@@ -1234,9 +1278,9 @@ window.deleteSnapshot=function(id){var x=snaps().find(function(v){return v.id===
 window.downloadSnapshot=function(id){var x=snaps().find(function(v){return v.id===id});if(!x)return;
  var b=new Blob([JSON.stringify(x.data,null,1)],{type:'application/json'}),a=document.createElement('a');
  a.href=URL.createObjectURL(b);a.download='spire-broiler-backup-'+x.at.slice(0,10)+'.json';a.click()};
-window.resetAllData=function(){if(!confirm('⚠️ هتمسح كل المزارع والدورات والبيانات نهائياً. متأكد؟'))return;
- if(!confirm('تأكيد أخير: مفيش تراجع بعد المسح. اعملت نسخة احتياطية؟ دوس موافق للمسح الكامل.'))return;
- localStorage.removeItem('spire-broiler-v2');localStorage.removeItem('spire-broiler-v1');location.reload()};
+window.resetAllData=function(){if(!confirm('⚠️ هتمسح كل المزارع والدورات ونقاط الاستعادة وبيانات التسجيل نهائياً. متأكد؟'))return;
+ if(!confirm('تأكيد أخير: مفيش تراجع بعد المسح، ومش هتقدر تسترجع من نقاط الاستعادة. اعملت نسخة احتياطية بره الجهاز؟ دوس موافق للمسح الكامل.'))return;
+ ['spire-broiler-v2','spire-broiler-v1',SK,'spire-broiler-reg','spirePricesCache'].forEach(function(k){localStorage.removeItem(k)});location.reload()};
 window.renderMaint=function(){var el=document.getElementById('snapList');if(!el)return;
  var a=snaps(),size=0;try{size=(localStorage.getItem('spire-broiler-v2')||'').length}catch(e){}
  var info=document.getElementById('maintInfo');
