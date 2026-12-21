@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-21T04:12:16+02:00",
+ "updated_at": "2026-12-21T05:47:28+02:00",
  "date": "2026-12-21",
  "sources": [
   "دواجن توداي",
@@ -12,28 +12,28 @@
  },
  "meat": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-21T04:12:16+02:00",
+  "updated_at": "2026-12-21T05:47:28+02:00",
   "items": [
    {
     "name": "الفراخ البيضاء",
     "unit": "كيلو",
-    "farm": "61 – 63",
-    "consumer": "72 – 73",
+    "farm": "62 – 63",
+    "consumer": 80,
     "prev": "63 – 64",
     "week_ago": null,
-    "change": 2,
+    "change": 1,
     "change_dir": "down",
     "updated": "2026-12-21"
    },
    {
     "name": "الفراخ الساسو",
     "unit": "كيلو",
-    "farm": "90 – 91",
+    "farm": "85 – 87",
     "consumer": 100,
     "prev": "90 – 91",
     "week_ago": null,
-    "change": null,
-    "change_dir": "same",
+    "change": 5,
+    "change_dir": "down",
     "updated": "2026-12-21"
    },
    {
@@ -56,7 +56,7 @@
     "week_ago": null,
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-20"
+    "updated": "2026-12-21"
    },
    {
     "name": "الفراخ الأمهات",
@@ -96,12 +96,12 @@
  },
  "eggs": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-21T04:12:16+02:00",
+  "updated_at": "2026-12-21T05:47:28+02:00",
   "items": [
    {
     "name": "البيض الأبيض",
     "unit": "كرتونة",
-    "farm": "108 – 111",
+    "farm": 100,
     "consumer": 110,
     "prev": "108 – 111",
     "week_ago": null,
@@ -123,7 +123,7 @@
    {
     "name": "البيض البلدي",
     "unit": "كرتونة",
-    "farm": "129 – 130",
+    "farm": 130,
     "consumer": 150,
     "prev": "129 – 130",
     "week_ago": null,
@@ -180,7 +180,7 @@
  },
  "feed": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-21T04:12:16+02:00",
+  "updated_at": "2026-12-21T05:47:28+02:00",
   "companies": [
    {
     "name": "الايمان",
@@ -344,7 +344,7 @@
     "week_ago": "22,750 – 26,000",
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-20"
+    "updated": "2026-12-21"
    },
    {
     "name": "علف نامي",
@@ -355,7 +355,7 @@
     "week_ago": "22,650 – 25,800",
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-20"
+    "updated": "2026-12-21"
    },
    {
     "name": "علف ناهي",
@@ -366,7 +366,7 @@
     "week_ago": "22,500 – 25,450",
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-20"
+    "updated": "2026-12-21"
    },
    {
     "name": "علف البياض",
@@ -445,7 +445,7 @@
  },
  "chicks": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-21T04:12:16+02:00",
+  "updated_at": "2026-12-21T05:47:28+02:00",
   "companies": [
    {
     "name": "القاهره",
