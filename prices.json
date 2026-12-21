@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-21T09:03:34+02:00",
+ "updated_at": "2026-12-21T10:51:10+02:00",
  "date": "2026-12-21",
  "sources": [
   "دواجن توداي",
@@ -12,7 +12,7 @@
  },
  "meat": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-21T09:03:34+02:00",
+  "updated_at": "2026-12-21T10:51:10+02:00",
   "items": [
    {
     "name": "الفراخ البيضاء",
@@ -40,18 +40,18 @@
     "name": "الفراخ الحمراء",
     "unit": "كيلو",
     "farm": "94 – 95",
-    "consumer": null,
+    "consumer": 104,
     "prev": "94 – 95",
-    "week_ago": "92 – 94",
+    "week_ago": "100 – 110",
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-20"
+    "updated": "2026-12-21"
    },
    {
     "name": "الفراخ البلدي",
     "unit": "كيلو",
     "farm": "97 – 98.5",
-    "consumer": "117.5 – 120",
+    "consumer": "120 – 125",
     "prev": 97,
     "week_ago": null,
     "change": null,
@@ -96,7 +96,7 @@
  },
  "eggs": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-21T09:03:34+02:00",
+  "updated_at": "2026-12-21T10:51:10+02:00",
   "items": [
    {
     "name": "البيض الأبيض",
@@ -180,7 +180,7 @@
  },
  "feed": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-21T09:03:34+02:00",
+  "updated_at": "2026-12-21T10:51:10+02:00",
   "companies": [
    {
     "name": "الايمان",
@@ -394,26 +394,26 @@
   "raw_materials": [
    {
     "name": "ذرة أرجنتيني",
-    "price": 15000,
+    "price": 14800,
     "unit": "طن",
-    "change": null,
-    "change_dir": "same",
+    "change": 200,
+    "change_dir": "down",
     "prev": 15000
    },
    {
     "name": "ذرة برازيلي",
-    "price": 15000,
+    "price": 14800,
     "unit": "طن",
-    "change": null,
-    "change_dir": "same",
+    "change": 200,
+    "change_dir": "down",
     "prev": 15000
    },
    {
     "name": "ذرة اوكراني",
-    "price": 14500,
+    "price": 14300,
     "unit": "طن",
-    "change": null,
-    "change_dir": "same",
+    "change": 200,
+    "change_dir": "down",
     "prev": 14500
    },
    {
@@ -445,7 +445,7 @@
  },
  "chicks": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-21T09:03:34+02:00",
+  "updated_at": "2026-12-21T10:51:10+02:00",
   "companies": [
    {
     "name": "القاهره",
@@ -538,81 +538,81 @@
    {
     "name": "سترو",
     "breed": null,
-    "price": 15,
-    "change": null,
-    "change_dir": "same",
+    "price": 17,
+    "change": 2,
+    "change_dir": "up",
     "prev": 15
    },
    {
     "name": "مزارع ديارنا",
     "breed": "فوق 42 جرام- قطاعى",
-    "price": 14,
-    "change": null,
-    "change_dir": "same",
+    "price": 16,
+    "change": 2,
+    "change_dir": "up",
     "prev": 14
    },
    {
     "name": "مزارع ديارنا",
     "breed": "كتكوت بلدى حر",
-    "price": 3.5,
-    "change": null,
-    "change_dir": "same",
+    "price": 3.25,
+    "change": 0.25,
+    "change_dir": "down",
     "prev": 3.5
    },
    {
     "name": "مزارع ديارنا",
     "breed": "كتكوت بلدى مشعر",
-    "price": 3.75,
-    "change": null,
-    "change_dir": "same",
+    "price": 3.5,
+    "change": 0.25,
+    "change_dir": "down",
     "prev": 3.75
    },
    {
     "name": "مزارع ديارنا",
     "breed": "كتكوت بلدى هجين",
-    "price": 4,
-    "change": null,
-    "change_dir": "same",
+    "price": 3.75,
+    "change": 0.25,
+    "change_dir": "down",
     "prev": 4
    },
    {
     "name": "مزارع ديارنا",
     "breed": "كتكوت روزي تسمين",
-    "price": 12,
-    "change": null,
-    "change_dir": "same",
+    "price": 11,
+    "change": 1,
+    "change_dir": "down",
     "prev": 12
    },
    {
     "name": "مزارع ديارنا",
     "breed": "كتكوت روزي فيومي",
-    "price": 7,
-    "change": null,
-    "change_dir": "same",
+    "price": 6,
+    "change": 1,
+    "change_dir": "down",
     "prev": 7
    },
    {
     "name": "مزارع ديارنا",
     "breed": "كتكوت جميزة",
-    "price": 7,
-    "change": null,
-    "change_dir": "same",
+    "price": 6,
+    "change": 1,
+    "change_dir": "down",
     "prev": 7
    },
    {
     "name": "مزارع ديارنا",
     "breed": "كتكوت ساسو شيفر بيور",
-    "price": 12,
-    "change": null,
-    "change_dir": "same",
+    "price": 11,
+    "change": 1,
+    "change_dir": "down",
     "prev": 12
    },
    {
     "name": "مزارع ديارنا",
     "breed": "كتكوت ابيض فوق 42 جرام",
-    "price": 14,
-    "change": null,
-    "change_dir": "same",
+    "price": 16,
+    "change": 2,
+    "change_dir": "up",
     "prev": 14
    }
   ],
