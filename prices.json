@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-21T11:49:34+02:00",
+ "updated_at": "2026-12-21T12:43:49+02:00",
  "date": "2026-12-21",
  "sources": [
   "دواجن توداي",
@@ -12,7 +12,7 @@
  },
  "meat": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-21T11:49:34+02:00",
+  "updated_at": "2026-12-21T12:43:49+02:00",
   "items": [
    {
     "name": "الفراخ البيضاء",
@@ -96,7 +96,7 @@
  },
  "eggs": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-21T11:49:34+02:00",
+  "updated_at": "2026-12-21T12:43:49+02:00",
   "items": [
    {
     "name": "البيض الأبيض",
@@ -180,7 +180,7 @@
  },
  "feed": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-21T11:49:34+02:00",
+  "updated_at": "2026-12-21T12:43:49+02:00",
   "companies": [
    {
     "name": "الايمان",
@@ -445,22 +445,22 @@
  },
  "chicks": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-21T11:49:34+02:00",
+  "updated_at": "2026-12-21T12:43:49+02:00",
   "companies": [
    {
     "name": "القاهره",
     "breed": "اربو",
-    "price": 13,
-    "change": null,
-    "change_dir": "same",
+    "price": 15,
+    "change": 2,
+    "change_dir": "up",
     "prev": 13
    },
    {
     "name": "الوطنيه",
     "breed": "كب",
-    "price": 16,
-    "change": null,
-    "change_dir": "same",
+    "price": 17,
+    "change": 1,
+    "change_dir": "up",
     "prev": 16
    },
    {
@@ -482,17 +482,17 @@
    {
     "name": "الوادى",
     "breed": "روص",
-    "price": 16,
-    "change": null,
-    "change_dir": "same",
+    "price": 17,
+    "change": 1,
+    "change_dir": "up",
     "prev": 16
    },
    {
     "name": "العنانى",
     "breed": null,
-    "price": 15,
-    "change": null,
-    "change_dir": "same",
+    "price": 19,
+    "change": 4,
+    "change_dir": "up",
     "prev": 15
    },
    {
@@ -752,12 +752,12 @@
    {
     "name": "كتكوت أبيض(قطعان)",
     "unit": "كتكوت",
-    "farm": "10 – 10.5",
+    "farm": "12 – 12.5",
     "consumer": null,
     "prev": "10 – 10.5",
     "week_ago": null,
-    "change": null,
-    "change_dir": "same",
+    "change": 2,
+    "change_dir": "up",
     "updated": "2026-12-21"
    },
    {
