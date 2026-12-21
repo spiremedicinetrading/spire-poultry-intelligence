@@ -447,16 +447,43 @@ function renderDaily(){var cm=0,cf=0,cw=0,cinn=0,cinnS=0,chicks=parseFloat(S.chi
 function kpi(a){return a.map(x=>'<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('')}
 function calc(){var ids=['cChick','cFeedTon','cFeedPrice','cMed','cGas','cRent','cLabor','cMisc','cSold','cAvgW','cSellPrice','cReturnSacks','cReturnPrice'];
 ids.forEach(i=>S.cycle[i]=$(i).value);persist();renderCycle();if(typeof renderCycleTotals==='function')renderCycleTotals();if(typeof renderExpected==='function')renderExpected()}
+function qtyKgCore(d,x){var q=parseFloat(d&&d.qty)||0,u=String((d&&d.unit)||'');if(/طن|ton/i.test(u))return q*1000;if(/شكار|شيكار|sack/i.test(u))return q*sackKg(x);if(/كجم|كيلو|kg/i.test(u))return q;return 0}
+function feedReturnCalc(x){x=x||S;var cycleKg=(parseFloat(x.cycle&&x.cycle.cReturnSacks)||0)*sackKg(x);
+var tradeKg=(x.trade||[]).filter(d=>d.kind==='بيع'&&d.item==='علف مرتجع').reduce((a,d)=>a+qtyKgCore(d,x),0);
+var source=(x.farmer&&x.farmer.returnSource)||'auto',kg=0,mode=source;
+if(source==='cycle')kg=cycleKg;else if(source==='trade')kg=tradeKg;else if(source==='both')kg=cycleKg+tradeKg;
+else if(cycleKg&&tradeKg){kg=Math.max(cycleKg,tradeKg);mode=Math.abs(cycleKg-tradeKg)<=Math.max(1,Math.max(cycleKg,tradeKg)*.01)?'auto-same':'auto-conflict'}
+else{kg=cycleKg||tradeKg;mode=cycleKg?'cycle':'trade'}
+return{cycleKg:cycleKg,tradeKg:tradeKg,kg:kg,source:source,mode:mode,conflict:mode==='auto-conflict'}}
+function feedInventoryCalc(x){x=x||S;var t=totals(x),f=x.farmer||{},opening=(parseFloat(f.openingFeedSacks)||0)*sackKg(x);
+var purch=(x.trade||[]).filter(d=>d.kind!=='بيع'&&d.item==='علف').reduce((a,d)=>a+qtyKgCore(d,x),0);
+var incoming=f.stockSource==='purchases'?purch:f.stockSource==='both'?t.inn+purch:t.inn;
+var ret=feedReturnCalc(x),balance=opening+incoming-t.feed-ret.kg;
+var priceKg=(parseFloat(x.cycle&&x.cycle.cFeedPrice)||0)/1000;
+return{opening:opening,purch:purch,incoming:incoming,consumed:t.feed,returns:ret.kg,returnCalc:ret,balance:balance,inventoryValue:Math.max(balance,0)*priceKg,consumedCost:t.feed*priceKg}}
 function cycleCalc(x){x=x||S;x.cycle=x.cycle||{};var c=x.cycle,g=i=>parseFloat(c[i])||0,t=totals(x);
 var chick=(parseFloat(x.chicks)||0)*(parseFloat(x.chickPrice)||0);
 var feedTon=t.feed/1000,feedCost=feedTon*g('cFeedPrice');
-var tradeBuy=0,tradeSell=0,tradeOther=0,tradeBy={};(x.trade||[]).forEach(d=>{var v=+d.total||0;if(d.kind==='بيع'){tradeSell+=v}else{tradeBuy+=v;tradeBy[d.item]=(tradeBy[d.item]||0)+v;if(d.item!=='علف'&&d.item!=='كتاكيت')tradeOther+=v}});
+var tradeBuy=0,tradeSell=0,tradeSellNonDep=0,tradeOther=0,tradeBy={},depIds={};
+((x.farmer&&x.farmer.depletions)||[]).forEach(d=>{if(d.id)depIds[d.id]=1});
+(x.trade||[]).forEach(d=>{var v=+d.total||0;if(d.kind==='بيع'){tradeSell+=v;if(!(d.depletionId&&depIds[d.depletionId]))tradeSellNonDep+=v}else{tradeBuy+=v;tradeBy[d.item]=(tradeBy[d.item]||0)+v;if(d.item!=='علف'&&d.item!=='كتاكيت')tradeOther+=v}});
+var depletionRevenue=((x.farmer&&x.farmer.depletions)||[]).reduce((a,d)=>a+(parseFloat(d.revenue)||((parseFloat(d.kg)||0)*(parseFloat(d.price)||0))),0);
  var costs={chick:chick,feed:feedCost,med:g('cMed'),gas:g('cGas'),rent:g('cRent'),labor:g('cLabor'),misc:g('cMisc'),trade:tradeOther};
 var total=Object.values(costs).reduce((a,b)=>a+b,0);
-var retSacks=g('cReturnSacks'),retPrice=g('cReturnPrice')||(g('cFeedPrice')?g('cFeedPrice')/1000*sackKg(x):0),retValue=retSacks*retPrice;var sold=t.alive,avgW=t.weight,kg=sold*avgW,revenue=kg*g('cSellPrice')+retValue+tradeSell,profit=revenue-total;
-var fcr=(kg&&feedTon)?feedTon*1000/kg:t.fcr;
-return{costs:costs,total:total,sold:sold,avgW:avgW,kg:kg,revenue:revenue,profit:profit,fcr:fcr,feedTon:feedTon,
-perBird:(sold+(t.soldBirds||0))?total/(sold+(t.soldBirds||0)):0,perKg:(kg+(t.soldKg||0))?total/(kg+(t.soldKg||0)):0,mortPct:t.mortPct,tradeBuy:tradeBuy,tradeSell:tradeSell,tradeOther:tradeOther,tradeBy:tradeBy,retSacks:retSacks,retPrice:retPrice,retValue:retValue,soldBirds:t.soldBirds||0,soldKg:t.soldKg||0}}
+var inv=feedInventoryCalc(x),ret=inv.returnCalc;
+var retSacks=ret.kg/sackKg(x),retPrice=g('cReturnPrice')||(g('cFeedPrice')?g('cFeedPrice')/1000*sackKg(x):0);
+/* Revenue: a trade feed-return is already in tradeSellNonDep. Add cycle-sheet value only for the part not already sold in trade, so the same return is never counted twice. */
+var cycleOnlyReturnKg=ret.source==='both'?ret.cycleKg:Math.max(0,ret.kg-ret.tradeKg);
+var retValue=cycleOnlyReturnKg/sackKg(x)*retPrice;
+var sold=t.alive,avgW=t.weight,kg=sold*avgW,birdRevenue=kg*g('cSellPrice')+depletionRevenue;
+var otherRevenue=depletionRevenue+tradeSellNonDep+retValue;
+var revenue=kg*g('cSellPrice')+otherRevenue,profit=revenue-total;
+var grossProfit=birdRevenue-chick-feedCost;
+var producedKg=kg+(t.soldKg||0),producedBirds=sold+(t.soldBirds||0);
+var gainKg=Math.max(0,producedKg-producedBirds*0.042);
+var fcr=producedKg?t.feed/producedKg:t.fcr;
+return{costs:costs,total:total,sold:sold,avgW:avgW,kg:kg,revenue:revenue,profit:profit,grossProfit:grossProfit,birdRevenue:birdRevenue,otherRevenue:otherRevenue,depletionRevenue:depletionRevenue,tradeSellNonDep:tradeSellNonDep,fcr:fcr,feedTon:feedTon,
+perBird:producedBirds?total/producedBirds:0,perKg:producedKg?total/producedKg:0,perKgGain:gainKg?total/gainKg:0,gainKg:gainKg,producedKg:producedKg,producedBirds:producedBirds,mortPct:t.mortPct,tradeBuy:tradeBuy,tradeSell:tradeSell,tradeOther:tradeOther,tradeBy:tradeBy,retSacks:retSacks,retPrice:retPrice,retValue:retValue,returnCalc:ret,inventoryKg:inv.balance,inventoryValue:inv.inventoryValue,consumedFeedCost:feedCost,soldBirds:t.soldBirds||0,soldKg:t.soldKg||0}}
 function renderCycle(){var r=cycleCalc(),t=totals();
 if($('cChick')){$('cChick').value=Math.round(r.costs.chick);$('cFeedTon').value=r.feedTon.toFixed(3);$('cSold').value=r.sold;$('cAvgW').value=r.avgW?r.avgW.toFixed(3):''}
 if($('cycleAutoKpi'))$('cycleAutoKpi').innerHTML=kpi([[fmt(parseFloat(S.chicks)||0,0),'كتاكيت مستلمة'],[fmt(t.mort,0)+' ('+fmt(t.mortPct,1)+'%)','إجمالي النافق'],[fmt(t.alive,0),'طيور حية'],[fmt(t.feed/sackKg(),1)+' شكارة','علف مستهلك'],[fmt(t.feed,0)+' كجم','علف مستهلك بالكيلو'],[fmt(t.water,0)+' لتر','إجمالي المية'],[r.avgW?fmt(r.avgW,3)+' كجم':'—','متوسط الوزن']]);var names={chick:'كتكوت',feed:'علف',med:'علاج وتحصينات',gas:'غاز / تدفئة',rent:'إيجار',labor:'عمالة',misc:'نثريات إضافية',trade:'مشتريات مسجلة (غير العلف والكتاكيت)'};
@@ -485,14 +512,15 @@ function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;',
 function tradePreview2(p){$(p+'Total').value=((parseFloat($(p+'Qty').value)||0)*(parseFloat($(p+'Price').value)||0))||0}
 var editTradeIdx=-1;
 function editTrade(i){var d=S.trade[i];if(!d)return;editTradeIdx=i;var p=d.kind==='بيع'?'s':'b';
-$(p+'Date').value=d.date||'';$(p+'Item').value=d.item||$(p+'Item').options[0].value;$(p+'Note').value=d.note||'';$(p+'Qty').value=d.qty||'';$(p+'Unit').value=d.unit||'';$(p+'Price').value=d.price||'';tradePreview2(p);
+$(p+'Date').value=d.date||'';$(p+'Item').value=d.item||$(p+'Item').options[0].value;$(p+'Note').value=d.note||'';$(p+'Qty').value=d.qty||'';$(p+'Unit').value=d.unit||'';$(p+'Price').value=d.price||'';if($(p+'CashStatus'))$(p+'CashStatus').value=d.cashStatus||(d.kind==='بيع'?'received':'paid');if($(p+'CashDate'))$(p+'CashDate').value=d.cashDate||d.date||'';if($(p+'CashAmount'))$(p+'CashAmount').value=d.cashAmount==null?'':d.cashAmount;tradePreview2(p);
 $(p+'Btn').textContent='💾 حفظ التعديل';$(p+'Cancel').style.display='inline-block';
 $(p+'Date').scrollIntoView({behavior:'smooth',block:'center'});$(p+'Note').focus()}
 function cancelEditTrade(p){editTradeIdx=-1;$(p+'Btn').textContent=p==='b'?'➕ سجّل اللي اشتريته':'➕ سجّل اللي بعته';$(p+'Cancel').style.display='none';
 [p+'Note',p+'Qty',p+'Unit',p+'Price'].forEach(i=>$(i).value='');$(p+'Total').value=0}
 function addTrade2(kind,p){tradePreview2(p);
 var d={date:$(p+'Date').value||todayStr(),kind:kind,item:$(p+'Item').value,note:$(p+'Note').value,
-qty:parseFloat($(p+'Qty').value)||0,unit:$(p+'Unit').value,price:parseFloat($(p+'Price').value)||0,total:parseFloat($(p+'Total').value)||0};
+qty:parseFloat($(p+'Qty').value)||0,unit:$(p+'Unit').value,price:parseFloat($(p+'Price').value)||0,total:parseFloat($(p+'Total').value)||0,cashStatus:$(p+'CashStatus')?$(p+'CashStatus').value:(kind==='بيع'?'received':'paid'),cashDate:$(p+'CashDate')&&$(p+'CashDate').value?$(p+'CashDate').value:($(p+'Date').value||todayStr()),cashAmount:$(p+'CashAmount')&&$(p+'CashAmount').value!==''?parseFloat($(p+'CashAmount').value)||0:null};
+if(editTradeIdx>=0&&S.trade[editTradeIdx]&&S.trade[editTradeIdx].depletionId)d.depletionId=S.trade[editTradeIdx].depletionId;
 if(!d.qty||!d.price){alert('اكتب الكمية وسعر الوحدة، والإجمالي هيتحسب لوحده');return}
 if(editTradeIdx>=0&&S.trade[editTradeIdx]){S.trade[editTradeIdx]=d;cancelEditTrade(p)}else S.trade.push(d);S.trade.sort((a,b)=>a.date<b.date?-1:1);
 $(p+'Note').value='';$(p+'Qty').value='';$(p+'Price').value='';$(p+'Total').value=0;persist();render()}
@@ -642,7 +670,7 @@ $('pricesBox').innerHTML='<div class="kpi">'+kpi([[fmt(chickAvg,1)+' ج','متو
 +'';
 renderExpected()}
 function renderExpected(){var t=totals(),r=cycleCalc(),meat=PRICES?PRICES._meat||0:0,
-rev=t.alive*t.weight*meat,exp=rev-r.total+r.retValue+r.tradeSell;
+rev=t.alive*t.weight*meat,exp=rev-r.total+r.otherRevenue;
 $('expectedKpi').innerHTML=kpi([[fmt(t.alive,0),'الطيور الحية'],[t.weight?fmt(t.weight,2)+' كجم':'—','متوسط الوزن الحالي'],
 [fmt(rev,0)+' ج','قيمة البيع بسعر النهاردة'],[fmt(exp,0)+' ج',exp>=0?'الربح المتوقع':'الخسارة المتوقعة']])}
 function renderCycleTotals(){var t=totals(),r=cycleCalc(),buy=0,sell=0;
@@ -742,8 +770,8 @@ var css=document.createElement('style');css.textContent=`
 document.head.appendChild(css);
 function F(x){x=x||S;if(!x.farmer||typeof x.farmer!=='object')x.farmer={};var f=x.farmer;
  var d={openingFeedSacks:0,stockSource:'daily',targetAge:42,targetWeightG:0,lowStockDays:3,futureOther:0,expectedMortPct:0,whatSell:'',whatFeedTon:'',
- limits:{dailyMortPct:.3,cumMortPct:5,waterDropPct:15,waterChangePct:20,weightBelowPct:7,stockDays:3,saleNearDays:3,saleNearKg:.2},depletions:[],audit:[]};
- Object.keys(d).forEach(k=>{if(f[k]==null)f[k]=d[k]});if(!Array.isArray(f.depletions))f.depletions=[];if(!Array.isArray(f.audit))f.audit=[];
+ limits:{dailyMortPct:.3,cumMortPct:5,waterDropPct:15,waterChangePct:20,weightBelowPct:7,stockDays:3,saleNearDays:3,saleNearKg:.2},depletions:[],audit:[],returnSource:'auto',manualCash:{}};
+ Object.keys(d).forEach(k=>{if(f[k]==null)f[k]=d[k]});if(!Array.isArray(f.depletions))f.depletions=[];if(!Array.isArray(f.audit))f.audit=[];if(!f.manualCash||typeof f.manualCash!=='object')f.manualCash={};if(!f.returnSource)f.returnSource='auto';
  f.limits=Object.assign({},d.limits,f.limits||{});return f}
 function n(v){return parseFloat(v)||0} function el(id){return document.getElementById(id)}
 function card(id,title,html,prepend){var sec=el(id);if(!sec||el(id+'-'+title))return;var c=document.createElement('div');c.className='card';c.id=id+'-'+title;c.innerHTML=html;if(prepend&&sec.firstChild)sec.insertBefore(c,sec.firstChild);else sec.appendChild(c);return c}
@@ -758,27 +786,29 @@ function setup(){
  card('daily','farmerOps','<h2>🌾 مخزون العلف والمية وتجانس الوزن</h2><div class="fgrid">'
  +input('openingFeedSacks','رصيد العلف الافتتاحي (شكاير)')+input('targetAge','عمر البيع المستهدف (يوم)','number','1')+input('targetWeightG','وزن البيع المستهدف (جم) — سيبه صفر لهدف السلالة')+input('lowStockDays','نبّهني لو العلف يكفي أقل من كام يوم')
  +'<div><label>وارد المخزون يتحسب منين؟</label><select id="stockSource" onchange="farmerInput(\'stockSource\',this.value)"><option value="daily">وارد السجل اليومي بس</option><option value="purchases">مشتريات العلف بس</option><option value="both">الاتنين مع بعض</option></select></div></div>'
- +'<div class="note">اختار مصدر واحد لو نفس الشكاير متسجلة في السجل والمشتريات، عشان المخزون ما يتضاعفش.</div><div id="feedInventory"></div><h3>💧 إدارة المية</h3><div id="waterBox"></div><h3>⚖️ الوزن والتجانس</h3><div id="uniformityBox"></div><h3>🕘 سجل تعديلات الأيام</h3><div id="auditBox"></div>');
+ +'<div><label>مرتجع العلف يتحسب منين؟</label><select id="returnSource" onchange="farmerInput(\'returnSource\',this.value)"><option value="auto">تلقائي — نفس المرتجع يتحسب مرة واحدة</option><option value="cycle">شيت الدورة بس</option><option value="trade">بيع «علف مرتجع» بس</option><option value="both">الاتنين مرتجعين مختلفين</option></select></div></div>'
+ +'<div class="note">اختار مصدر واحد لو نفس الشكاير متسجلة في السجل والمشتريات، عشان المخزون ما يتضاعفش. مرتجع شيت الدورة هو المخطط/المتبقي، وبيع «علف مرتجع» هو اللي اتباع فعلًا؛ التلقائي بيمنع حساب نفس المرتجع مرتين.</div><div id="feedInventory"></div><h3>💧 إدارة المية</h3><div id="waterBox"></div><h3>⚖️ الوزن والتجانس</h3><div id="uniformityBox"></div><h3>🕘 سجل تعديلات الأيام</h3><div id="auditBox"></div>');
  card('trade','depletions','<h2>🚚 سحبات البيع الجزئية</h2><div class="fgrid">'
- +'<div><label>تاريخ السحبة</label><input type="date" id="depDate"></div>'+input('depBirds','عدد الطيور المباعة')+input('depKg','الوزن الإجمالي للسحبة (كجم)')+input('depPrice','سعر الكيلو (جنيه)')+input('depRemainW','متوسط وزن اللي فاضل المتوقع (جم) — اختياري')
+ +'<div><label>تاريخ السحبة</label><input type="date" id="depDate"></div>'+input('depBirds','عدد الطيور المباعة')+input('depKg','الوزن الإجمالي للسحبة (كجم)')+input('depPrice','سعر الكيلو (جنيه)')+input('depRemainW','متوسط وزن اللي فاضل المتوقع (جم) — اختياري')+'<div><label>فلوس السحبة</label><select id="depCashStatus"><option value="received">اتقبضت</option><option value="outstanding">لسه مستحقة</option></select></div><div><label>تاريخ قبض الفلوس</label><input type="date" id="depCashDate"></div>'+input('depCashAmount','اللي اتقبض فعلًا (جنيه) — سيبه فاضي لو كله')
  +'</div><div id="depPreview" class="note"></div><div class="fbtns"><button class="btn gold" id="depBtn" onclick="addDepletion()">➕ سجّل السحبة</button><button class="btn red" id="depCancel" style="display:none" onclick="cancelDepletion()">إلغاء التعديل</button></div><div class="fscroll" style="margin-top:12px"><table class="ftable" id="depTable"></table></div><div class="note">السحبة بتتخصم من الطيور الحية وبتدخل المبيعات وحساب الدورة لوحدها، فالـFCR والربحية بيتحدثوا بعد كل سحبة.</div>',true);
  ['depBirds','depKg','depPrice'].forEach(id=>el(id).addEventListener('input',renderDepPreview));
- card('cycle','farmerFinance','<h2>💰 فلوس الدورة والتوقع — بلغة المربي</h2><div id="financeMissing"></div><div class="fdash" id="financeDash"></div>'
+ card('cycle','farmerFinance','<h2>💰 حسابات المربي — فلوس الدورة والتوقع</h2><div id="financeMissing"></div><div class="fdash" id="financeDash"></div>'
  +'<h3>🔮 توقع لحد البيع و«لو غيّرت السعر؟»</h3><div class="fgrid">'+input('futureOther','مصاريف لسه جاية غير العلف (جنيه)')+input('expectedMortPct','نافق متوقع لحد البيع %')+input('whatSell','لو سعر كيلو البيع بقى (جنيه)')+input('whatFeedTon','لو سعر طن العلف بقى (جنيه)')+'</div>'
- +'<div class="note">أرقام «لو غيّرت» للتجربة بس ومش بتغيّر بيانات دورتك الأصلية.</div><div id="forecastBox"></div><h3>💵 حركة الفلوس اليومية المسجلة</h3><div class="fscroll"><table class="ftable" id="cashflowTable"></table></div>');
+ +'<div class="note">أرقام «لو غيّرت» للتجربة بس ومش بتغيّر بيانات دورتك الأصلية.</div><div id="forecastBox"></div><h3>📈 مؤشرات الإنتاج</h3><div id="prodIndicators"></div><div class="note">المعادلات: ADG = (متوسط الوزن جم − 42 جم وزن كتكوت تقريبي) ÷ العمر. EPEF = الحيوية % × متوسط وزن الطيور المنتجة كجم ÷ (العمر × FCR) × 100. FCR الفعلي = العلف المستهلك ÷ (وزن الحي + وزن السحبات). FCR المعدل لوزن 2.5 كجم = FCR − (متوسط الوزن − 2.5) × 0.10. الحيوية = (الحي + المباع) ÷ الكتاكيت × 100.</div><h3>💵 حركة الفلوس اليومية المسجلة</h3><div id="cashSummary"></div><div id="manualCashBox"></div><div class="fscroll"><table class="ftable" id="cashflowTable"></table></div><div class="note">حركة الفلوس غير الربح: الفلوس بتتسجل بتاريخ الدفع/القبض الفعلي، والربح بيحسب العلف المستهلك بس ويسيب قيمة مخزون العلف المتبقي أصل لوحده.</div>');
  card('report','farmerExport','<h2>📤 تصدير وبيانات ناقصة</h2><div id="reportMissing"></div><div class="fbtns"><button class="btn gold" onclick="exportExcel()">📊 تصدير Excel</button><button class="btn" onclick="printSection(\'report\')">🖨️ طباعة / PDF</button></div><div class="note">ملف Excel فيه السجل اليومي والمشتريات والمبيعات والسحبات وملخص الفلوس.</div>');
  card('compare','farmerCompare','<h2>⚖️ قارن عنبرين أو دورتين</h2><div class="fgrid"><div><label>الأولى</label><select id="cmpA" onchange="renderFarmerCompare()"></select></div><div><label>التانية</label><select id="cmpB" onchange="renderFarmerCompare()"></select></div></div><div class="fscroll" style="margin-top:12px"><table class="ftable" id="cmpTable"></table></div><div class="note">تقدر تقارن الدورة الحالية بأفضل دورة سابقة أو عنبرين شغالين في نفس الوقت.</div>',true);
  var navHome=document.querySelector("nav button[onclick*=\"'home'\"]");if(navHome)navHome.textContent='لوحة المربي';
+ [['b','مدفوع','paid','لسه مستحق عليّ','unpaid','تاريخ دفع الفلوس','اللي اتدفع فعلًا (جنيه) — سيبه فاضي لو كله'],['s','اتقبض','received','لسه مستحق ليّ','outstanding','تاريخ قبض الفلوس','اللي اتقبض فعلًا (جنيه) — سيبه فاضي لو كله']].forEach(function(cfg){var pre=cfg[0];if(el(pre+'CashStatus'))return;var anchor=el(pre+'Total');if(!anchor)return;var box=document.createElement('div');box.className='fgrid';box.innerHTML='<div><label>حالة الفلوس</label><select id="'+pre+'CashStatus"><option value="'+cfg[2]+'">'+cfg[1]+'</option><option value="'+cfg[4]+'">'+cfg[3]+'</option></select></div><div><label>'+cfg[5]+'</label><input type="date" id="'+pre+'CashDate"></div><div><label>'+cfg[6]+'</label><input type="number" step="any" id="'+pre+'CashAmount"></div>';anchor.closest('.grid').appendChild(box)});
 }
 var filledKey='';
 function fillInputs(){var key=DB.farmId+'|'+DB.cycleId;if(key===filledKey)return;filledKey=key;var f=F(),L=f.limits;
  var map={openingFeedSacks:f.openingFeedSacks,targetAge:f.targetAge,targetWeightG:f.targetWeightG,lowStockDays:f.lowStockDays,stockSource:f.stockSource,futureOther:f.futureOther,expectedMortPct:f.expectedMortPct,whatSell:f.whatSell,whatFeedTon:f.whatFeedTon,
- limDailyMort:L.dailyMortPct,limCumMort:L.cumMortPct,limWaterDrop:L.waterDropPct,limWaterChange:L.waterChangePct,limWeightBelow:L.weightBelowPct,limStockDays:L.stockDays,limSaleDays:L.saleNearDays,limSaleKg:L.saleNearKg};
+ returnSource:f.returnSource||'auto',limDailyMort:L.dailyMortPct,limCumMort:L.cumMortPct,limWaterDrop:L.waterDropPct,limWaterChange:L.waterChangePct,limWeightBelow:L.weightBelowPct,limStockDays:L.stockDays,limSaleDays:L.saleNearDays,limSaleKg:L.saleNearKg};
  Object.keys(map).forEach(id=>{if(el(id))el(id).value=map[id]==null?'':map[id]});
  if(el('depDate')&&!el('depDate').value)el('depDate').value=todayStr();}
 window.farmerInput=function(id,v){var f=F(),numv=parseFloat(v)||0;
  var lim={limDailyMort:'dailyMortPct',limCumMort:'cumMortPct',limWaterDrop:'waterDropPct',limWaterChange:'waterChangePct',limWeightBelow:'weightBelowPct',limStockDays:'stockDays',limSaleDays:'saleNearDays',limSaleKg:'saleNearKg'};
- if(lim[id])f.limits[lim[id]]=numv;else if(id==='stockSource')f.stockSource=v;else if(id==='whatSell'||id==='whatFeedTon')f[id]=v;else f[id]=numv;
+ if(lim[id])f.limits[lim[id]]=numv;else if(id==='stockSource'||id==='returnSource')f[id]=v;else if(id.indexOf('manual_')===0){var parts=id.split('_'),cat=parts[1],field=parts[2];f.manualCash[cat]=f.manualCash[cat]||{};f.manualCash[cat][field]=field==='amount'?(v===''?null:numv):v}else if(id==='whatSell'||id==='whatFeedTon')f[id]=v;else f[id]=numv;
  persist();renderFarmer()};
 function refFor(x,age,exact){var ar=(x.strain||'').split(' (')[0],k=REFMAP[ar];return k&&DATA.ref[k]?DATA.ref[k][String(refAge(age,exact))]||null:null}
 function latestDay(x){x=x||S;return x.days&&x.days.length?x.days[x.days.length-1]:null}
@@ -798,19 +828,16 @@ window.copyYesterday=function(){var d=latestDay();if(!d){alert('لسه مفيش 
  el('dMort').value=d.mort||0;el('dSacks').value=d.sacks||0;el('dInSacks').value=0;el('dWater').value=d.water||0;el('dWeight').value=d.weight||'';el('dTemp').value=d.temp||'';el('dMeds').value=d.meds||'';el('dVacc').value='';
  if(el('dWeights'))el('dWeights').value=(d.weights||[]).join(' ');feedPreview();syncDailyAge();renderSamplePreview();alert('اتنسخت بيانات يوم '+d.date+' — راجعها وعدّل اللي اتغيّر قبل الحفظ')};
 function qtyKg(d,x){var q=n(d.qty),u=String(d.unit||'');if(/طن|ton/i.test(u))return q*1000;if(/شكار|شيكار|sack/i.test(u))return q*sackKg(x);if(/كجم|كيلو|kg/i.test(u))return q;return 0}
-function feedCalc(x){x=x||S;var f=F(x),t=totals(x),opening=n(f.openingFeedSacks)*sackKg(x);
- var purch=(x.trade||[]).filter(d=>d.kind!=='بيع'&&d.item==='علف').reduce((a,d)=>a+qtyKg(d,x),0);
- var incoming=f.stockSource==='purchases'?purch:f.stockSource==='both'?t.inn+purch:t.inn;
- var cycleReturn=n(x.cycle&&x.cycle.cReturnSacks)*sackKg(x);
- var tradeReturn=(x.trade||[]).filter(d=>d.kind==='بيع'&&d.item==='علف مرتجع').reduce((a,d)=>a+qtyKg(d,x),0);
- var returns=cycleReturn||tradeReturn,balance=opening+incoming-t.feed-returns;
+function feedCalc(x){x=x||S;var f=F(x),t=totals(x),inv=feedInventoryCalc(x);
+ var opening=inv.opening,purch=inv.purch,incoming=inv.incoming,returns=inv.returns,balance=inv.balance;
  var last3=(x.days||[]).slice(-3),avgDay=last3.length?last3.reduce((a,d)=>a+n(d.feed),0)/last3.length:0;
  var age=t.age||currentAge(),targetAge=Math.max(n(f.targetAge)||42,age),required=0,method='';
  var refNow=refFor(x,age),refEnd=refFor(x,targetAge,true);
- if(refNow&&refEnd&&refEnd.cum!=null&&refNow.cum!=null){required=Math.max(0,(n(refEnd.cum)-n(refNow.cum))*t.alive/1000);method='من جدول السلالة لحد عمر '+targetAge+' يوم'}
+ if(age>=targetAge){required=0;method='وصلت عمر البيع المستهدف'}
+ else if(refNow&&refEnd&&refEnd.cum!=null&&refNow.cum!=null){required=Math.max(0,(n(refEnd.cum)-n(refNow.cum))*t.alive/1000);method='من جدول السلالة لحد عمر '+targetAge+' يوم'}
  else{var targetG=n(f.targetWeightG)||2500,gain=Math.max(0,targetG/1000-t.weight),fcr=t.fcr||1.6;required=gain*fcr*t.alive;method='من الوزن المستهدف × معامل تحويل تقريبي '+fmt(fcr,2)}
  var actualPerBird=t.alive&&latestDay(x)?n(latestDay(x).feed)*1000/t.alive:0,targetPerBird=refNow&&refNow.intake?n(refNow.intake):0;
- return{opening:opening,purch:purch,incoming:incoming,consumed:t.feed,returns:returns,balance:balance,avgDay:avgDay,days:avgDay?balance/avgDay:0,required:required,stillNeed:Math.max(0,required-balance),method:method,actualPerBird:actualPerBird,targetPerBird:targetPerBird,targetAge:targetAge}}
+ return{opening:opening,purch:purch,incoming:incoming,consumed:t.feed,returns:returns,returnCalc:inv.returnCalc,balance:balance,inventoryValue:inv.inventoryValue,avgDay:avgDay,days:avgDay?balance/avgDay:0,required:required,stillNeed:Math.max(0,required-balance),method:method,actualPerBird:actualPerBird,targetPerBird:targetPerBird,targetAge:targetAge}}
 function waterCalc(x){x=x||S;var ds=x.days||[],last=ds[ds.length-1],prev=ds[ds.length-2];if(!last)return null;
  var alive=aliveAt(x,last.date),prevAlive=prev?aliveAt(x,prev.date):0;
  return{last:last,prev:prev,alive:alive,per1000:alive?n(last.water)/alive*1000:0,prevPer1000:prev&&prevAlive?n(prev.water)/prevAlive*1000:0,
@@ -836,6 +863,19 @@ function smartAlerts(){var f=F(),L=f.limits,t=totals(),last=latestDay(),prev=S.d
  if((targetAge-t.age>=0&&targetAge-t.age<=L.saleNearDays)||(targetG&&targetG/1000-t.weight>=0&&targetG/1000-t.weight<=L.saleNearKg))add(1,'القطيع قرب من موعد أو وزن البيع المستهدف — راجع السعر والسحبات والعلف المتبقي.');
  var _missed=missedDays();if(_missed.length===1)add(1,'يوم '+_missed[0]+' مش متسجل في السجل اليومي — سجّله أو اتأكد إنه مش ناقص.');else if(_missed.length>1)add(1,'فيه أيام مش متسجلة في السجل اليومي من '+_missed[0]+' لحد '+_missed[_missed.length-1]+' — راجع السجل وسجّل الناقص.');
  if(last){var warns=dayWarnings(last,t.alive,prev,t.feed).filter(x=>x.level>0);warns.forEach(x=>add(x.level,x.html.replace(/^[^—]*—\s*/,'')))}
+ var placed=n(S.chicks),accounted=t.mort+(t.soldBirds||0)+t.alive;
+ if(placed&&t.mort+(t.soldBirds||0)>placed)add(2,'توازن القطيع مش مظبوط: النافق + السحبات ('+fmt(t.mort+(t.soldBirds||0),0)+') أكبر من الكتاكيت المستلمة ('+fmt(placed,0)+') — راجع النافق والسحبات وعدد الاستلام.');
+ var depIds={},depDup=0;F().depletions.forEach(function(d){if(depIds[d.id])depDup++;depIds[d.id]=1;
+  var linked=S.trade.filter(x=>x.depletionId===d.id);
+  if(!linked.length)add(1,'سحبة '+esc(d.date)+' مش مربوطة بسجل مبيعات — الحساب بيحسبها مرة واحدة من السحبة، بس راجعها عشان سجل المبيعات يكمل.');
+  else if(linked.length>1||Math.abs(n(linked[0].total)-(n(d.revenue)||n(d.kg)*n(d.price)))>1)add(2,'سحبة '+esc(d.date)+' ليها سجل مبيعات مكرر أو مبلغ مختلف — الحساب بيحسب السحبة مرة واحدة، راجع التكرار.');});
+ if(depDup)add(2,'فيه سحبات مكررة بنفس الرقم الداخلي — راجع سحبات البيع.');
+ var rc=feedCalc().returnCalc;if(rc.conflict)add(2,'مرتجع العلف متسجل في شيت الدورة ('+fmt(rc.cycleKg,0)+' كجم) وبيع مرتجع ('+fmt(rc.tradeKg,0)+' كجم) بمقادير مختلفة — اتحسب الأكبر مرة واحدة بس. اختار مصدر المرتجع من مخزون العلف لو دول مرتجعين مختلفين.');
+ var chickTrade=S.trade.filter(d=>d.kind!=='بيع'&&d.item==='كتاكيت'),chickTradeTotal=chickTrade.reduce((a,d)=>a+n(d.total),0),chickCost=n(S.chicks)*n(S.chickPrice);
+ if(chickTrade.length&&chickCost&&Math.abs(chickTradeTotal-chickCost)>Math.max(1,chickCost*.01))add(1,'شراء الكتاكيت المسجل ('+fmt(chickTradeTotal,0)+' ج) مختلف عن عدد الكتاكيت × سعرها ('+fmt(chickCost,0)+' ج) — الربح بيحسب العدد × السعر مرة واحدة، وحركة الفلوس من سجل الشراء.');
+ [['med','أدوية'],['gas','غاز / تدفئة'],['rent','إيجار'],['labor','عمالة']].forEach(function(pair){var manual=n(S.cycle[{med:'cMed',gas:'cGas',rent:'cRent',labor:'cLabor'}[pair[0]]]),tradeCat=S.trade.filter(d=>d.kind!=='بيع'&&d.item===pair[1]).reduce((a,d)=>a+n(d.total),0);
+  if(manual&&tradeCat)add(1,'بند «'+pair[1]+'» موجود يدوي وفي المشتريات — اتأكد إن اليدوي إضافي بس عشان ما يتحسبش مرتين.')});
+ S.trade.forEach(function(d){if(d.cashAmount!=null&&n(d.cashAmount)>n(d.total)+.01)add(2,'المدفوع/المقبوض في بند '+esc(d.item)+' بتاريخ '+esc(d.date)+' أكبر من إجمالي البند — راجع مبلغ الفلوس.')});
  return a}
 function missedDays(){if(curCycle().archived||!S.start)return[];var out=[],set={};S.days.forEach(d=>set[d.date]=1);
  var end=latestDay()?latestDay().date:todayStr();var d=new Date(S.start+'T00:00:00'),e=new Date(end+'T00:00:00'),guard=0;
@@ -844,7 +884,7 @@ function missedDays(){if(curCycle().archived||!S.start)return[];var out=[],set={
   if((today-last)/864e5>1&&currentAge()<=70){var x=new Date(last);x.setDate(x.getDate()+1);while(x<today&&out.length<10){out.push(x.toISOString().slice(0,10));x.setDate(x.getDate()+1)}}}
  return out.slice(0,10)}
 function renderDashboard(){var t=totals(),r=cycleCalc(),last=latestDay(),f=F(),tb=targetBw(t.age),tf=targetFcr(t.age);
- var sellPrice=n(S.cycle.cSellPrice)||(PRICES?PRICES._meat||0:0),profitToday=t.alive*t.weight*sellPrice+r.retValue+r.tradeSell-r.total;
+ var sellPrice=n(S.cycle.cSellPrice)||(PRICES?PRICES._meat||0:0),profitToday=t.alive*t.weight*sellPrice+r.otherRevenue-r.total;
  var weightLevel=!tb||!t.weight?-1:(t.weight*1000<tb*.93?2:t.weight*1000<tb*.97?1:0);
  var fcrLevel=!tf||!t.fcr?-1:(t.fcr>tf+.07?2:t.fcr>tf+.03?1:0);
  var mortLevel=t.mortPct>f.limits.cumMortPct?2:t.mortPct>f.limits.cumMortPct*.7?1:0;
@@ -894,45 +934,76 @@ function renderOps(){var fc=feedCalc(),w=waterCalc(),t=totals();
 var editDepId=null;
 window.renderDepPreview=function(){var b=n(el('depBirds').value),kg=n(el('depKg').value),p=n(el('depPrice').value);
  el('depPreview').innerHTML=b&&kg?'متوسط وزن السحبة <b>'+fmt(kg/b,3)+' كجم</b> • الإيراد <b>'+fmt(kg*p,0)+' جنيه</b>':'اكتب عدد الطيور والوزن الإجمالي وسعر الكيلو، والمتوسط والإيراد هيتحسبوا لوحدهم.'};
-window.addDepletion=function(){var f=F(),d={id:editDepId||uid(),date:el('depDate').value||todayStr(),birds:n(el('depBirds').value),kg:n(el('depKg').value),price:n(el('depPrice').value),remainW:n(el('depRemainW').value)};
+window.addDepletion=function(){var f=F(),d={id:editDepId||uid(),date:el('depDate').value||todayStr(),birds:n(el('depBirds').value),kg:n(el('depKg').value),price:n(el('depPrice').value),remainW:n(el('depRemainW').value),cashStatus:el('depCashStatus')?el('depCashStatus').value:'received',cashDate:el('depCashDate')&&el('depCashDate').value?el('depCashDate').value:(el('depDate').value||todayStr()),cashAmount:el('depCashAmount')&&el('depCashAmount').value!==''?n(el('depCashAmount').value):null};
  if(!d.birds||!d.kg||!d.price){alert('اكتب عدد الطيور والوزن الإجمالي وسعر الكيلو');return}
  var old=f.depletions.find(x=>x.id===d.id),available=totals().alive+(old?n(old.birds):0);
  if(d.birds>available){alert('عدد السحبة أكبر من الطيور الحية المتاحة ('+fmt(available,0)+')');return}
  d.revenue=d.kg*d.price;d.avg=d.kg/d.birds;
  if(old)Object.assign(old,d);else f.depletions.push(d);
  f.depletions.sort((a,b)=>a.date<b.date?-1:1);
- var tr=S.trade.find(x=>x.depletionId===d.id),trade={date:d.date,kind:'بيع',item:'طيور',note:'سحبة بيع جزئية '+fmt(d.birds,0)+' طائر × '+fmt(d.avg,3)+' كجم',qty:d.kg,unit:'كجم',price:d.price,total:d.revenue,depletionId:d.id};
+ var tr=S.trade.find(x=>x.depletionId===d.id),trade={date:d.date,kind:'بيع',item:'طيور',note:'سحبة بيع جزئية '+fmt(d.birds,0)+' طائر × '+fmt(d.avg,3)+' كجم',qty:d.kg,unit:'كجم',price:d.price,total:d.revenue,depletionId:d.id,cashStatus:d.cashStatus,cashDate:d.cashDate,cashAmount:d.cashAmount};
  if(tr)Object.assign(tr,trade);else S.trade.push(tr);S.trade.sort((a,b)=>a.date<b.date?-1:1);
  f.audit.push({at:new Date().toLocaleString('ar-EG'),text:(old?'تعديل':'تسجيل')+' سحبة '+d.date+': '+fmt(d.birds,0)+' طائر'});
  cancelDepletion();persist();render()};
 window.editDepletion=function(id){var d=F().depletions.find(x=>x.id===id);if(!d)return;editDepId=id;
- el('depDate').value=d.date;el('depBirds').value=d.birds;el('depKg').value=d.kg;el('depPrice').value=d.price;el('depRemainW').value=d.remainW||'';
+ el('depDate').value=d.date;el('depBirds').value=d.birds;el('depKg').value=d.kg;el('depPrice').value=d.price;el('depRemainW').value=d.remainW||'';if(el('depCashStatus'))el('depCashStatus').value=d.cashStatus||'received';if(el('depCashDate'))el('depCashDate').value=d.cashDate||d.date||'';if(el('depCashAmount'))el('depCashAmount').value=d.cashAmount==null?'':d.cashAmount;
  el('depBtn').textContent='💾 حفظ تعديل السحبة';el('depCancel').style.display='block';renderDepPreview();el('depDate').scrollIntoView({behavior:'smooth',block:'center'})};
-window.cancelDepletion=function(){editDepId=null;['depBirds','depKg','depPrice','depRemainW'].forEach(id=>{if(el(id))el(id).value=''});if(el('depBtn'))el('depBtn').textContent='➕ سجّل السحبة';if(el('depCancel'))el('depCancel').style.display='none';if(el('depPreview'))renderDepPreview()};
+window.cancelDepletion=function(){editDepId=null;['depBirds','depKg','depPrice','depRemainW','depCashAmount'].forEach(id=>{if(el(id))el(id).value=''});if(el('depCashStatus'))el('depCashStatus').value='received';if(el('depCashDate'))el('depCashDate').value=todayStr();if(el('depBtn'))el('depBtn').textContent='➕ سجّل السحبة';if(el('depCancel'))el('depCancel').style.display='none';if(el('depPreview'))renderDepPreview()};
 window.delDepletion=function(id){var f=F(),d=f.depletions.find(x=>x.id===id);if(!d||!confirm('انت متأكد انك عايز تحذف سحبة يوم '+d.date+' ('+fmt(d.birds,0)+' طائر)؟'))return;
  f.depletions=f.depletions.filter(x=>x.id!==id);S.trade=S.trade.filter(x=>x.depletionId!==id);persist();render()};
 function renderDepletions(){var f=F(),rows=f.depletions.map(d=>{var mortAfter=S.days.filter(x=>x.date>d.date).reduce((a,x)=>a+n(x.mort),0);
  var remain=aliveAt(S,d.date),expected=d.remainW?fmt(d.remainW,0)+' جم':(totals().weight?fmt(totals().weight*1000,0)+' جم (آخر متوسط)':'—');
  return '<tr><td>'+esc(d.date)+'</td><td>'+fmt(d.birds,0)+'</td><td>'+fmt(d.kg,0)+' كجم</td><td>'+fmt(d.avg||d.kg/d.birds,3)+' كجم</td><td>'+fmt(d.price,2)+' ج</td><td><b>'+fmt(d.revenue,0)+' ج</b></td><td>'+fmt(mortAfter,0)+'</td><td>'+fmt(remain,0)+'</td><td>'+expected+'</td><td class="rowbtns"><button class="ed" onclick="editDepletion(\''+d.id+'\')">✏️</button><button class="del" onclick="delDepletion(\''+d.id+'\')">🗑️</button></td></tr>'}).join('');
  el('depTable').innerHTML='<tr><th>التاريخ</th><th>طيور مباعة</th><th>وزن إجمالي</th><th>متوسط السحبة</th><th>سعر الكيلو</th><th>الإيراد</th><th>نافق بعدها بالسجل</th><th>فاضل بعدها</th><th>وزن اللي فاضل المتوقع</th><th>⚙️</th></tr>'+(rows||'<tr><td colspan="10">لسه مفيش سحبات بيع جزئية متسجلة.</td></tr>')}
+function productionIndicators(x){x=x||S;var t=totals(x),r=cycleCalc(x),chicks=n(x.chicks),age=t.age||0;
+ var producedBirds=t.alive+(t.soldBirds||0),producedKg=t.alive*t.weight+(t.soldKg||0),avgProducedKg=producedBirds?producedKg/producedBirds:0;
+ var sample=[...(x.days||[])].reverse().find(d=>d.weights&&d.weights.length),st=sample?sampleStats(sample.weights):null;
+ var last=latestDay(x),feedPerBirdDay=last&&aliveAt(x,last.date)?n(last.feed)*1000/aliveAt(x,last.date):0;
+ var livability=chicks?producedBirds/chicks*100:0;
+ return{age:age,adg:age&&avgProducedKg?Math.max(0,avgProducedKg*1000-42)/age:0,epef:age&&r.fcr?livability*avgProducedKg/(age*r.fcr)*100:0,
+ fcr:r.fcr,adjFcr25:r.fcr&&avgProducedKg?r.fcr-(avgProducedKg-2.5)*0.10:0,avgProducedKg:avgProducedKg,
+ dailyMort:last?n(last.mort):0,dailyMortPct:last&&chicks?n(last.mort)/chicks*100:0,cumMort:t.mort,cumMortPct:t.mortPct,
+ livability:livability,cv:st?st.cv:null,feedIntakePerBirdDay:feedPerBirdDay,cumFeedPerProducedBird:producedBirds?t.feed/producedBirds:0}}
+function cashPart(total,status,amount,settledStatus){total=Math.max(0,n(total));if(status&&status!==settledStatus&&amount==null)return{settled:0,open:total};
+ var settled=amount==null?total:Math.min(Math.max(n(amount),0),total);return{settled:settled,open:Math.max(0,total-settled)}}
+function cashflowCalc(x){x=x||S;var f=F(x),by={},paid=0,unpaid=0,received=0,outstanding=0;
+ function cash(date,inV,outV){if(!date)return;by[date]=by[date]||{in:0,out:0};by[date].in+=inV;by[date].out+=outV}
+ var depIds={};(f.depletions||[]).forEach(d=>{if(d.id)depIds[d.id]=1});
+ var chickTrade=(x.trade||[]).filter(d=>d.kind!=='بيع'&&d.item==='كتاكيت');
+ if(x.start&&n(x.chicks)&&n(x.chickPrice)&&!chickTrade.length){var chickCost=n(x.chicks)*n(x.chickPrice);cash(x.start,0,chickCost);paid+=chickCost}
+ (x.trade||[]).forEach(function(d){var total=n(d.total);
+  if(d.kind==='بيع'){var cp=cashPart(total,d.cashStatus||'received',d.cashAmount,'received');cash(d.cashDate||d.date,cp.settled,0);received+=cp.settled;outstanding+=cp.open}
+  else{var cp2=cashPart(total,d.cashStatus||'paid',d.cashAmount,'paid');cash(d.cashDate||d.date,0,cp2.settled);paid+=cp2.settled;unpaid+=cp2.open}});
+ /* Depletion without a linked trade row (legacy/import) still enters cash once. */
+ (f.depletions||[]).forEach(function(d){if((x.trade||[]).some(t=>t.depletionId===d.id))return;var total=n(d.revenue)||n(d.kg)*n(d.price),cp=cashPart(total,d.cashStatus||'received',d.cashAmount,'received');cash(d.cashDate||d.date,cp.settled,0);received+=cp.settled;outstanding+=cp.open});
+ var manual={med:'cMed',gas:'cGas',rent:'cRent',labor:'cLabor',misc:'cMisc'};
+ Object.keys(manual).forEach(function(cat){var total=n(x.cycle&&x.cycle[manual[cat]]);if(!total)return;var meta=(f.manualCash&&f.manualCash[cat])||{};
+  if(!meta.date&&!meta.status&&meta.amount==null){unpaid+=total;return} /* no actual payment date recorded: do not invent a cash date */
+  var cp=cashPart(total,meta.status||'paid',meta.amount,'paid');cash(meta.date||x.start,0,cp.settled);paid+=cp.settled;unpaid+=cp.open});
+ var cum=0,rows=Object.keys(by).sort().map(function(date){var net=by[date].in-by[date].out;cum+=net;return{date:date,in:by[date].in,out:by[date].out,net:net,cum:cum}});
+ return{rows:rows,paid:paid,unpaid:unpaid,received:received,outstanding:outstanding,netCash:received-paid}}
 function financeCalc(){var t=totals(),r=cycleCalc(),f=F(),fc=feedCalc();
  var sell=n(S.cycle.cSellPrice)||(PRICES?PRICES._meat||0:0),feedTon=n(S.cycle.cFeedPrice);
- var otherRevenue=r.retValue+r.tradeSell,netCost=Math.max(0,r.total-otherRevenue);
+ var otherRevenue=r.otherRevenue,netCost=Math.max(0,r.total-otherRevenue);
  var bePrice=t.alive&&t.weight?netCost/(t.alive*t.weight):0,beWeight=t.alive&&sell?netCost/(t.alive*sell):0;
  var targetAge=n(f.targetAge)||42,targetG=n(f.targetWeightG)||targetBw(targetAge,true)||2500;
  var projectedAlive=t.alive*(1-n(f.expectedMortPct)/100),futureFeedCost=fc.required*(feedTon/1000);
  var forecastRevenue=projectedAlive*targetG/1000*sell+otherRevenue,forecastCost=r.total+futureFeedCost+n(f.futureOther),forecastProfit=forecastRevenue-forecastCost;
  var whatSell=f.whatSell===''?sell:n(f.whatSell),whatFeed=f.whatFeedTon===''?feedTon:n(f.whatFeedTon);
  var whatRevenue=projectedAlive*targetG/1000*whatSell+otherRevenue;
- var whatCost=r.total+fc.required*(whatFeed/1000)+n(f.futureOther),whatProfit=whatRevenue-whatCost;
- return{t:t,r:r,fc:fc,sell:sell,feedTon:feedTon,otherRevenue:otherRevenue,bePrice:bePrice,beWeight:beWeight,targetAge:targetAge,targetG:targetG,projectedAlive:projectedAlive,futureFeedCost:futureFeedCost,forecastRevenue:forecastRevenue,forecastCost:forecastCost,forecastProfit:forecastProfit,whatSell:whatSell,whatFeed:whatFeed,whatProfit:whatProfit,roc:r.total?r.profit/r.total*100:0,forecastRoc:forecastCost?forecastProfit/forecastCost*100:0}}
+ /* What-if feed price reprices consumed + still-required feed; already-sold birds keep their actual price. */
+ var whatCost=(r.total-r.costs.feed)+(t.feed+fc.required)*(whatFeed/1000)+n(f.futureOther),whatProfit=whatRevenue-whatCost;
+ return{t:t,r:r,fc:fc,sell:sell,feedTon:feedTon,otherRevenue:otherRevenue,bePrice:bePrice,beWeight:beWeight,targetAge:targetAge,targetG:targetG,projectedAlive:projectedAlive,futureFeedCost:futureFeedCost,forecastRevenue:forecastRevenue,forecastCost:forecastCost,forecastProfit:forecastProfit,whatSell:whatSell,whatFeed:whatFeed,whatProfit:whatProfit,roc:r.total?r.profit/r.total*100:0,forecastRoc:forecastCost?forecastProfit/forecastCost*100:0,indicators:productionIndicators(),cash:cashflowCalc()}}
 function renderFinance(){var x=financeCalc(),r=x.r,t=x.t;
  el('financeDash').innerHTML=
- dashCard(fmt(r.perBird,2)+' ج','تكلفة الطائر الحي',r.perBird?0:-1,'Cost per Live Bird')
+ dashCard(fmt(r.perBird,2)+' ج','تكلفة الطائر المنتج (حي + مباع)',r.perBird?0:-1,'Cost per Bird')
  +dashCard(fmt(r.perKg,2)+' ج','تكلفة كيلو الوزن الحي',x.sell&&r.perKg>x.sell?2:0,'Cost per KG')
  +dashCard(x.bePrice?fmt(x.bePrice,2)+' ج':'—','أقل سعر بيع يغطي التكاليف',x.sell&&x.sell<x.bePrice?2:0,'Break-even Price')
  +dashCard(x.beWeight?fmt(x.beWeight,3)+' كجم':'—','وزن التعادل للطائر',t.weight&&t.weight<x.beWeight?1:0,'Break-even Weight')
- +dashCard(fmt(r.profit,0)+' ج',r.profit>=0?'ربح الدورة لحد دلوقتي':'خسارة لحد دلوقتي',r.profit<0?2:0,'')
+ +dashCard(fmt(r.perKgGain,2)+' ج','تكلفة كيلو الزيادة',r.perKgGain?0:-1,'Cost per kg gain')
+  +dashCard(fmt(r.grossProfit,0)+' ج','الربح الإجمالي قبل باقي المصاريف',r.grossProfit<0?2:0,'بيع الطيور − كتاكيت − علف مستهلك')
+  +dashCard(fmt(r.profit,0)+' ج',r.profit>=0?'صافي ربح الدورة لحد دلوقتي':'خسارة لحد دلوقتي',r.profit<0?2:0,'Net profit')
+  +dashCard(fmt(r.inventoryValue,0)+' ج','قيمة مخزون العلف المتبقي',r.inventoryKg<0?2:0,fmt(r.inventoryKg,0)+' كجم — أصل مش ربح')
  +dashCard(fmt(x.roc,1)+'%','العائد على رأس المال لحد دلوقتي',x.roc<0?2:0,'Return on Capital');
  el('forecastBox').innerHTML='<div class="fdash">'
  +dashCard(fmt(x.projectedAlive,0),'طيور متوقعة عند البيع',0,'هدف عمر '+x.targetAge+' يوم')
@@ -944,11 +1015,32 @@ function renderFinance(){var x=financeCalc(),r=x.r,t=x.t;
  +dashCard(fmt(x.whatProfit,0)+' ج','لو غيّرت الأسعار: الربح المتوقع',x.whatProfit<0?2:0,'بيع '+fmt(x.whatSell,1)+' ج/كجم • علف '+fmt(x.whatFeed,0)+' ج/طن')
  +dashCard(fmt(x.whatProfit-x.forecastProfit,0)+' ج','فرق «لو غيّرت» عن التوقع الحالي',x.whatProfit<x.forecastProfit?1:0,'What-if Analysis')
  +'</div>';
- var by={};function cash(date,inV,outV){if(!date)return;by[date]=by[date]||{in:0,out:0};by[date].in+=inV;by[date].out+=outV}
- if(S.start&&n(S.chicks)&&n(S.chickPrice)&&!S.trade.some(d=>d.kind!=='بيع'&&d.item==='كتاكيت'))cash(S.start,0,n(S.chicks)*n(S.chickPrice));
- S.trade.forEach(d=>cash(d.date,d.kind==='بيع'?n(d.total):0,d.kind==='بيع'?0:n(d.total)));
- var cum=0,rows=Object.keys(by).sort().map(date=>{var net=by[date].in-by[date].out;cum+=net;return '<tr><td>'+esc(date)+'</td><td>'+fmt(by[date].in,0)+' ج</td><td>'+fmt(by[date].out,0)+' ج</td><td class="'+(net>=0?'good':'bad')+'"><b>'+fmt(net,0)+' ج</b></td><td><b>'+fmt(cum,0)+' ج</b></td></tr>'}).join('');
- el('cashflowTable').innerHTML='<tr><th>التاريخ</th><th>داخل</th><th>خارج</th><th>صافي اليوم</th><th>التراكمي</th></tr>'+(rows||'<tr><td colspan="5">سجّل مشتريات ومبيعات عشان تظهر حركة الفلوس اليومية.</td></tr>')}
+ var ind=x.indicators;
+ el('prodIndicators').innerHTML='<div class="fdash">'
+ +dashCard(ind.adg?fmt(ind.adg,1)+' جم/يوم':'—','ADG الزيادة اليومية',ind.adg?0:-1,'')
+ +dashCard(ind.epef?fmt(ind.epef,0):'—','EPEF كفاءة الإنتاج',ind.epef>=300?0:ind.epef>=250?1:ind.epef?2:-1,'')
+ +dashCard(ind.fcr?fmt(ind.fcr,3):'—','FCR الفعلي',ind.fcr?0:-1,'حي + سحبات')
+ +dashCard(ind.adjFcr25?fmt(ind.adjFcr25,3):'—','FCR المعدل لوزن 2.5 كجم',ind.adjFcr25?0:-1,'Adjusted FCR')
+ +dashCard(fmt(ind.dailyMort,0)+' ('+fmt(ind.dailyMortPct,2)+'%)','نافق آخر يوم',ind.dailyMortPct>F().limits.dailyMortPct?2:0,'')
+ +dashCard(fmt(ind.cumMort,0)+' ('+fmt(ind.cumMortPct,1)+'%)','النافق التراكمي',ind.cumMortPct>F().limits.cumMortPct?2:0,'')
+ +dashCard(fmt(ind.livability,1)+'%','الحيوية Livability',ind.livability>=95?0:ind.livability>=90?1:2,'')
+ +dashCard(ind.cv==null?'—':fmt(ind.cv,1)+'%','تجانس الوزن CV%',ind.cv==null?-1:ind.cv>12?2:ind.cv>8?1:0,'')
+ +dashCard(ind.feedIntakePerBirdDay?fmt(ind.feedIntakePerBirdDay,0)+' جم':'—','سحب العلف للطائر آخر يوم',ind.feedIntakePerBirdDay?0:-1,'')
+ +'</div>';
+ var cf=x.cash;
+ el('cashSummary').innerHTML='<div class="fdash">'
+ +dashCard(fmt(cf.received,0)+' ج','اتقبض فعلًا',0,'Received')
+ +dashCard(fmt(cf.outstanding,0)+' ج','لسه مستحق ليك',cf.outstanding?1:0,'Outstanding')
+ +dashCard(fmt(cf.paid,0)+' ج','اتدفع فعلًا',0,'Paid')
+ +dashCard(fmt(cf.unpaid,0)+' ج','لسه مستحق عليك / من غير تاريخ دفع',cf.unpaid?1:0,'Unpaid')
+ +dashCard(fmt(cf.netCash,0)+' ج','صافي حركة الفلوس',cf.netCash<0?1:0,'مش هو صافي الربح')
+ +'</div>';
+ var cats=[['med','علاج وتحصينات'],['gas','غاز / تدفئة'],['rent','إيجار'],['labor','عمالة'],['misc','نثريات إضافية']],mc=F().manualCash||{};
+ el('manualCashBox').innerHTML='<details class="fsettings"><summary>تواريخ دفع المصاريف اليدوية — عشان حركة الفلوس تبقى بتاريخها الفعلي</summary><div class="fgrid" style="margin-top:10px">'
+ +cats.map(function(c){var m=mc[c[0]]||{};return '<div><label>'+c[1]+' — تاريخ الدفع</label><input type="date" value="'+esc(m.date||'')+'" onchange="farmerInput(\'manual_'+c[0]+'_date\',this.value)"></div><div><label>'+c[1]+' — الحالة</label><select onchange="farmerInput(\'manual_'+c[0]+'_status\',this.value)"><option value="paid"'+(m.status!=='unpaid'?' selected':'')+'>مدفوع</option><option value="unpaid"'+(m.status==='unpaid'?' selected':'')+'>لسه مستحق</option></select></div><div><label>'+c[1]+' — اللي اتدفع فعلًا</label><input type="number" step="any" value="'+(m.amount==null?'':m.amount)+'" placeholder="فاضي = كله" onchange="farmerInput(\'manual_'+c[0]+'_amount\',this.value)"></div>'}).join('')
+ +'</div><div class="note">المصروف اليدوي من غير تاريخ دفع بيظهر «لسه مستحق / من غير تاريخ» ومش بيتحط في يوم مخترع. البنود المسجلة في المشتريات حالتها وتاريخها من شاشة المشتريات.</div></details>';
+ var rows=cf.rows.map(function(row){return '<tr><td>'+esc(row.date)+'</td><td>'+fmt(row.in,0)+' ج</td><td>'+fmt(row.out,0)+' ج</td><td class="'+(row.net>=0?'good':'bad')+'"><b>'+fmt(row.net,0)+' ج</b></td><td><b>'+fmt(row.cum,0)+' ج</b></td></tr>'}).join('');
+ el('cashflowTable').innerHTML='<tr><th>تاريخ الدفع / القبض الفعلي</th><th>داخل</th><th>خارج</th><th>صافي اليوم</th><th>التراكمي</th></tr>'+(rows||'<tr><td colspan="5">سجّل مشتريات ومبيعات عشان تظهر حركة الفلوس اليومية.</td></tr>')}
 function cycleOptions(){var out=[];DB.farms.forEach(f=>f.cycles.forEach(c=>out.push({key:f.id+'|'+c.id,label:f.name+' — '+c.name+(c.archived?' (مؤرشفة)':''),f:f,c:c})));return out}
 function metricsFor(x){var t=totals(x),r=cycleCalc(x),sample=[...x.days].reverse().find(d=>d.weights&&d.weights.length),st=sample?sampleStats(sample.weights):null;
  return{'السلالة':(x.strain||'—').split(' (')[0],'تاريخ الاستلام':x.start||'—','العمر':(t.age||0)+' يوم','كتاكيت':fmt(n(x.chicks),0),'طيور حية':fmt(t.alive,0),'اتباع سحبات':fmt(t.soldBirds||0,0),'نافق تراكمي':fmt(t.mortPct,1)+'%','متوسط الوزن':t.weight?fmt(t.weight*1000,0)+' جم':'—','تجانس CV':st?fmt(st.cv,1)+'%':'—','علف مستهلك':fmt(t.feed/1000,2)+' طن','مية':fmt(t.water,0)+' لتر','FCR':t.fcr?fmt(t.fcr,2):'—','مصاريف':fmt(r.total,0)+' ج','بيع':fmt(r.revenue,0)+' ج','صافي':fmt(r.profit,0)+' ج','تكلفة الكيلو':fmt(r.perKg,2)+' ج','تكلفة الطائر':fmt(r.perBird,2)+' ج'}}
@@ -972,6 +1064,7 @@ window.exportExcel=function(){function q(v){return '"'+String(v==null?'':v).repl
  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
  a.download='spire-broiler-'+todayStr()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 window.renderFarmer=function(){setup();fillInputs();renderDashboard();renderOps();renderDepletions();renderFinance();renderFarmerCompare()};
+window.__broilerAudit={feedCalc:feedCalc,financeCalc:financeCalc,smartAlerts:smartAlerts,productionIndicators:productionIndicators,cashflowCalc:cashflowCalc};
 setup();
 var _farmerRender=render;render=function(){_farmerRender();renderFarmer()};
 renderFarmer();
