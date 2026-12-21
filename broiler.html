@@ -14,7 +14,7 @@ main{max-width:1100px;margin:0 auto;padding:14px}.tab{display:none}.tab.on{displ
 .card h2{color:var(--g900);font-size:19px;margin-bottom:10px}.card h3{color:var(--g700);margin:12px 0 8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
 label{font-size:13px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px}
-input,select,textarea{width:100%;padding:12px;border:1.5px solid #BFD8C2;border-radius:10px;background:var(--input);font-size:16px;font-family:inherit;color:var(--g900);font-weight:700}input[type=number]{color:var(--g700);font-variant-numeric:tabular-nums;letter-spacing:.3px}input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-color:var(--g600);background:#FFFDF2}td b,.kpi b{font-variant-numeric:tabular-nums}td b{color:var(--g700)}.selbar{position:sticky;top:0;z-index:10;background:linear-gradient(135deg,var(--g900),var(--g800));padding:12px 14px;box-shadow:0 4px 14px rgba(6,38,26,.25)}.selbar .grid{grid-template-columns:1fr 1fr}.selbar label{color:var(--gold);font-size:14px}.selbar select{background:#FFFDF2;border-color:var(--gold);color:var(--g900);font-size:16px}.selbar .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.selbar .btn{flex:1;min-width:120px;margin:0;padding:11px 8px}@media(max-width:640px){.selbar{position:static}main{padding:10px}.card{padding:14px;border-radius:14px}header h1{font-size:23px}.grid{grid-template-columns:1fr 1fr}.kpi{grid-template-columns:1fr 1fr}.kpi b{font-size:19px}nav button{font-size:14px;padding:12px 10px}}
+input,select,textarea{width:100%;padding:12px;border:1.5px solid #BFD8C2;border-radius:10px;background:var(--input);font-size:16px;font-family:inherit;color:var(--g900);font-weight:700}input[type=number]{color:var(--g700);font-variant-numeric:tabular-nums;letter-spacing:.3px}input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-color:var(--g600);background:#FFFDF2}td b,.kpi b{font-variant-numeric:tabular-nums}td b{color:var(--g700)}.selbar{position:sticky;top:0;z-index:10;background:linear-gradient(135deg,var(--g900),var(--g800));padding:12px 14px;box-shadow:0 4px 14px rgba(6,38,26,.25)}.selbar .grid{grid-template-columns:1fr 1fr}.selbar label{color:var(--gold);font-size:14px}.selbar select{background:#FFFDF2;border-color:var(--gold);color:var(--g900);font-size:16px}.selbar .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.selbar .btn{flex:1;min-width:120px;margin:0;padding:11px 8px}@media(max-width:640px){main{padding:10px}.card{padding:14px;border-radius:14px}header h1{font-size:23px}.grid{grid-template-columns:1fr 1fr}.kpi{grid-template-columns:1fr 1fr}.kpi b{font-size:19px}nav button{font-size:14px;padding:12px 10px}}
 .btn{background:var(--g700);color:#fff;border:0;border-radius:9px;padding:12px 20px;font-size:15px;font-weight:800;cursor:pointer;margin:6px 0 0 6px}
 .rowbtns{white-space:nowrap}.rowbtns button{border:0;border-radius:7px;padding:7px 10px;margin:2px;font-weight:800;cursor:pointer;font-family:inherit}.rowbtns .ed{background:var(--gold);color:#06261A}.rowbtns .del{background:var(--red);color:#fff}
 .btn.gold{background:var(--gold);color:#06261A}.btn.red{background:var(--red)}
@@ -113,8 +113,8 @@ main{padding:10px;scroll-margin-top:48px}
 <section id="home" class="tab on"><div class="card"><h2>بيانات الدورة</h2>
 <div class="grid">
 <div><label>اسم المزرعة / العنبر</label><input id="farm" oninput="save()"></div>
-<div><label>نوع السلالة</label><select id="strain" onchange="save()"></select></div>
-<div><label>تاريخ الاستلام</label><input type="date" id="start" onchange="save()"></div>
+<div><label>نوع السلالة</label><select id="strain" onchange="save();renderRefWarn()"></select></div>
+<div><label>تاريخ الاستلام</label><input type="date" id="start" onchange="save();syncDailyAge()"></div>
 <div><label>عدد الكتاكيت المستلمة</label><input type="number" id="chicks" oninput="save()"></div>
 <div><label>سعر الكتكوت (جنيه)</label><input type="number" step="any" id="chickPrice" oninput="save()"></div>
 <div><label>وزن شكارة العلف (كجم)</label><input type="number" step="any" id="sackKg" value="50" oninput="save()"></div>
@@ -131,24 +131,24 @@ main{padding:10px;scroll-margin-top:48px}
 
 <section id="daily" class="tab"><div class="card"><h2>السجل اليومي</h2>
 <div class="grid noprint">
-<div><label>التاريخ</label><input type="date" id="dDate"></div>
-<div><label>العمر (يوم)</label><input type="number" id="dAge"></div>
+<div><label>التاريخ</label><input type="date" id="dDate" oninput="syncDailyAge()" onchange="syncDailyAge()"></div>
+<div><label>العمر (يوم) — بيتحسب تلقائي من تاريخ الاستلام</label><input type="number" id="dAge" readonly placeholder="حدد تاريخ الاستلام الأول"></div>
 <div><label>نافق اليوم (عدد)</label><input type="number" id="dMort" value="0"></div>
 <div><label>علف اليوم (شكاير)</label><input type="number" step="any" id="dSacks" value="0" oninput="feedPreview()"></div>
 <div><label>علف اليوم (كجم) — بيتحسب لوحده</label><input type="number" step="any" id="dFeed" value="0" readonly></div>
 <div><label>الوارد علف اليوم (شكاير)</label><input type="number" step="any" id="dInSacks" value="0"></div>
 <div><label>مية اليوم (لتر)</label><input type="number" step="any" id="dWater" value="0"></div>
-<div><label>سحب الكمية / متوسط الوزن (جم)</label><input type="number" step="any" id="dWeight"></div>
+<div><label>سحب الكمية / متوسط الوزن (جم)</label><input type="number" step="any" id="dWeight" oninput="renderRefWarn()"></div>
 <div><label>درجة الحرارة (°م)</label><input type="number" step="any" id="dTemp"></div>
 <div><label>الأدوية المقدمة اليوم</label><input id="dMeds" placeholder="اكتب الدواء اللي اديته النهاردة"></div>
 <div><label>التحصينات اليوم</label><input id="dVacc" placeholder="اكتب التحصين اللي اديته النهاردة"></div>
 </div>
-<button class="btn" id="dayBtn" onclick="addDay()">➕ إضافة اليوم</button>
+<div id="refWarn" style="margin:10px 0"></div><button class="btn" id="dayBtn" onclick="addDay()">➕ إضافة اليوم</button>
 <button class="btn red" id="dayCancel" style="display:none" onclick="cancelEditDay()">إلغاء التعديل</button>
 
 <button class="btn gold" onclick="printSection('daily')">🖨️ طباعة السجل اليومي بس / PDF</button>
 <div class="wrap" style="margin-top:12px"><table id="dailyTable"></table></div>
-<h3 style="margin-top:14px">إجماليات السجل</h3><div class="kpi" id="dailyKpi" style="margin-top:8px"></div><div class="note" id="fcrNote"></div><h3 style="margin-top:14px">منحنى الوزن مقارنة بهدف السلالة</h3><div id="weightChart"></div><h3 style="margin-top:14px">العلف المتبقي هيكفي كام يوم؟</h3><div class="kpi" id="feedDaysKpi"></div></div></section>
+<h3 style="margin-top:14px">إجماليات السجل</h3><div class="kpi" id="dailyKpi" style="margin-top:8px"></div><div class="note" id="fcrNote"></div><h3 style="margin-top:14px">الرسومات البيانية مقارنة بالسلالة المرجعية</h3><div id="weightChart"></div><div id="fcrChart" style="margin-top:12px"></div><h3 style="margin-top:14px">العلف المتبقي هيكفي كام يوم؟</h3><div class="kpi" id="feedDaysKpi"></div></div></section>
 
 <section id="vacc" class="tab"><div class="card"><h2>تذكير مواعيد التحصينات</h2>
 
@@ -261,18 +261,42 @@ function renderRef(){var t=DATA.ref[$('refSel').value];if(!t)return;
 var rows=Object.keys(t).sort((a,b)=>a-b).map(d=>{var r=t[d];
 return '<tr><td>'+d+'</td><td>'+(r.bw??'—')+'</td><td>'+(r.gain??'—')+'</td><td>'+(r.intake??'—')+'</td><td>'+(r.cum??'—')+'</td><td>'+(r.fcr??'—')+'</td></tr>'}).join('');
 $('refTable').innerHTML='<tr><th>العمر (يوم)</th><th>الوزن (جم)</th><th>الزيادة اليومية (جم)</th><th>العلف اليومي (جم)</th><th>العلف التراكمي (جم)</th><th>معامل التحويل الغذائي</th></tr>'+rows}
+
+function ageFromDate(date){if(!date||!S.start)return 0;var a=new Date(S.start+'T00:00:00'),b=new Date(date+'T00:00:00');var d=Math.round((b-a)/864e5)+1;return d>0?d:0}
+function syncDailyAge(){var a=ageFromDate($('dDate').value);$('dAge').value=a||'';$('dAge').placeholder=S.start?'اختر تاريخ بعد الاستلام':'حدد تاريخ الاستلام الأول';renderRefWarn();return a}
+function refKey(){var ar=(S.strain||'').split(' (')[0];return REFMAP[ar]||null}
+function refStatus(age,weight,fcr){var tb=targetBw(age),tf=targetFcr(age),msgs=[],level=0;
+if(!refKey())return{level:-1,html:'⚪ السلالة دي مالهاش جدول مرجعي محمّل، فالمقارنة والتحذير مش متاحين لها — الرسم هيعرض وزن قطيعك بس من غير هدف مخترع.'};
+if(weight&&tb){var pct=(weight-tb)/tb*100;if(pct<-7)level=2;else if(pct<-3)level=Math.max(level,1);
+msgs.push('الوزن '+fmt(weight,0)+' جم مقابل هدف السلالة '+fmt(tb,0)+' جم ('+(pct>=0?'+':'')+fmt(pct,1)+'%)')}
+if(fcr&&tf){var df=fcr-tf;if(df>0.07)level=2;else if(df>0.03)level=Math.max(level,1);
+msgs.push('معامل التحويل '+fmt(fcr,2)+' مقابل الهدف '+fmt(tf,2))}
+if(!msgs.length)return{level:-1,html:'اكتب متوسط الوزن عشان تظهر المقارنة الملونة بهدف السلالة لعمر اليوم.'};
+var icon=level===2?'🔴 تحذير':level===1?'🟡 تنبيه':'🟢 ممتاز';
+return{level:level,html:icon+' — '+msgs.join(' • ')+(level===2?' — فرق واضح عن المرجع، راجع العلف والمية والحرارة والصحة.':level===1?' — قريب من الحد، تابع بكرة.':' — في حدود هدف السلالة.')}}
+function refWarnStyle(level){return level===2?'background:#F8D7DA;border:2px solid #B42318;color:#7A271A':level===1?'background:#FFF3CD;border:2px solid #B54708;color:#7A2E0E':level===0?'background:#D3F8DF;border:2px solid #027A48;color:#054F31':'background:#EEF2F6;border:1px solid #98A2B3;color:#344054'}
+function renderRefWarn(){var el=$('refWarn');if(!el)return;var age=+$('dAge').value||ageFromDate($('dDate').value),w=num('dWeight');
+var st=refStatus(age,w,0);el.innerHTML='<div class="note" style="'+refWarnStyle(st.level)+';font-weight:700">'+st.html+'</div>'}
+function clearDailyForm(nextDate){['dMort','dSacks','dFeed','dInSacks','dWater'].forEach(i=>$(i).value='0');
+['dWeight','dTemp','dMeds','dVacc'].forEach(i=>$(i).value='');
+if(nextDate){var d=new Date(nextDate+'T00:00:00');d.setDate(d.getDate()+1);$('dDate').value=d.toISOString().slice(0,10)}
+syncDailyAge()}
 var editDayIdx=-1;
 function editDay(i){var d=S.days[i];if(!d)return;editDayIdx=i;
 $('dDate').value=d.date||'';$('dAge').value=d.age??'';$('dMort').value=d.mort||0;$('dSacks').value=d.sacks||0;$('dFeed').value=d.feed||0;$('dInSacks').value=d.innSacks||0;$('dWater').value=d.water||0;$('dWeight').value=d.weight||'';$('dTemp').value=d.temp||'';$('dMeds').value=d.meds||'';$('dVacc').value=d.vacc||'';
 $('dayBtn').textContent='💾 حفظ تعديل يوم '+d.date;$('dayCancel').style.display='inline-block';
 document.querySelector('#daily .card').scrollIntoView({behavior:'smooth'});$('dDate').focus()}
-function cancelEditDay(){editDayIdx=-1;$('dayBtn').textContent='➕ إضافة اليوم';$('dayCancel').style.display='none';
-['dAge','dWeight','dTemp','dMeds','dVacc'].forEach(i=>$(i).value='');['dMort','dSacks','dFeed','dInSacks','dWater'].forEach(i=>$(i).value='0')}
-function addDay(){feedPreview();var d={date:$('dDate').value,age:num('dAge'),mort:num('dMort'),sacks:num('dSacks'),feed:num('dFeed'),inn:num('dInSacks')*sackKg(),innSacks:num('dInSacks'),
+function cancelEditDay(){editDayIdx=-1;$('dayBtn').textContent='➕ إضافة اليوم';$('dayCancel').style.display='none';clearDailyForm()}
+function addDay(){feedPreview();syncDailyAge();var d={date:$('dDate').value,age:num('dAge'),mort:num('dMort'),sacks:num('dSacks'),feed:num('dFeed'),inn:num('dInSacks')*sackKg(),innSacks:num('dInSacks'),
 water:num('dWater'),weight:num('dWeight'),temp:$('dTemp').value,meds:$('dMeds').value,vacc:$('dVacc').value};
 if(!d.date){alert('اكتب التاريخ');return}
-if(editDayIdx>=0&&S.days[editDayIdx]){S.days[editDayIdx]=d;cancelEditDay()}else S.days.push(d);
-S.days.sort((a,b)=>a.date<b.date?-1:1);persist();render()}
+if(!S.start){alert('حدد تاريخ الاستلام الأول عشان العمر يتحسب تلقائي');return}
+if(!d.age){alert('التاريخ ده قبل تاريخ الاستلام — راجع التاريخ');return}
+var savedDate=d.date;
+if(editDayIdx>=0&&S.days[editDayIdx]){S.days[editDayIdx]=d;editDayIdx=-1;$('dayBtn').textContent='➕ إضافة اليوم';$('dayCancel').style.display='none'}
+else{var ex=S.days.findIndex(x=>x.date===d.date);
+if(ex>=0){if(!confirm('في سجل محفوظ بتاريخ '+d.date+' — تستبدله بالأرقام الجديدة؟'))return;S.days[ex]=d}else S.days.push(d)}
+S.days.sort((a,b)=>a.date<b.date?-1:1);persist();clearDailyForm(savedDate);render();$('dMort').focus()}
 function delDay(i){var d=S.days[i];if(!d)return;
 if(!confirm('انت متأكد انك عايز تحذف سجل يوم '+d.date+'؟'))return;
 if(editDayIdx===i)cancelEditDay();S.days.splice(i,1);persist();render()}
@@ -280,8 +304,8 @@ function renderDaily(){var cm=0,cf=0,cw=0,cinn=0,cinnS=0,chicks=parseFloat(S.chi
 var rows=S.days.map((d,i)=>{cm+=+d.mort||0;cf+=+d.feed||0;cw+=+d.water||0;cinn+=+d.inn||0;cinnS+=+d.innSacks||0;var alive=chicks-cm,stockKg=cinn-cf,stockSacks=cinnS-(cf/sackKg());
 var fcr=(alive>0&&d.weight)?cf/(alive*(+d.weight/1000)):0,tgt=targetFcr(d.age);
 var cmp='—';if(fcr&&tgt){var diff=fcr-tgt;cmp=diff<=0?'<span class="good">أحسن من هدف السلالة بـ '+fmt(Math.abs(diff),2)+'</span>':'<span class="bad">أعلى من هدف السلالة بـ '+fmt(diff,2)+'</span>'}
-return '<tr><td>'+esc(d.date)+'</td><td>'+d.age+'</td><td>'+d.mort+'</td><td><b>'+cm+'</b></td><td>'+fmt(d.sacks||0)+'</td><td>'+fmt(d.feed)+'</td><td><b>'+fmt(cf)+'</b></td><td>'+fmt(d.innSacks||0)+'</td><td class="'+(stockKg<0?'bad':'good')+'"><b>'+fmt(stockSacks,1)+' شكارة</b><br>'+fmt(stockKg,0)+' كجم</td><td>'+fmt(d.water||0)+'</td><td><b>'+fmt(cw)+'</b></td><td>'+(d.weight||'—')+'</td><td>'+(d.temp||'—')+'</td><td>'+(fcr?fmt(fcr,2):'—')+'</td><td>'+(tgt?fmt(tgt,2):'—')+'</td><td>'+cmp+'</td><td>'+esc(d.meds||'—')+'</td><td>'+esc(d.vacc||'—')+'</td><td class="rowbtns"><button class="ed" onclick="editDay('+i+')">✏️ تعديل</button><button class="del" onclick="delDay('+i+')">🗑️ حذف</button></td></tr>'}).join('');
-$('dailyTable').innerHTML='<tr><th>التاريخ</th><th>العمر (يوم)</th><th>نافق اليوم</th><th>إجمالي النافق</th><th>علف اليوم (شكاير)</th><th>علف اليوم (كجم)</th><th>إجمالي العلف (كجم)</th><th>الوارد (شكاير)</th><th>الباقي من العلف في المخزن</th><th>مية اليوم (لتر)</th><th>إجمالي المية (لتر)</th><th>متوسط الوزن (جم)</th><th>الحرارة (°م)</th><th>معامل التحويل الغذائي</th><th>هدف السلالة</th><th>المقارنة بالسلالة</th><th>الأدوية المقدمة</th><th>التحصينات</th><th>تعديل / حذف</th></tr>'+rows;
+return '<tr><td>'+esc(d.date)+'</td><td>'+d.age+'</td><td>'+d.mort+'</td><td><b>'+cm+'</b></td><td>'+fmt(d.sacks||0)+'</td><td>'+fmt(d.feed)+'</td><td><b>'+fmt(cf)+'</b></td><td>'+fmt(d.innSacks||0)+'</td><td class="'+(stockKg<0?'bad':'good')+'"><b>'+fmt(stockSacks,1)+' شكارة</b><br>'+fmt(stockKg,0)+' كجم</td><td>'+fmt(d.water||0)+'</td><td><b>'+fmt(cw)+'</b></td><td>'+(d.weight||'—')+'</td><td>'+(d.temp||'—')+'</td><td>'+(fcr?fmt(fcr,2):'—')+'</td><td>'+(tgt?fmt(tgt,2):'—')+'</td><td>'+cmp+'</td><td><div class="note" style="'+refWarnStyle(refStatus(d.age,+d.weight||0,fcr).level)+';font-weight:700;min-width:190px">'+refStatus(d.age,+d.weight||0,fcr).html+'</div></td><td>'+esc(d.meds||'—')+'</td><td>'+esc(d.vacc||'—')+'</td><td class="rowbtns"><button class="ed" onclick="editDay('+i+')">✏️ تعديل</button><button class="del" onclick="delDay('+i+')">🗑️ حذف</button></td></tr>'}).join('');
+$('dailyTable').innerHTML='<tr><th>التاريخ</th><th>العمر (يوم)</th><th>نافق اليوم</th><th>إجمالي النافق</th><th>علف اليوم (شكاير)</th><th>علف اليوم (كجم)</th><th>إجمالي العلف (كجم)</th><th>الوارد (شكاير)</th><th>الباقي من العلف في المخزن</th><th>مية اليوم (لتر)</th><th>إجمالي المية (لتر)</th><th>متوسط الوزن (جم)</th><th>الحرارة (°م)</th><th>معامل التحويل الغذائي</th><th>هدف السلالة</th><th>المقارنة بالسلالة</th><th>تحذير ملون مقارنة بالسلالة المرجعية</th><th>الأدوية المقدمة</th><th>التحصينات</th><th>تعديل / حذف</th></tr>'+rows;
 var t=totals(),tgt=targetFcr(t.age);
 $('dailyKpi').innerHTML=kpi([[fmt(t.alive,0),'الطيور الحية'],[fmt(t.mort,0),'إجمالي النافق'],[fmt(t.mortPct,1)+'%','نسبة النافق'],[fmt(t.feed,0)+' كجم','إجمالي العلف اللي اتاكل'],[fmt(t.feed/sackKg(),1)+' شكارة','إجمالي العلف بالشكاير'],[fmt(t.water,0)+' لتر','إجمالي المية اللي اتشربت'],[fmt((t.inn-t.feed)/sackKg(),1)+' شكارة ('+fmt(t.inn-t.feed,0)+' كجم)','الباقي من العلف في المخزن'],[t.fcr?fmt(t.fcr,2):'—','معامل التحويل الغذائي'],[tgt?fmt(tgt,2):'—','هدف السلالة لعمر '+t.age+' يوم']]);
 $('fcrNote').innerHTML=(t.fcr&&tgt)?(t.fcr<=tgt?'<span class="good">معامل التحويل أحسن من هدف السلالة ('+fmt(t.fcr,2)+' مقابل '+fmt(tgt,2)+')</span>':'<span class="bad">معامل التحويل أعلى من هدف السلالة ('+fmt(t.fcr,2)+' مقابل '+fmt(tgt,2)+') — راجع العلف والوزن والنافق</span>'):'معامل التحويل الغذائي بيتحسب لوحده من إجمالي العلف ÷ (الطيور الحية × متوسط الوزن)، وبيتقارن بهدف السلالة لما السلالة ليها جدول أهداف محمّل ويكون متوسط الوزن مكتوب.';
@@ -415,9 +439,9 @@ document.querySelectorAll('.tab').forEach(t=>t.classList.remove('print-target'))
 function render(){renderDaily();renderTrade();renderCycle();renderVacc()}
 $('strain').innerHTML=DATA.breeds.map(b=>'<option>'+b.ar+' ('+b.en+')</option>').join('');
 $('refSel').innerHTML=Object.keys(DATA.ref).map(k=>'<option>'+k+'</option>').join('');
-['farm','strain','start','chicks','chickPrice','sackKg'].forEach(i=>{if(S[i])$(i).value=S[i]});
+['farm','strain','start','chicks','chickPrice','sackKg'].forEach(i=>{if(S[i])$(i).value=S[i]});if(!S.strain)S.strain=$('strain').value;
 Object.keys(S.cycle).forEach(i=>{if($(i))$(i).value=S.cycle[i]});
-$('dDate').value=new Date().toISOString().slice(0,10);$('bDate').value=new Date().toISOString().slice(0,10);$('sDate').value=new Date().toISOString().slice(0,10);
+$('dDate').value=new Date().toISOString().slice(0,10);syncDailyAge();$('bDate').value=new Date().toISOString().slice(0,10);$('sDate').value=new Date().toISOString().slice(0,10);
 
 var PRICES=null;
 function tempRange(age){if(age<=3)return[32,34];if(age<=7)return[30,32];if(age<=14)return[28,30];if(age<=21)return[26,28];if(age<=28)return[24,26];return[22,24]}
@@ -430,17 +454,36 @@ if(prev&&(+prev.water||0)>0&&(+last.water||0)<(+prev.water)*0.85)a.push('⚠️ 
 if(last.temp!==''&&last.temp!=null){var tr=tempRange(+last.age||0),tv=parseFloat(last.temp);
 if(tv<tr[0]||tv>tr[1])a.push('⚠️ الحرارة '+tv+'°م بره الطبيعي لعمر '+last.age+' يوم (المفروض '+tr[0]+'–'+tr[1]+'°م).')}}
 $('alerts').innerHTML=a.length?a.map(x=>'<div class="note" style="background:#F8D7DA">'+x+'</div>').join(''):'<div class="note" style="background:var(--ok)">✅ مفيش تنبيهات النهاردة على النافق والمية والحرارة.</div>'}
-function renderChart(){var pts=S.days.filter(d=>+d.weight>0).map(d=>({age:+d.age,w:+d.weight,t:targetBw(+d.age)}));
-if(!pts.length){$('weightChart').innerHTML='';return}
-var maxA=Math.max.apply(null,pts.map(p=>p.age).concat([35])),maxW=Math.max.apply(null,pts.map(p=>Math.max(p.w,p.t||0)))*1.1,W=640,H=260,pl=45,pb=30;
-function X(a){return pl+(W-pl-10)*a/maxA}function Y(w){return H-pb-(H-pb-15)*w/maxW}
-function line(key,color){var s=pts.filter(p=>p[key]).map(p=>X(p.age)+','+Y(p[key])).join(' ');return s?'<polyline fill="none" stroke="'+color+'" stroke-width="3" points="'+s+'"/>':''}
-var dots=pts.map(p=>'<circle cx="'+X(p.age)+'" cy="'+Y(p.w)+'" r="4" fill="#0F5F2D"><title>عمر '+p.age+': '+p.w+' جم</title></circle>').join('');
-$('weightChart').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;background:#fff;border:1px solid var(--line);border-radius:10px">'
-+'<line x1="'+pl+'" y1="'+(H-pb)+'" x2="'+(W-10)+'" y2="'+(H-pb)+'" stroke="#999"/><line x1="'+pl+'" y1="10" x2="'+pl+'" y2="'+(H-pb)+'" stroke="#999"/>'
-+line('t','#C9A227')+line('w','#0F5F2D')+dots
-+'<text x="'+(W-160)+'" y="25" fill="#0F5F2D" font-weight="bold">— وزن قطيعك</text><text x="'+(W-160)+'" y="45" fill="#C9A227" font-weight="bold">— هدف السلالة</text>'
-+'<text x="'+(W/2)+'" y="'+(H-5)+'" text-anchor="middle">العمر (يوم)</text><text x="12" y="20">جم</text></svg>'}
+function chartSvg(title,unit,flock,ref,color){
+var all=flock.concat(ref);if(!all.length)return '<div class="note">لسه مفيش بيانات للرسم — سجّل متوسط الوزن في السجل اليومي.</div>';
+var flockMax=flock.length?Math.max.apply(null,flock.map(p=>p.age)):35;var maxA=Math.min(Math.max.apply(null,all.map(p=>p.age).concat([35])),Math.max(35,flockMax+7));ref=ref.filter(p=>p.age<=maxA);all=flock.concat(ref);var maxV=Math.max.apply(null,all.map(p=>p.v))*1.12||1;
+var W=720,H=340,pl=62,pr=18,pt=42,pb=44;
+function X(a){return pl+(W-pl-pr)*a/maxA}function Y(v){return H-pb-(H-pt-pb)*v/maxV}
+var grid='',i,v,y;
+for(i=0;i<=5;i++){v=maxV*i/5;y=Y(v);grid+='<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" stroke="#E4E7EC"/><text x="'+(pl-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="12" fill="#475467">'+fmt(v,unit==='جم'?0:2)+'</text>'}
+for(i=0;i<=maxA;i+=7){grid+='<line x1="'+X(i)+'" y1="'+pt+'" x2="'+X(i)+'" y2="'+(H-pb)+'" stroke="#F2F4F7"/><text x="'+X(i)+'" y="'+(H-pb+18)+'" text-anchor="middle" font-size="12" fill="#475467">'+i+'</text>'}
+function line(pts,c,w,dash){if(pts.length<2)return '';return '<polyline fill="none" stroke="'+c+'" stroke-width="'+w+'" '+(dash?'stroke-dasharray="7 5"':'')+' points="'+pts.map(p=>X(p.age).toFixed(1)+','+Y(p.v).toFixed(1)).join(' ')+'"/>'}
+var dots=flock.map(p=>'<circle cx="'+X(p.age)+'" cy="'+Y(p.v)+'" r="5" fill="'+color+'" stroke="#fff" stroke-width="2"><title>عمر '+p.age+' يوم: '+fmt(p.v,unit==='جم'?0:2)+' '+unit+'</title></circle>').join('');
+var last=flock[flock.length-1],lastLabel=last?'<text x="'+Math.min(X(last.age)+8,W-150)+'" y="'+Math.max(Y(last.v)-10,pt+12)+'" font-size="14" font-weight="bold" fill="'+color+'">آخر قيمة: '+fmt(last.v,unit==='جم'?0:2)+' '+unit+' (عمر '+last.age+')</text>':'';
+return '<svg viewBox="0 0 '+W+' '+H+'" role="img" style="width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:12px">'
++'<text x="'+(W/2)+'" y="24" text-anchor="middle" font-size="17" font-weight="bold" fill="#0F5F2D">'+title+'</text>'+grid
++line(ref,'#B54708',3,true)+line(flock,color,4,false)+dots+lastLabel
++'<circle cx="'+(W-205)+'" cy="'+(pt+4)+'" r="5" fill="'+color+'"/><text x="'+(W-192)+'" y="'+(pt+9)+'" font-size="13" font-weight="bold">قطيعك</text>'
++(ref.length?'<line x1="'+(W-125)+'" y1="'+(pt+4)+'" x2="'+(W-95)+'" y2="'+(pt+4)+'" stroke="#B54708" stroke-width="3" stroke-dasharray="7 5"/><text x="'+(W-88)+'" y="'+(pt+9)+'" font-size="13" font-weight="bold">هدف السلالة</text>':'')
++'<text x="'+(W/2)+'" y="'+(H-6)+'" text-anchor="middle" font-size="13" fill="#344054">العمر (يوم)</text>'
++'<text x="16" y="'+(pt-8)+'" font-size="13" fill="#344054">'+unit+'</text></svg>'}
+function renderChart(){var flock=S.days.filter(d=>+d.weight>0&&+d.age>0).map(d=>({age:+d.age,v:+d.weight})).sort((a,b)=>a.age-b.age);
+var key=refKey(),ref=[],fref=[];
+if(key&&DATA.ref[key]){Object.keys(DATA.ref[key]).forEach(a=>{var r=DATA.ref[key][a];if(r.bw)ref.push({age:+a,v:+r.bw});if(r.fcr)fref.push({age:+a,v:+r.fcr})});
+ref.sort((a,b)=>a.age-b.age);fref.sort((a,b)=>a.age-b.age)}
+var strain=(S.strain||'السلالة').split(' (')[0];
+var note=key?'':'<div class="note" style="'+refWarnStyle(-1)+';font-weight:700;margin-bottom:8px">⚪ سلالة «'+esc(strain)+'» مالهاش جدول مرجعي محمّل، فالرسم بيعرض قطيعك بس من غير هدف مخترع.</div>';
+$('weightChart').innerHTML=note+chartSvg('منحنى الوزن — '+strain,'جم',flock,ref,'#0F5F2D');
+var cm=0,cf=0,chicks=parseFloat(S.chicks)||0,ff=[];
+S.days.slice().sort((a,b)=>a.date<b.date?-1:1).forEach(d=>{cm+=+d.mort||0;cf+=+d.feed||0;var alive=chicks-cm;
+if(alive>0&&+d.weight>0&&+d.age>0)ff.push({age:+d.age,v:cf/(alive*(+d.weight/1000))})});
+$('fcrChart').innerHTML=chartSvg('معامل التحويل الغذائي — '+strain,'FCR',ff,fref,'#175CD3');
+renderRefWarn()}
 function renderFeedDays(){var t=totals(),stock=t.inn-t.feed,last3=S.days.slice(-3),avg=last3.length?last3.reduce((a,d)=>a+(+d.feed||0),0)/last3.length:0;
 $('feedDaysKpi').innerHTML=kpi([[fmt(Math.max(stock,0)/sackKg(),1)+' شكارة','العلف المتبقي في المخزن'],[fmt(Math.max(stock,0),0)+' كجم','المتبقي بالكيلو'],
 [avg?fmt(Math.max(stock,0)/avg,1)+' يوم':'—','هيكفي تقريباً (على متوسط آخر 3 أيام)'],[fmt(avg/sackKg(),1)+' شكارة/يوم','متوسط الاستهلاك اليومي']])}
@@ -491,7 +534,7 @@ var _render=render;render=function(){_render();renderAlerts();renderChart();rend
 
 function syncInputs(){['farm','strain','start','chicks','chickPrice','sackKg'].forEach(i=>{if($(i))S[i]=$(i).value});
 ['cChick','cFeedTon','cFeedPrice','cMed','cGas','cRent','cLabor','cMisc','cSold','cAvgW','cSellPrice','cReturnSacks','cReturnPrice'].forEach(i=>{if($(i))S.cycle[i]=$(i).value})}
-function fillInputs(){['farm','strain','start','chicks','chickPrice','sackKg'].forEach(i=>{if($(i))$(i).value=S[i]||(i==='sackKg'?'50':'')});
+function fillInputs(){['farm','strain','start','chicks','chickPrice','sackKg'].forEach(i=>{if($(i))$(i).value=S[i]||(i==='sackKg'?'50':i==='strain'?$(i).options[0].value:'')});if(!S.strain)S.strain=$('strain').value;
 ['cChick','cFeedTon','cFeedPrice','cMed','cGas','cRent','cLabor','cMisc','cSold','cAvgW','cSellPrice','cReturnSacks','cReturnPrice'].forEach(i=>{if($(i))$(i).value=(S.cycle&&S.cycle[i])||''});
 if($('cReturnValue'))$('cReturnValue').value=''}
 function renderSelector(){var f=curFarm(),c=curCycle();
