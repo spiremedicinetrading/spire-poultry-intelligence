@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-22T12:40:01+02:00",
+ "updated_at": "2026-12-22T13:34:34+02:00",
  "date": "2026-12-22",
  "sources": [
   "دواجن توداي",
@@ -12,7 +12,7 @@
  },
  "meat": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-22T12:40:01+02:00",
+  "updated_at": "2026-12-22T13:34:34+02:00",
   "items": [
    {
     "name": "الفراخ البيضاء",
@@ -96,7 +96,7 @@
  },
  "eggs": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-22T12:40:01+02:00",
+  "updated_at": "2026-12-22T13:34:34+02:00",
   "items": [
    {
     "name": "البيض الأبيض",
@@ -180,7 +180,7 @@
  },
  "feed": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-22T12:40:01+02:00",
+  "updated_at": "2026-12-22T13:34:34+02:00",
   "companies": [
    {
     "name": "الايمان",
@@ -445,22 +445,22 @@
  },
  "chicks": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-22T12:40:01+02:00",
+  "updated_at": "2026-12-22T13:34:34+02:00",
   "companies": [
    {
     "name": "القاهره",
     "breed": "اربو",
-    "price": 15,
-    "change": null,
-    "change_dir": "same",
+    "price": 17,
+    "change": 2,
+    "change_dir": "up",
     "prev": 15
    },
    {
     "name": "الوطنيه",
     "breed": "كب",
-    "price": 17,
-    "change": null,
-    "change_dir": "same",
+    "price": 19,
+    "change": 2,
+    "change_dir": "up",
     "prev": 17
    },
    {
@@ -482,17 +482,17 @@
    {
     "name": "الوادى",
     "breed": "روص",
-    "price": 17,
-    "change": null,
-    "change_dir": "same",
+    "price": 18,
+    "change": 1,
+    "change_dir": "up",
     "prev": 17
    },
    {
     "name": "العنانى",
     "breed": null,
-    "price": 19,
-    "change": null,
-    "change_dir": "same",
+    "price": 20,
+    "change": 1,
+    "change_dir": "up",
     "prev": 19
    },
    {
@@ -506,9 +506,9 @@
    {
     "name": "نيوجين",
     "breed": null,
-    "price": 14,
-    "change": null,
-    "change_dir": "same",
+    "price": 17,
+    "change": 3,
+    "change_dir": "up",
     "prev": 14
    },
    {
