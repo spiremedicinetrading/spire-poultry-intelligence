@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-22T09:57:25+02:00",
+ "updated_at": "2026-12-22T11:42:20+02:00",
  "date": "2026-12-22",
  "sources": [
   "دواجن توداي",
@@ -12,7 +12,7 @@
  },
  "meat": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-22T09:57:25+02:00",
+  "updated_at": "2026-12-22T11:42:20+02:00",
   "items": [
    {
     "name": "الفراخ البيضاء",
@@ -50,8 +50,8 @@
    {
     "name": "الفراخ البلدي",
     "unit": "كيلو",
-    "farm": 97,
-    "consumer": "111 – 114",
+    "farm": 98.5,
+    "consumer": "117.5 – 118",
     "prev": "97 – 98.5",
     "week_ago": null,
     "change": null,
@@ -96,7 +96,7 @@
  },
  "eggs": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-22T09:57:25+02:00",
+  "updated_at": "2026-12-22T11:42:20+02:00",
   "items": [
    {
     "name": "البيض الأبيض",
@@ -180,7 +180,7 @@
  },
  "feed": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-22T09:57:25+02:00",
+  "updated_at": "2026-12-22T11:42:20+02:00",
   "companies": [
    {
     "name": "الايمان",
@@ -445,7 +445,7 @@
  },
  "chicks": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-22T09:57:25+02:00",
+  "updated_at": "2026-12-22T11:42:20+02:00",
   "companies": [
    {
     "name": "القاهره",
@@ -538,17 +538,17 @@
    {
     "name": "سترو",
     "breed": null,
-    "price": 17,
-    "change": null,
-    "change_dir": "same",
+    "price": 18,
+    "change": 1,
+    "change_dir": "up",
     "prev": 17
    },
    {
     "name": "مزارع ديارنا",
     "breed": "فوق 42 جرام- قطاعى",
-    "price": 16,
-    "change": null,
-    "change_dir": "same",
+    "price": 17,
+    "change": 1,
+    "change_dir": "up",
     "prev": 16
    },
    {
@@ -586,17 +586,17 @@
    {
     "name": "مزارع ديارنا",
     "breed": "كتكوت روزي فيومي",
-    "price": 6,
-    "change": null,
-    "change_dir": "same",
+    "price": 6.5,
+    "change": 0.5,
+    "change_dir": "up",
     "prev": 6
    },
    {
     "name": "مزارع ديارنا",
     "breed": "كتكوت جميزة",
-    "price": 6,
-    "change": null,
-    "change_dir": "same",
+    "price": 6.5,
+    "change": 0.5,
+    "change_dir": "up",
     "prev": 6
    },
    {
