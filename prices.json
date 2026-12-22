@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-22T07:41:41+02:00",
+ "updated_at": "2026-12-22T08:48:55+02:00",
  "date": "2026-12-22",
  "sources": [
   "دواجن توداي",
@@ -12,12 +12,12 @@
  },
  "meat": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-22T07:41:41+02:00",
+  "updated_at": "2026-12-22T08:48:55+02:00",
   "items": [
    {
     "name": "الفراخ البيضاء",
     "unit": "كيلو",
-    "farm": "63 – 63.5",
+    "farm": "63 – 64",
     "consumer": 80,
     "prev": "63 – 64",
     "week_ago": null,
@@ -28,12 +28,12 @@
    {
     "name": "الفراخ الساسو",
     "unit": "كيلو",
-    "farm": "87.5 – 93",
+    "farm": "95 – 96",
     "consumer": 107,
     "prev": "95 – 96",
     "week_ago": null,
-    "change": 7.5,
-    "change_dir": "down",
+    "change": null,
+    "change_dir": "same",
     "updated": "2026-12-22"
    },
    {
@@ -50,8 +50,8 @@
    {
     "name": "الفراخ البلدي",
     "unit": "كيلو",
-    "farm": 98.5,
-    "consumer": 115,
+    "farm": 97,
+    "consumer": "111 – 114",
     "prev": "97 – 98.5",
     "week_ago": null,
     "change": null,
@@ -96,7 +96,7 @@
  },
  "eggs": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-22T07:41:41+02:00",
+  "updated_at": "2026-12-22T08:48:55+02:00",
   "items": [
    {
     "name": "البيض الأبيض",
@@ -123,12 +123,12 @@
    {
     "name": "البيض البلدي",
     "unit": "كرتونة",
-    "farm": "129.5 – 130",
+    "farm": "129 – 130",
     "consumer": 150,
     "prev": "129 – 130",
     "week_ago": "139 – 140",
-    "change": 0.5,
-    "change_dir": "up",
+    "change": null,
+    "change_dir": "same",
     "updated": "2026-12-22"
    },
    {
@@ -180,7 +180,7 @@
  },
  "feed": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-22T07:41:41+02:00",
+  "updated_at": "2026-12-22T08:48:55+02:00",
   "companies": [
    {
     "name": "الايمان",
@@ -445,7 +445,7 @@
  },
  "chicks": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-22T07:41:41+02:00",
+  "updated_at": "2026-12-22T08:48:55+02:00",
   "companies": [
    {
     "name": "القاهره",
@@ -620,10 +620,10 @@
    {
     "name": "الكتكوت الأبيض",
     "unit": "كتكوت",
-    "farm": 14.5,
-    "consumer": null,
+    "farm": "12 – 12.5",
+    "consumer": "14 – 19",
     "prev": "12 – 12.5",
-    "week_ago": "10 – 10.5",
+    "week_ago": "15 – 20",
     "change": null,
     "change_dir": "same",
     "updated": "2026-12-22"
