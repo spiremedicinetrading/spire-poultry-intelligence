@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-22T11:42:20+02:00",
+ "updated_at": "2026-12-22T12:40:01+02:00",
  "date": "2026-12-22",
  "sources": [
   "دواجن توداي",
@@ -12,12 +12,12 @@
  },
  "meat": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-22T11:42:20+02:00",
+  "updated_at": "2026-12-22T12:40:01+02:00",
   "items": [
    {
     "name": "الفراخ البيضاء",
     "unit": "كيلو",
-    "farm": "63 – 64",
+    "farm": 64,
     "consumer": 80,
     "prev": "63 – 64",
     "week_ago": null,
@@ -40,9 +40,9 @@
     "name": "الفراخ الحمراء",
     "unit": "كيلو",
     "farm": "94 – 95",
-    "consumer": null,
+    "consumer": 104,
     "prev": "94 – 95",
-    "week_ago": "108 – 110",
+    "week_ago": null,
     "change": null,
     "change_dir": "same",
     "updated": "2026-12-22"
@@ -50,8 +50,8 @@
    {
     "name": "الفراخ البلدي",
     "unit": "كيلو",
-    "farm": 98.5,
-    "consumer": "117.5 – 118",
+    "farm": "97 – 98.5",
+    "consumer": "117.5 – 122.5",
     "prev": "97 – 98.5",
     "week_ago": null,
     "change": null,
@@ -96,7 +96,7 @@
  },
  "eggs": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-22T11:42:20+02:00",
+  "updated_at": "2026-12-22T12:40:01+02:00",
   "items": [
    {
     "name": "البيض الأبيض",
@@ -180,7 +180,7 @@
  },
  "feed": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-22T11:42:20+02:00",
+  "updated_at": "2026-12-22T12:40:01+02:00",
   "companies": [
    {
     "name": "الايمان",
@@ -445,7 +445,7 @@
  },
  "chicks": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-22T11:42:20+02:00",
+  "updated_at": "2026-12-22T12:40:01+02:00",
   "companies": [
    {
     "name": "القاهره",
@@ -620,12 +620,12 @@
    {
     "name": "الكتكوت الأبيض",
     "unit": "كتكوت",
-    "farm": "12 – 12.5",
+    "farm": "13 – 13.5",
     "consumer": "14 – 19",
     "prev": "12 – 12.5",
     "week_ago": "15 – 20",
-    "change": null,
-    "change_dir": "same",
+    "change": 1,
+    "change_dir": "up",
     "updated": "2026-12-22"
    },
    {
@@ -752,12 +752,12 @@
    {
     "name": "كتكوت أبيض(قطعان)",
     "unit": "كتكوت",
-    "farm": "12 – 12.5",
+    "farm": "13 – 13.5",
     "consumer": null,
     "prev": "12 – 12.5",
     "week_ago": null,
-    "change": null,
-    "change_dir": "same",
+    "change": 1,
+    "change_dir": "up",
     "updated": "2026-12-22"
    },
    {
