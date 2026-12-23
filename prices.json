@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-23T04:42:13+02:00",
+ "updated_at": "2026-12-23T07:41:48+02:00",
  "date": "2026-12-23",
  "sources": [
   "دواجن توداي",
@@ -12,7 +12,7 @@
  },
  "meat": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-23T04:42:13+02:00",
+  "updated_at": "2026-12-23T07:41:48+02:00",
   "items": [
    {
     "name": "الفراخ البيضاء",
@@ -28,10 +28,10 @@
    {
     "name": "الفراخ الساسو",
     "unit": "كيلو",
-    "farm": "95 – 96",
-    "consumer": 107,
+    "farm": 86,
+    "consumer": null,
     "prev": "95 – 96",
-    "week_ago": null,
+    "week_ago": "90 – 91",
     "change": null,
     "change_dir": "same",
     "updated": "2026-12-23"
@@ -50,23 +50,23 @@
    {
     "name": "الفراخ البلدي",
     "unit": "كيلو",
-    "farm": "98.5 – 99.5",
-    "consumer": "120 – 124",
+    "farm": 101,
+    "consumer": null,
     "prev": "98.5 – 99.5",
-    "week_ago": null,
+    "week_ago": 97,
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-22"
+    "updated": "2026-12-23"
    },
    {
     "name": "الفراخ الأمهات",
     "unit": "كيلو",
-    "farm": 48,
-    "consumer": 60,
+    "farm": 59,
+    "consumer": null,
     "prev": 48,
-    "week_ago": null,
-    "change": null,
-    "change_dir": "same",
+    "week_ago": 52,
+    "change": 11,
+    "change_dir": "up",
     "updated": "2026-12-23"
    },
    {
@@ -96,17 +96,17 @@
  },
  "eggs": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-23T04:42:13+02:00",
+  "updated_at": "2026-12-23T07:41:48+02:00",
   "items": [
    {
     "name": "البيض الأبيض",
     "unit": "كرتونة",
-    "farm": "108 – 111",
-    "consumer": 110,
+    "farm": "110 – 120",
+    "consumer": null,
     "prev": "108 – 111",
-    "week_ago": 110,
-    "change": null,
-    "change_dir": "same",
+    "week_ago": "108 – 111",
+    "change": 2,
+    "change_dir": "up",
     "updated": "2026-12-23"
    },
    {
@@ -123,10 +123,10 @@
    {
     "name": "البيض البلدي",
     "unit": "كرتونة",
-    "farm": "129 – 130",
-    "consumer": 150,
+    "farm": 130,
+    "consumer": null,
     "prev": "129 – 130",
-    "week_ago": "152.5 – 157.5",
+    "week_ago": "129 – 130",
     "change": null,
     "change_dir": "same",
     "updated": "2026-12-23"
@@ -180,7 +180,7 @@
  },
  "feed": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-23T04:42:13+02:00",
+  "updated_at": "2026-12-23T07:41:48+02:00",
   "companies": [
    {
     "name": "الايمان",
@@ -445,7 +445,7 @@
  },
  "chicks": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-23T04:42:13+02:00",
+  "updated_at": "2026-12-23T07:41:48+02:00",
   "companies": [
    {
     "name": "القاهره",
