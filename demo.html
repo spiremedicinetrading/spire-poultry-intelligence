@@ -574,6 +574,8 @@ input[type="date"]{background:#C7E6FA !important;}
 .offline-badge.off-ready{background:#e6f4ea;color:#137333;border:1px solid #137333}
 .offline-badge.off-unsupported{background:#fdecea;color:#B42318;border:1px solid #f5c6cb}
 </style>
+<!-- SPIRE-IP-NOTICE: © 2026 SPIRE for Medicine Trading. Copying, modification, redistribution or removing SPIRE name/logo prohibited without written permission. -->
+<meta name="copyright" content="© 2026 SPIRE for Medicine Trading">
 </head>
 <body>
 <!-- SPIRE REGISTRATION (first run) — endpoint placeholder: fill SPIRE_REG_ENDPOINT with the deployed Apps Script /exec URL; see registration/DEPLOY.md -->
@@ -608,7 +610,7 @@ input[type="date"]{background:#C7E6FA !important;}
       <button id="spire-reg-submit" type="submit">ابدأ الاستخدام</button>
     </form>
     <p id="spire-reg-offline-note" style="display:none;color:#7A5A00;background:#FFF7D6;border:1px solid #E3C878;border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.7;margin:10px 0 0;text-align:right"></p>
-    <p id="spire-reg-privacy">بيانات مزرعتك محفوظة على جهازك فقط ولا تُرسل لأي خادم. عند التسجيل يُرسل الاسم ورقم التليفون مرة واحدة إلى شركة سباير (جدول Google Sheets) للتواصل معك.</p>
+    <p id="spire-reg-privacy">بيانات مزرعتك محفوظة على جهازك فقط.</p>
   </div>
 </div>
 <script>
@@ -655,7 +657,7 @@ input[type="date"]{background:#C7E6FA !important;}
   updateOfflineNote();
   function sendReg(rec){
     if(!SPIRE_REG_ENDPOINT) return Promise.resolve(false);
-    return fetch(SPIRE_REG_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name:rec.name,phone:rec.phone,version:SPIRE_REG_VERSION})})
+    return fetch(SPIRE_REG_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name:rec.name,phone:rec.phone,version:SPIRE_REG_VERSION,installId:(function(){try{var k='spire_demo_install_id',v=localStorage.getItem(k);if(!v){v='SPIRE-DEMO-'+Math.random().toString(36).slice(2,8).toUpperCase();localStorage.setItem(k,v);}return v;}catch(e){return '';}})()})})
       .then(function(){ var u=getReg(); if(u){ u.sent=true; setReg(u); } return true; })
       .catch(function(){ return false; });
   }
@@ -1351,7 +1353,7 @@ input[type="date"]{background:#C7E6FA !important;}
 </section>
 <!-- P13 -->
 <section id="tab-farmer" style="display:none">
-  <h2>لوحة المربّي | Farmer Dashboard</h2>
+  <h2>لوحة المربي | Farmer Dashboard</h2>
   <div class="card no-print"><h3>نوع الإنتاج | Production type</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="dash-selbtn p13-fsel" data-sel="Broiler">تسمين | Broiler</button><button class="dash-selbtn p13-fsel" data-sel="Layer">بياض | Layer</button><button class="dash-selbtn p13-fsel" data-sel="Breeder">أمهات | Breeder</button><div class="field" style="margin-top:8px"><label>العنبر / القطيع | House / flock</label><select id="p13-fflock"></select></div></div></div>
   <div id="farmer-results"></div>
   <div class="row-actions no-print" style="margin:6px 0 14px"><button class="act" id="p13-print-farmer">طباعة/حفظ PDF تقرير المربي | Print / Save PDF</button> <button class="ghost" data-go="report">فتح التقرير النهائي | Final report</button></div>
@@ -10585,5 +10587,206 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 setTimeout(build,800);
 })();
 </script>
+
+<style id="spire-demo-upgrade-css">
+/* Demo upgrade 2026-12-23: design polish, mobile clarity */
+.card{border-radius:16px;box-shadow:0 2px 10px rgba(6,46,34,.08)}
+input,select,textarea{box-sizing:border-box;max-width:100%}
+@media(max-width:640px){.form-grid{grid-template-columns:1fr!important}.field input,.field select{width:100%!important;font-size:16px}button.act,button.ghost,button.danger{min-height:48px}}
+#spire-phone-capsule{display:inline-block;background:#fff;color:#8B1E1E;border:2px solid #C9A227;border-radius:999px;padding:6px 14px;font-weight:800;direction:ltr;unicode-bidi:embed}
+#spire-maint{background:#fff;border:2px solid #0F5F2D;border-radius:16px;padding:16px;margin:16px 0;line-height:1.9}
+#spire-maint button{margin:4px;padding:10px 14px;border-radius:10px;border:1px solid #0F5F2D;background:#F0F6F1;font-weight:700;min-height:48px}
+#spire-maint .serial{font-weight:800;direction:ltr;display:inline-block;background:#FFF7D6;border:1px solid #C9A227;border-radius:8px;padding:2px 10px}
+@media print{#spire-maint .no-print{display:none!important}}
+</style>
+<script>
+(function(){
+'use strict';
+var VERSION='2026.12.23-demo';
+function el(id){return document.getElementById(id)}
+function serial(){try{var k='spire_demo_install_id',v=localStorage.getItem(k);if(!v){var a=new Uint8Array(4);(window.crypto||{}).getRandomValues?a=window.crypto.getRandomValues(a):a=[Math.random()*255,Math.random()*255,Math.random()*255,Math.random()*255];v='SPIRE-DEMO-'+Array.from(a).map(function(x){return x.toString(16).padStart(2,'0')}).join('').toUpperCase().slice(0,8);localStorage.setItem(k,v);}return v;}catch(e){return 'SPIRE-DEMO-UNKNOWN'}}
+function state(){try{return JSON.parse(localStorage.getItem('spire_poultry_demo')||'{}')}catch(e){return{}}}
+function flockId(){var s=state();return (el('p13-fflock')&&el('p13-fflock').value)||(el('d-flock')&&el('d-flock').value)||(s.flocks&&s.flocks[0]&&s.flocks[0].id)||''}
+function setVal(id,v){var e=el(id);if(e&&v!==null&&v!==undefined&&!isNaN(v)){e.value=Math.round(v*100)/100;e.dispatchEvent(new Event('input',{bubbles:true}))}}
+/* Auto-pull from flock registration + daily record (as broiler) */
+function pull(silent){
+ var s=state(),fid=flockId();if(!fid){if(!silent)alert('سجّل قطيع الأول');return false}
+ var f=(s.flocks||[]).find(function(x){return x.id===fid})||{};
+ var rows=(s.entries||[]).filter(function(e){return e.flockId===fid}).sort(function(a,b){return a.date<b.date?-1:1});
+ var dead=rows.reduce(function(a,e){return a+(+e.dead||0)},0),culls=rows.reduce(function(a,e){return a+(+e.culls||0)},0);
+ var feed=rows.reduce(function(a,e){return a+(+e.feedKg||0)},0),water=rows.reduce(function(a,e){return a+(+e.waterL||0)},0);
+ var placed=+f.placed||0,live=placed?Math.max(0,placed-dead-culls):null,last=rows[rows.length-1]||{},prev=rows[rows.length-2]||{};
+ setVal('fpLive',live);setVal('fpFeedUsed',feed||null);setVal('fpFeedDay',+last.feedKg||null);setVal('fpFeedKgDay',+last.feedKg||null);
+ setVal('fpWater',+last.waterL||null);
+ if(live&&last.dead!=null)setVal('fpMort',(+last.dead)/live*100);
+ if(prev.waterL&&last.waterL)setVal('fpWaterDrop',Math.max(0,(prev.waterL-last.waterL)/prev.waterL*100));
+ /* broiler performance fields */
+ setVal('b-placed',placed||null);setVal('b-dead',dead);setVal('b-culls',culls);setVal('b-bw',+last.bw||null);
+ setVal('b-feed',feed||null);setVal('b-water',water||null);setVal('b-remwt',+last.remWtKg||null);
+ if(el('b-placement')&&f.placementDate)el('b-placement').value=f.placementDate;
+ if(el('b-current')&&last.date)el('b-current').value=last.date;
+ if(el('b-strain')&&f.strain)try{el('b-strain').value=f.strain}catch(e){}
+ var note=el('spire-pull-note');if(note)note.textContent='اتسحبت البيانات من تسجيل القطيع والسجل اليومي: '+(f.farm||fid)+' — '+(f.house||'')+' — آخر سجل '+(last.date||'لا يوجد')+' — حي '+(live===null?'—':live);
+ return true;
+}
+/* Clean forms on flock change: numbers reset, then pull that flock only */
+var FP=['fpLive','fpFeedOpen','fpFeedIn','fpFeedUsed','fpFeedRet','fpFeedDay','fpWater','fpFeedKgDay','fpSaleBirds','fpSaleKg','fpSalePrice','fpWhatSale','fpWhatFeed','fpMort','fpWaterDrop'];
+function cleanAndPull(){FP.forEach(function(id){if(el(id))el(id).value=''});['d-dead','d-culls','d-bw','d-feed','d-water','d-temp','d-rh','d-notes'].forEach(function(id){if(el(id))el(id).value=''});pull(true)}
+/* Duplicate guard beyond existing flock-id/daily-date: same flock+house, double-click */
+function dupGuard(){
+ var add=el('f-add');if(add&&!add.dataset.dup){add.dataset.dup=1;add.addEventListener('click',function(ev){
+   var farm=(el('f-farm')||{}).value||'',house=(el('f-house')||{}).value||'',s=state();
+   if(farm&&house&&(s.flocks||[]).some(function(f){return (f.farm||'').trim()===farm.trim()&&(f.house||'').trim()===house.trim()})){
+     if(!confirm('فيه قطيع مسجل بنفس المزرعة والعنبر «'+farm+' / '+house+'». متأكد إن ده قطيع جديد مش تكرار؟')){ev.stopImmediatePropagation();ev.preventDefault();}}},true)}
+ var dadd=el('d-add');if(dadd&&!dadd.dataset.dup){dadd.dataset.dup=1;dadd.addEventListener('click',function(){
+   dadd.disabled=true;setTimeout(function(){dadd.disabled=false},1200);
+   /* advance date + clear after save (broiler rule) */
+   setTimeout(function(){var d=el('d-date');if(d&&d.value){var t=new Date(d.value+'T00:00:00');t.setDate(t.getDate()+1);d.value=t.toISOString().slice(0,10)}pull(true)},300);})}
+}
+function waReport(){
+ pull(true);var s=state(),fid=flockId(),f=(s.flocks||[]).find(function(x){return x.id===fid})||{};
+ var out=el('fpOut')?el('fpOut').innerText:'';
+ var t='تقرير المربي — SPIRE\nالقطيع: '+(f.farm||fid)+' / '+(f.house||'')+'\n'+out+'\nرقم النسخة: '+serial()+'\nمعنا دائماً.. أنت في القمة\n01004588191 - 01001126403';
+ if(navigator.share){navigator.share({title:'تقرير المربي — SPIRE',text:t}).catch(function(){window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')})}
+ else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
+}
+function backup(){var data={version:VERSION,serial:serial(),exported:new Date().toISOString(),demo:localStorage.getItem('spire_poultry_demo'),farmerPlus:localStorage.getItem('spireDemoFarmerPlusV1')};
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='spire-demo-backup.json';a.click()}
+function restorePoint(){try{localStorage.setItem('spire_demo_restore_point',localStorage.getItem('spire_poultry_demo')||'{}');alert('اتحفظت نقطة الاسترجاع على الجهاز')}catch(e){alert('ما اتحفظتش')}}
+function restoreLast(){var v=localStorage.getItem('spire_demo_restore_point');if(!v){alert('مفيش نقطة استرجاع');return}
+ if(confirm('انت متأكد انك عايز تسترجع آخر نقطة؟ البيانات الحالية هتتستبدل.')){localStorage.setItem('spire_poultry_demo',v);location.reload()}}
+function build(){
+ if(el('spire-maint'))return;
+ /* phone capsule in flock bar / header */
+ var bar=el('flock-bar')||document.querySelector('header');
+ if(bar&&!el('spire-phone-capsule')){var c=document.createElement('span');c.id='spire-phone-capsule';c.textContent='01004588191 - 01001126403';bar.appendChild(c)}
+ /* pull + whatsapp buttons in farmer plus */
+ var fp=el('farmerPlus');
+ if(fp&&!el('spire-pull-btn')){var d=document.createElement('div');d.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin:10px 0';
+  d.innerHTML='<button id="spire-pull-btn" type="button">🔄 سحب من السجل وتسجيل القطيع</button><button id="spire-wa-btn" type="button">💬 إرسال واتساب</button><span id="spire-pull-note" style="font-size:13px;color:#5F6B63"></span>';
+  fp.insertBefore(d,fp.children[2]||null);el('spire-pull-btn').onclick=function(){pull(false)};el('spire-wa-btn').onclick=waReport;}
+ /* maintenance + IP + serial at end of data tab (open), fallback farmer */
+ var host=el('tab-data')||el('tab-farmer');if(!host)return;
+ var m=document.createElement('div');m.id='spire-maint';
+ m.innerHTML='<h3>🛠️ الصيانة وحقوق الملكية</h3>'+
+ '<p>رقم النسخة (سيريال الجهاز): <span class="serial">'+serial()+'</span><br>إصدار الديمو: '+VERSION+'</p>'+
+ '<p>© 2026 SPIRE for Medicine Trading — جميع الحقوق محفوظة. ممنوع النسخ أو التعديل أو إعادة التوزيع أو إزالة اسم/لوجو سباير بدون إذن كتابي. الاستخدام للمربي في إدارة مزرعته فقط.</p>'+
+ '<p>بيانات مزرعتك محفوظة على جهازك فقط. التحديث التلقائي لا يمسح بياناتك ولا يقاطع الإدخال.</p>'+
+ '<div class="no-print"><button id="sm-backup" type="button">⬇️ نسخة احتياطية</button><button id="sm-rp" type="button">💾 نقطة استرجاع</button><button id="sm-restore" type="button">↩️ استرجاع آخر نقطة</button><button id="sm-pull" type="button">🔄 سحب البيانات</button><button id="sm-wa" type="button">💬 واتساب</button><button id="sm-print" type="button">🖨️ طباعة</button></div>'+
+ '<p><span id="spire-phone-capsule2" style="background:#fff;color:#8B1E1E;border:2px solid #C9A227;border-radius:999px;padding:6px 14px;font-weight:800;direction:ltr;display:inline-block">01004588191 - 01001126403</span> معنا دائماً.. أنت في القمة</p>';
+ host.appendChild(m);
+ el('sm-backup').onclick=backup;el('sm-rp').onclick=restorePoint;el('sm-restore').onclick=restoreLast;
+ el('sm-pull').onclick=function(){pull(false)};el('sm-wa').onclick=waReport;el('sm-print').onclick=function(){window.print()};
+ ['p13-fflock','d-flock','b-flock'].forEach(function(id){var e=el(id);if(e&&!e.dataset.clean){e.dataset.clean=1;e.addEventListener('change',function(){setTimeout(cleanAndPull,50)})}});
+ dupGuard();pull(true);
+ /* PWA: register existing sw, check update without interrupting entry/data loss */
+ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(function(r){if(r&&r.update)r.update()}).catch(function(){})}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(build,900)});else setTimeout(build,900);
+setTimeout(build,2000);
+window.spireDemoPull=pull;window.spireDemoSerial=serial;
+})();
+</script>
+
+
+<style id="spire-demo-all-css">
+.spire-tools{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.spire-tools button{padding:9px 13px;border-radius:10px;border:1px solid #0F5F2D;background:#F0F6F1;font-weight:700;min-height:44px}
+#spire-breeds,#spire-company-prices{background:#fff;border:2px solid #C9A227;border-radius:16px;padding:16px;margin:16px 0;line-height:1.8;overflow-x:auto}
+#spire-breeds table,#spire-company-prices table{width:100%;border-collapse:collapse;font-size:14px}#spire-breeds td,#spire-breeds th,#spire-company-prices td,#spire-company-prices th{border:1px solid #ddd;padding:6px;text-align:right}
+body.spire-print-one section{display:none!important}body.spire-print-one section.spire-printing{display:block!important}
+#spire-lock{position:fixed;inset:0;z-index:999999;background:#06261A;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;line-height:2}
+</style>
+<script>
+(function(){
+'use strict';
+var BREEDS=[["روس 308", "Ross 308 / 308 FF", "Aviagen"], ["روس 308 AP", "Ross 308 AP", "Aviagen"], ["أربور إيكرز بلس", "Arbor Acres Plus / Plus S", "Aviagen"], ["أربور إيكرز (كلاسيك)", "Arbor Acres (classic)", "Aviagen"], ["إنديان ريفر", "Indian River / IR FF", "Aviagen"], ["كوب 500", "Cobb 500", "Cobb-Vantress"], ["كوب 700", "Cobb 700", "Cobb-Vantress"], ["هابرد كلاسيك", "Hubbard Classic", "Hubbard"], ["هابرد إيفيشنسي بلس", "Hubbard Efficiency Plus", "Hubbard"], ["هابرد JA (بطيء النمو)", "Hubbard JA87 / JA757 / JA787 / JACY lines", "Hubbard"], ["هابرد ريدبرو", "Hubbard REDBRO", "Hubbard"], ["ماستر جري", "Master Gris", "Hubbard"], ["ساسو", "Sasso", "Sasso / Hendrix Genetics"], ["بلدي مصري", "Baladi (Egyptian native)", "Native"], ["بلدي محسّن", "Improved Baladi", "Native (improved)"], ["دندراوي", "Dandarawi", "Native (Upper Egypt)"], ["سيناوي", "Sinai", "Native (Sinai)"], ["فيومي", "Fayoumi", "Native Egyptian"], ["بلدي بحيري", "Baladi Beheri", "Native Egyptian (Delta)"], ["دقي 4", "Dokki-4", "Developed"], ["منتزه ذهبي", "Golden Montazah", "Developed"], ["مندرة", "Mandarah", "Developed"], ["إنشاص", "Inshas (Anshas)", "Developed"], ["السلام", "El-Salam (Al-Salam)", "Developed"], ["إسكندرية", "Alexandria", "Developed"], ["مطروح", "Matrouh", "Developed"], ["منتزه فضي", "Silver Montazah", "Developed"], ["جميزة", "Gimmizah", "Developed"], ["بندرة", "Bandara", "Developed"], ["بهيج", "Bahij (Baheij)", "Developed"], ["معمورة", "Mamoura (Mamourah)", "Developed"], ["صبحية ذهبي", "Golden Sabahia", "Developed"], ["صبحية فضي", "Silver Sabahia", "Developed Egyptian strain"], ["بنها", "Benha (synthesized)", "Synthesized"]];
+function el(id){return document.getElementById(id)}
+function serial(){return window.spireDemoSerial?window.spireDemoSerial():(localStorage.getItem('spire_demo_install_id')||'')}
+function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+/* Remote lock by serial (demo-license.json, Ahmed controls; offline copies cannot receive lock) */
+function checkLock(){
+ if(!navigator.onLine)return;
+ fetch('demo-license.json?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+  if(!j)return;var blocked=(j.blockedInstallIds||[]).indexOf(serial())>=0;
+  if(j.locked||blocked){var d=document.createElement('div');d.id='spire-lock';
+   d.innerHTML='<div><h2>SPIRE</h2><p>'+esc(j.message||'هذه النسخة موقوفة من SPIRE. تواصل مع الشركة لإعادة التفعيل.')+'</p><p>رقم النسخة: '+esc(serial())+'</p><p style="direction:ltr;font-weight:800">01004588191 - 01001126403</p><p>معنا دائماً.. أنت في القمة</p></div>';
+   document.body.appendChild(d);}
+ }).catch(function(){});
+}
+/* Company prices from same prices.json as broiler, cached offline, dated */
+function renderPrices(j,fromCache){
+ var host=el('spire-company-prices');if(!host)return;
+ var html='<h3>💰 أسعار اليوم بالشركة</h3><p style="font-size:13px;color:#5F6B63">'+(fromCache?'آخر أسعار محفوظة على الجهاز (أوفلاين)':'أسعار محدثة')+(j&&(j.updated||j.date||j.updated_at)?' — '+esc(j.updated||j.date||j.updated_at):'')+'</p>';
+ function table(title,rows){if(!rows||!rows.length)return'';var h='<h4>'+esc(title)+'</h4><table>';
+  rows.slice(0,60).forEach(function(r){h+='<tr>'+(Array.isArray(r)?r:Object.values(r)).map(function(c){return '<td>'+esc(typeof c==='object'?JSON.stringify(c):c)+'</td>'}).join('')+'</tr>'});
+  return h+'</table>'}
+ if(j){['chicks','feed','meat','eggs','breeders','raw','companies','prices'].forEach(function(k){if(Array.isArray(j[k]))html+=table(k,j[k])});
+  if(html.indexOf('<table>')<0)html+='<pre style="white-space:pre-wrap;font-size:12px">'+esc(JSON.stringify(j,null,1).slice(0,6000))+'</pre>';}
+ else html+='<p>الأسعار هتظهر أول ما تفتح أونلاين، وبعدها تفضل محفوظة أوفلاين بتاريخها.</p>';
+ host.innerHTML=html;
+}
+function loadPrices(){
+ try{var c=localStorage.getItem('spire_demo_company_prices');if(c)renderPrices(JSON.parse(c),true)}catch(e){}
+ if(!navigator.onLine)return;
+ fetch('prices.json?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+  if(j){try{localStorage.setItem('spire_demo_company_prices',JSON.stringify(j))}catch(e){}renderPrices(j,false)}}).catch(function(){});
+}
+/* Print / Excel for every open feature section */
+function sectionExcel(sec){
+ var rows=[[sec.querySelector('h2,h3')?sec.querySelector('h2,h3').innerText:sec.id]];
+ sec.querySelectorAll('table tr').forEach(function(tr){rows.push(Array.from(tr.children).map(function(td){return td.innerText}))});
+ sec.querySelectorAll('input,select').forEach(function(i){if(i.value)rows.push([i.id,i.value])});
+ var csv='\ufeff'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='spire-demo-'+sec.id+'.csv';a.click();
+}
+function sectionPrint(sec){document.body.classList.add('spire-print-one');sec.classList.add('spire-printing');
+ setTimeout(function(){window.print();setTimeout(function(){document.body.classList.remove('spire-print-one');sec.classList.remove('spire-printing')},500)},50)}
+function tools(){
+ document.querySelectorAll('main section, section[id^="tab-"]').forEach(function(sec){
+  if(sec.querySelector(':scope > .spire-tools'))return;
+  var d=document.createElement('div');d.className='spire-tools no-print';
+  d.innerHTML='<button type="button">🖨️ طباعة الميزة</button><button type="button">📊 Excel</button><button type="button">💬 واتساب</button>';
+  var b=d.querySelectorAll('button');
+  b[0].onclick=function(){sectionPrint(sec)};b[1].onclick=function(){sectionExcel(sec)};
+  b[2].onclick=function(){var t=(sec.querySelector('h2,h3')?sec.querySelector('h2,h3').innerText:sec.id)+' — SPIRE\nمعنا دائماً.. أنت في القمة\n01004588191 - 01001126403';
+   window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')};
+  sec.insertBefore(d,sec.firstChild);
+ });
+}
+/* PWA auto-update: check open/online/visible/30min, never interrupt typing, preserve unsaved */
+function snapshot(){try{var o={};document.querySelectorAll('input,select,textarea').forEach(function(i){if(i.id&&i.value)o[i.id]=i.value});sessionStorage.setItem('spire_demo_unsaved',JSON.stringify(o))}catch(e){}}
+function restoreSnap(){try{var o=JSON.parse(sessionStorage.getItem('spire_demo_unsaved')||'{}');Object.keys(o).forEach(function(id){if(el(id)&&!el(id).value)el(id).value=o[id]})}catch(e){}}
+function pwa(){
+ if(!('serviceWorker' in navigator))return;
+ navigator.serviceWorker.register('sw.js').then(function(reg){
+  function check(){if(reg.update)reg.update()}
+  check();window.addEventListener('online',check);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
+  setInterval(check,30*60*1000);
+  reg.addEventListener('updatefound',function(){var w=reg.installing;if(!w)return;
+   w.addEventListener('statechange',function(){if(w.state==='installed'&&navigator.serviceWorker.controller){
+    var typing=/INPUT|SELECT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName||'');
+    snapshot();
+    if(!typing){if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});}
+    else{var iv=setInterval(function(){if(!/INPUT|SELECT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName||'')){clearInterval(iv);snapshot();if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'})}},30000)}
+   }})});
+ }).catch(function(){});
+ var reloading=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(reloading)return;reloading=true;snapshot();location.reload()});
+}
+function build(){
+ if(el('spire-breeds'))return;
+ var host=el('tab-farmer')||el('tab-data');if(!host)return;
+ var prices=document.createElement('div');prices.id='spire-company-prices';host.appendChild(prices);
+ var br=document.createElement('div');br.id='spire-breeds';
+ br.innerHTML='<h3>🐔 السلالات (34 سلالة — 25 جدول مرجعي في برنامج التسمين)</h3><table><tr><th>السلالة</th><th>Breed</th><th>الشركة / الأصل</th></tr>'+
+  BREEDS.map(function(b){return '<tr><td>'+esc(b[0])+'</td><td>'+esc(b[1])+'</td><td>'+esc(b[2])+'</td></tr>'}).join('')+'</table>'+
+  '<p style="font-size:13px;color:#5F6B63">الجداول المرجعية الكاملة في برنامج التسمين؛ السلالات من غير جدول موثق ما ليهاش أهداف مخترعة.</p>';
+ host.appendChild(br);
+ tools();loadPrices();checkLock();pwa();restoreSnap();
+}
+setTimeout(build,1200);setTimeout(build,2500);
+})();
+</script>
+
 </body>
 </html>

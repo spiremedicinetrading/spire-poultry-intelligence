@@ -1,0 +1,7 @@
+{
+  "locked": false,
+  "blockedInstallIds": [],
+  "message": "هذه النسخة موقوفة من SPIRE. تواصل مع الشركة لإعادة التفعيل.",
+  "updated": "2026-12-23",
+  "note": "Ahmed controls this file. locked=true locks every online demo copy; add a serial (رقم النسخة) to blockedInstallIds to lock that copy when it next opens online. Offline copies cannot receive the lock."
+}
