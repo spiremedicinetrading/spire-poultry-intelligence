@@ -10788,5 +10788,262 @@ setTimeout(build,1200);setTimeout(build,2500);
 })();
 </script>
 
+<!-- SPIRE demo vet field quick-judgment DISTRIBUTED 2026-12-23: each item in its proper screen -->
+<style id="spire-vet-css">
+.vet-card{background:#fff;border:2px solid #0F5F2D;border-radius:14px;padding:14px;margin:14px 0;line-height:1.8}
+.vet-card h3{margin:0 0 6px}.vet-card .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.vet-card label{display:block;font-size:13px}.vet-card input,.vet-card select,.vet-card textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5d1;border-radius:8px;margin-top:3px;font-size:16px}
+.vet-card .checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px}.vet-card .checks label{background:#F0F6F1;border-radius:8px;padding:8px}.vet-card .checks input{width:auto}
+.vet-card button{padding:10px 14px;border-radius:10px;border:1px solid #0F5F2D;background:#F0F6F1;font-weight:800;min-height:48px;margin:4px}
+#vetTriageOut{border-radius:12px;padding:14px;background:#F0F6F1}#vetTriageOut.watch{background:#FFF7D6}#vetTriageOut.act{background:#FDE8E8}
+@media(max-width:640px){.vet-card .grid{grid-template-columns:1fr}}
+@media print{body.vet-print-one section{display:none!important}body.vet-print-one #tab-report{display:block!important}body.vet-print-one #tab-report>*{display:none!important}body.vet-print-one #vet-decision{display:block!important;border:none}body.vet-print-one .no-print{display:none!important}}
+</style>
+<script>
+(function(){
+'use strict';
+var VISITS='spireDemoVetVisitsV1', MANUAL='spireDemoVetManualByFlockV1', FPBY='spireDemoFarmerManualByFlockV1';
+function el(id){return document.getElementById(id)}
+function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function n(id){var v=parseFloat((el(id)||{}).value);return isNaN(v)?null:v}
+function fmt(v,d){return v==null||isNaN(v)?'—':Number(v).toLocaleString('ar-EG',{maximumFractionDigits:d==null?2:d})}
+function state(){try{return JSON.parse(localStorage.getItem('spire_poultry_demo')||'{}')}catch(e){return{}}}
+var SELS=['d-flock','b-flock','p13-fflock','p13-vflock'];
+function flockId(){var s=state();for(var i=0;i<SELS.length;i++){var e=el(SELS[i]);if(e&&e.value)return e.value}return (s.flocks&&s.flocks[0]&&s.flocks[0].id)||''}
+function serial(){return window.spireDemoSerial?window.spireDemoSerial():(localStorage.getItem('spire_demo_install_id')||'')}
+function selected(cls){return Array.from(document.querySelectorAll('.'+cls+':checked')).map(function(x){return x.value})}
+var MANUAL_IDS=['vetTemp','vetTempTarget','vetRh','vetNh3','vetCo2','vetVent','vetTargetBw','vetTargetFcr','vetSamples','vetNotes'];
+function loadJSON(k){try{return JSON.parse(localStorage.getItem(k)||'{}')}catch(e){return{}}}
+function saveManual(fid){
+ fid=fid||flockId();if(!fid)return;var all=loadJSON(MANUAL);var o={};
+ MANUAL_IDS.forEach(function(id){o[id]=el(id)?el(id).value:''});
+ o.signs=selected('vet-sign');o.decisions=selected('vet-decision');all[fid]=o;
+ try{localStorage.setItem(MANUAL,JSON.stringify(all))}catch(e){}
+}
+function restoreManual(fid){
+ fid=fid||flockId();var o=loadJSON(MANUAL)[fid]||{};
+ MANUAL_IDS.forEach(function(id){if(el(id))el(id).value=o[id]||''});
+ document.querySelectorAll('.vet-sign').forEach(function(x){x.checked=(o.signs||[]).indexOf(x.value)>=0});
+ document.querySelectorAll('.vet-decision').forEach(function(x){x.checked=(o.decisions||[]).indexOf(x.value)>=0});
+}
+function data(){
+ var s=state(),fid=flockId(),f=(s.flocks||[]).find(function(x){return x.id===fid})||{};
+ var rows=(s.entries||[]).filter(function(e){return e.flockId===fid}).sort(function(a,b){return String(a.date)<String(b.date)?-1:1});
+ var dead=rows.reduce(function(a,e){return a+(+e.dead||0)},0),culls=rows.reduce(function(a,e){return a+(+e.culls||0)},0);
+ var feed=rows.reduce(function(a,e){return a+(+e.feedKg||0)},0);
+ var placed=+f.placed||0,live=placed?Math.max(0,placed-dead-culls):null;
+ var last=rows[rows.length-1]||{},prev=rows[rows.length-2]||{};
+ var weigh=rows.filter(function(e){return e.bw!==null&&e.bw!==''&&e.bw!==undefined});
+ var bw=weigh.length?+weigh[weigh.length-1].bw:null;
+ var age=null;if(f.placementDate&&last.date)age=Math.round((new Date(last.date)-new Date(f.placementDate))/864e5)+1;
+ var fcr=(bw&&live&&feed)?feed/(live*bw/1000):null;
+ var vacc=((s.vacc||{})[fid]||[]).map(function(r){return (r.name||r.vaccine||r.title||'تحصين')+(r.d!=null?' — يوم '+r.d:'')+(r.date?' — '+r.date:'')+(r.done?' ✓':'')});
+ var treats=(s.treatments||[]).filter(function(t){return t.flockId===fid}).map(function(t){
+   return [t.date||t.startDate||'',t.name||t.medicine||t.drug||t.title||'علاج مسجل',(t.withdrawal||t.withdrawalDays)?('انسحاب: '+(t.withdrawal||t.withdrawalDays)):'',t.endDate?('نهاية: '+t.endDate):''].filter(Boolean).join(' — ')});
+ return {s:s,fid:fid,f:f,rows:rows,last:last,prev:prev,dead:dead,culls:culls,feed:feed,placed:placed,live:live,bw:bw,age:age,fcr:fcr,vacc:vacc,treats:treats};
+}
+function pct(a,b){return (a!=null&&b)?(a-b)/b*100:null}
+function calc(){
+ var d=data(),reasons=[],score=0;
+ var mortPct=(d.live&&d.last.dead!=null)?+d.last.dead/d.live*100:null;
+ var waterCh=pct(d.last.waterL!=null?+d.last.waterL:null,d.prev.waterL!=null?+d.prev.waterL:null);
+ var feedCh=pct(d.last.feedKg!=null?+d.last.feedKg:null,d.prev.feedKg!=null?+d.prev.feedKg:null);
+ function flag(l,t){score=Math.max(score,l);reasons.push((l===2?'🔴 ':'🟡 ')+t)}
+ if(mortPct!=null){if(mortPct>0.5)flag(2,'نافق اليوم '+fmt(mortPct)+'% عالي');else if(mortPct>0.2)flag(1,'نافق اليوم '+fmt(mortPct)+'% محتاج متابعة')}
+ if(d.prev.dead&&d.last.dead!=null&&(+d.last.dead-+d.prev.dead)/+d.prev.dead>=0.5)flag(1,'النافق طالع عن أمس');
+ if(waterCh!=null){if(waterCh<-15)flag(2,'المية نازلة '+fmt(Math.abs(waterCh),0)+'% عن أمس');else if(waterCh<-10)flag(1,'المية نازلة '+fmt(Math.abs(waterCh),0)+'% عن أمس')}
+ if(feedCh!=null){if(feedCh<-15)flag(2,'العلف نازل '+fmt(Math.abs(feedCh),0)+'% عن أمس');else if(feedCh<-10)flag(1,'العلف نازل '+fmt(Math.abs(feedCh),0)+'% عن أمس')}
+ var temp=n('vetTemp'),tt=n('vetTempTarget');
+ if(temp!=null&&tt!=null){var td=Math.abs(temp-tt);if(td>3)flag(2,'الحرارة بعيدة عن المستهدف '+fmt(td,1)+'°');else if(td>2)flag(1,'الحرارة بعيدة عن المستهدف '+fmt(td,1)+'°')}
+ var rh=n('vetRh');if(rh!=null&&(rh<50||rh>70))flag(1,'الرطوبة '+fmt(rh,0)+'% بره المريح');
+ var nh3=n('vetNh3');if(nh3!=null){if(nh3>25)flag(2,'الأمونيا '+fmt(nh3,0)+' ppm عالية');else if(nh3>20)flag(1,'الأمونيا '+fmt(nh3,0)+' ppm محتاجة تهوية')}
+ var co2=n('vetCo2');if(co2!=null){if(co2>3500)flag(2,'CO2 '+fmt(co2,0)+' ppm عالي');else if(co2>3000)flag(1,'CO2 '+fmt(co2,0)+' ppm فوق المثالي')}
+ var tbw=n('vetTargetBw'),bwDev=(d.bw&&tbw)?(d.bw-tbw)/tbw*100:null;
+ if(bwDev!=null){if(bwDev<-10)flag(2,'الوزن أقل من المستهدف '+fmt(Math.abs(bwDev),0)+'%');else if(bwDev<-5)flag(1,'الوزن أقل من المستهدف '+fmt(Math.abs(bwDev),0)+'%')}
+ var tfcr=n('vetTargetFcr'),fcrDev=(d.fcr&&tfcr)?d.fcr-tfcr:null;
+ if(fcrDev!=null){if(fcrDev>0.1)flag(2,'التحويل أعلى من المستهدف '+fmt(fcrDev));else if(fcrDev>0.05)flag(1,'التحويل أعلى من المستهدف '+fmt(fcrDev))}
+ var samples=((el('vetSamples')||{}).value||'').split(/[,\s،]+/).map(Number).filter(function(x){return x>0});
+ var mean=samples.length?samples.reduce(function(a,b){return a+b},0)/samples.length:null;
+ var sd=samples.length>1?Math.sqrt(samples.reduce(function(a,b){return a+Math.pow(b-mean,2)},0)/(samples.length-1)):null;
+ var cv=(sd&&mean)?sd/mean*100:null;
+ var within=mean?samples.filter(function(x){return Math.abs(x-mean)<=mean*0.1}).length/samples.length*100:null;
+ if(cv!=null){if(cv>12)flag(2,'تجانس الوزن ضعيف CV '+fmt(cv,1)+'%');else if(cv>10)flag(1,'تجانس الوزن محتاج متابعة CV '+fmt(cv,1)+'%')}
+ var signs=selected('vet-sign');
+ if(signs.length>=3)flag(2,'علامات تشريح متعددة ('+signs.length+') — عينة معمل قبل أي قرار علاجي');
+ else if(signs.length)flag(1,'علامات تشريح مسجلة ('+signs.length+') — دي علامات مش تشخيص');
+ var triage=score===2?'🔴 اتدخل دلوقتي':score===1?'🟡 راقب':'🟢 طبيعي';
+ var flockLine=esc(d.f.farm||d.fid||'—')+' / '+esc(d.f.house||'')+' · '+esc(d.f.strain||d.f.breed||'—')+' · عمر '+fmt(d.age,0)+' يوم · حي '+fmt(d.live,0);
+ if(el('vetTriageOut')){var o=el('vetTriageOut');o.className=score===2?'act':score===1?'watch':'';
+  o.innerHTML='<div style="font-size:22px;font-weight:900">الحكم السريع: '+triage+'</div><div>'+flockLine+'</div>'+
+  (reasons.length?'<div><b>أسباب الحكم:</b><br>'+reasons.join('<br>')+'</div>':'<div>مفيش مؤشر خارج الحدود على البيانات المدخلة.</div>')+
+  '<div style="font-size:13px;color:#5F6B63">فرز ميداني لدعم قرار الطبيب، مش تشخيص مرض.</div>';}
+ if(el('vetDailyOut'))el('vetDailyOut').innerHTML='<b>'+flockLine+'</b><br>النافق: اليوم '+fmt(d.last.dead,0)+' ('+fmt(mortPct)+'%) · أمس '+fmt(d.prev.dead,0)+' · تراكمي '+fmt(d.dead,0)+
+  '<br>المية: '+fmt(d.last.waterL,0)+' لتر ('+(waterCh==null?'—':fmt(waterCh,0)+'% عن أمس')+') · العلف: '+fmt(d.last.feedKg,0)+' كجم ('+(feedCh==null?'—':fmt(feedCh,0)+'% عن أمس')+')'+
+  '<br><span style="font-size:13px;color:#5F6B63">آخر سجل: '+esc(d.last.date||'لا يوجد')+' — مسحوب من سجل القطيع ده بس.</span>';
+ if(el('vetPerfOut'))el('vetPerfOut').innerHTML='<b>'+flockLine+'</b><br>الوزن: '+fmt(d.bw,0)+' جم'+(bwDev==null?'':' ('+fmt(bwDev,0)+'% من المستهدف)')+
+  ' · تحويل تقريبي: '+fmt(d.fcr,3)+(fcrDev==null?'':' (فرق '+fmt(fcrDev,3)+')')+
+  '<br>التجانس: عينة '+samples.length+' · متوسط '+fmt(mean,0)+' جم · CV '+fmt(cv,1)+'% · داخل ±10%: '+fmt(within,0)+'%';
+ if(el('vetVaccOut'))el('vetVaccOut').innerHTML='<b>'+flockLine+'</b><br>'+(d.vacc.length?d.vacc.map(esc).join('<br>'):'مفيش تحصينات مسحوبة للقطيع ده');
+ if(el('vetMedOut'))el('vetMedOut').innerHTML='<b>'+flockLine+'</b><br>'+(d.treats.length?d.treats.map(esc).join('<br>'):'مفيش علاجات مسحوبة للقطيع ده — راجع سجل العلاج قبل البيع')+
+  '<br><span style="font-size:13px;color:#5F6B63">تاريخ وانسحاب بس — مفيش توصية دواء أو جرعة هنا.</span>';
+ if(el('vetReportOut'))el('vetReportOut').innerHTML='<div style="font-size:20px;font-weight:900">الحكم السريع: '+triage+'</div><div>'+flockLine+'</div>'+
+  '<div>'+(reasons.join('<br>')||'مفيش مؤشر خارج الحدود')+'</div>'+
+  '<div>علامات تشريح: '+esc(signs.join('، ')||'لا يوجد')+' · القرار: '+esc(selected('vet-decision').join('، ')||'لم يحدد')+'</div>';
+ if(!syncing)saveManual(d.fid);
+ return {d:d,triage:triage,reasons:reasons,mortPct:mortPct,waterCh:waterCh,feedCh:feedCh,mean:mean,cv:cv,within:within,signs:signs,decisions:selected('vet-decision')};
+}
+function reportText(){
+ var r=calc(),d=r.d;
+ return 'تقرير طبيب ميداني — SPIRE\nالقطيع: '+(d.f.farm||d.fid)+' / '+(d.f.house||'')+' · '+(d.f.strain||'')+' · عمر '+fmt(d.age,0)+' يوم · حي '+fmt(d.live,0)+
+ '\nالحكم السريع: '+r.triage+'\n'+(r.reasons.join('\n')||'مفيش مؤشر خارج الحدود')+
+ '\nنافق اليوم '+fmt(d.last.dead,0)+' ('+fmt(r.mortPct)+'%) · مية '+fmt(r.waterCh,0)+'% عن أمس · علف '+fmt(r.feedCh,0)+'% عن أمس'+
+ '\nوزن '+fmt(d.bw,0)+' جم · تحويل '+fmt(d.fcr,3)+' · CV '+fmt(r.cv,1)+'%'+
+ '\nعلامات تشريح: '+(r.signs.join('، ')||'لا يوجد')+'\nالقرار: '+(r.decisions.join('، ')||'لم يحدد')+
+ '\nملحوظات: '+((el('vetNotes')||{}).value||'—')+'\nرقم النسخة: '+serial()+'\nمعنا دائماً.. أنت في القمة\n01004588191 - 01001126403';
+}
+function field(id,label){return '<label>'+label+'<input id="'+id+'" type="number" inputmode="decimal"></label>'}
+function checks(name,items){return '<div class="checks">'+items.map(function(x){return '<label><input type="checkbox" class="'+name+'" value="'+esc(x)+'"> '+esc(x)+'</label>'}).join('')+'</div>'}
+function card(hostId,id,html){var h=el(hostId);if(!h||el(id))return;var c=document.createElement('div');c.className='vet-card';c.id=id;c.innerHTML=html;h.appendChild(c)}
+function build(){
+ if(el('vet-triage'))return;
+ card('tab-dash','vet-triage','<h3>🩺 الحكم السريع للطبيب</h3><div id="vetTriageOut"></div>');
+ card('tab-daily','vet-daily','<h3>📉 اتجاه اليوم مقابل أمس</h3><div id="vetDailyOut"></div>');
+ card('tab-daily','vet-env','<h3>🌡️ بيئة العنبر</h3><div class="grid">'+field('vetTemp','حرارة العنبر °C')+field('vetTempTarget','الحرارة المستهدفة °C')+field('vetRh','رطوبة %')+field('vetNh3','أمونيا ppm')+field('vetCo2','CO2 ppm')+
+  '<label>التهوية<select id="vetVent"><option value="">اختر</option><option>كويسة</option><option>ضعيفة</option><option>زيادة / تيار هوا</option><option>مشكلة مراوح/خلايا</option></select></label></div>');
+ card('tab-broiler','vet-perf','<h3>⚖️ وزن وتجانس وتحويل مقابل المستهدف</h3><div class="grid">'+field('vetTargetBw','وزن مستهدف للسلالة/العمر (جم)')+field('vetTargetFcr','تحويل مستهدف')+
+  '<label>أوزان عينة التجانس (جم، بفواصل)<input id="vetSamples" type="text" placeholder="2100, 2050, 2200"></label></div><div id="vetPerfOut"></div>');
+ card('tab-farmer','vet-necropsy','<h3>🔬 تشخيص ميداني — علامات تشريح سريعة</h3><p style="font-size:13px;color:#5F6B63">علامات فقط، مش تشخيص مؤكد.</p>'+
+  checks('vet-sign',['بيرسا ضامرة/نازفة','قصبة هوائية محتقنة/مخاط','رئة محتقنة','أكياس هوائية معتمة','كبد متضخم/بقع','أمعاء ملتهبة/نزيف','كلى متضخمة/يورات','قلب/تامور ملتهب','مفاصل متورمة','جفاف/هزال عام']));
+ card('tab-vacc','vet-vacc-history','<h3>💉 تاريخ تحصين القطيع</h3><div id="vetVaccOut"></div>');
+ card('tab-abx','vet-med-history','<h3>🧾 تاريخ الأدوية والانسحاب</h3><div id="vetMedOut"></div>');
+ card('tab-report','vet-decision','<h3>✅ قرار الطبيب والتقرير</h3><div id="vetReportOut"></div><h4>القرار</h4>'+
+  checks('vet-decision',['عينة معمل','علاج بقرار الطبيب المسؤول','عزل/فرز','بيع جزئي','متابعة بكرة','تعديل تهوية/حرارة','مراجعة مية/علف'])+
+  '<label>ملحوظات<textarea id="vetNotes" rows="2"></textarea></label>'+
+  '<div class="no-print"><button id="vetPull" type="button">🔄 سحب من السجل والقطيع</button><button id="vetSave" type="button">💾 حفظ الزيارة</button>'+
+  '<button id="vetWa" type="button">💬 تقرير واتساب صفحة واحدة</button><button id="vetPrint" type="button">🖨️ طباعة صفحة واحدة</button><button id="vetExcel" type="button">📊 Excel</button></div>'+
+  '<p style="font-size:12px;color:#5F6B63">© 2026 SPIRE for Medicine Trading · رقم النسخة: '+esc(serial())+' · 01004588191 - 01001126403</p>');
+ MANUAL_IDS.forEach(function(id){if(el(id)){el(id).addEventListener('input',calc);el(id).addEventListener('change',calc)}});
+ document.querySelectorAll('.vet-sign,.vet-decision').forEach(function(x){x.addEventListener('change',calc)});
+ if(el('vetPull'))el('vetPull').onclick=function(){restoreManual();var d=data();
+   if(d.last.temp!=null&&!el('vetTemp').value)el('vetTemp').value=d.last.temp;
+   if(d.last.rh!=null&&!el('vetRh').value)el('vetRh').value=d.last.rh;
+   if(d.last.nh3!=null&&!el('vetNh3').value)el('vetNh3').value=d.last.nh3;
+   if(d.last.co2!=null&&!el('vetCo2').value)el('vetCo2').value=d.last.co2;
+   if(window.spireDemoPull)window.spireDemoPull(true);calc()};
+ if(el('vetSave'))el('vetSave').onclick=function(){
+   var r=calc(),date=new Date().toISOString().slice(0,10),visits=[];
+   try{visits=JSON.parse(localStorage.getItem(VISITS)||'[]')}catch(e){}
+   var key=r.d.fid+'|'+date+'|'+r.decisions.join(',');
+   if(visits.some(function(v){return v.key===key})&&!confirm('فيه زيارة مسجلة لنفس القطيع والتاريخ والقرار. دي زيارة جديدة فعلًا مش تكرار؟'))return;
+   visits.push({key:key,flockId:r.d.fid,date:date,triage:r.triage,decisions:r.decisions,signs:r.signs,serial:serial()});
+   try{localStorage.setItem(VISITS,JSON.stringify(visits))}catch(e){}
+   alert('اتحفظت الزيارة على الجهاز ('+visits.length+')')};
+ if(el('vetWa'))el('vetWa').onclick=function(){var t=reportText();
+   if(navigator.share)navigator.share({title:'تقرير طبيب ميداني — SPIRE',text:t}).catch(function(){window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')});
+   else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')};
+ if(el('vetPrint'))el('vetPrint').onclick=function(){calc();document.body.classList.add('vet-print-one');setTimeout(function(){window.print();setTimeout(function(){document.body.classList.remove('vet-print-one')},500)},50)};
+ if(el('vetExcel'))el('vetExcel').onclick=function(){
+   var csv='\ufeff"'+reportText().replace(/"/g,'""')+'"';
+   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='spire-demo-vet-visit.csv';a.click()};
+ restoreManual();calc();guard();
+}
+/* ---- Farm isolation guard: sync selectors, reset forms, per-flock manual, duplicate/empty blocks, age auto ---- */
+var lastFid=null,syncing=false;
+var FP_MANUAL=['fpFeedOpen','fpFeedIn','fpFeedRet','fpSaleBirds','fpSaleKg','fpSalePrice','fpWhatSale','fpWhatFeed','fpMortLimit','fpWaterLimit'];
+function snapshotFarmer(fid){if(!fid)return;var all=loadJSON(FPBY),o={};FP_MANUAL.forEach(function(id){o[id]=el(id)?el(id).value:''});all[fid]=o;try{localStorage.setItem(FPBY,JSON.stringify(all))}catch(e){}}
+function restoreFarmer(fid){var o=loadJSON(FPBY)[fid]||{};FP_MANUAL.forEach(function(id){if(el(id))el(id).value=o[id]||''})}
+function clearForms(){
+ ['d-dead','d-culls','d-bw','d-feed','d-water','d-temp','d-rh','d-nh3','d-co2','d-eggs','d-remwt','d-flooreggs','d-notes',
+  'fpLive','fpFeedUsed','fpFeedDay','fpWater','fpFeedKgDay','fpMort','fpWaterDrop',
+  'b-placed','b-dead','b-culls','b-bw','b-feed','b-water','b-remwt'].forEach(function(id){if(el(id))el(id).value=''});
+}
+function ageAuto(){
+ var fid=flockId(),s=state(),f=(s.flocks||[]).find(function(x){return x.id===fid})||{};
+ var dEl=el('d-date');if(!dEl)return;
+ var span=el('spire-age-auto');
+ if(!span){span=document.createElement('span');span.id='spire-age-auto';span.style.cssText='font-weight:800;color:#0F5F2D;margin-inline-start:8px';dEl.parentNode.appendChild(span)}
+ if(f.placementDate&&dEl.value){var age=Math.round((new Date(dEl.value)-new Date(f.placementDate))/864e5)+1;
+  span.textContent=age>0?('العمر: '+age+' يوم (تلقائي)'):'⚠️ التاريخ قبل الاستلام';}
+ else span.textContent='';
+}
+function onFlockChange(newFid){
+ if(syncing)return;syncing=true;refreshSelectors();
+ saveManual(lastFid);snapshotFarmer(lastFid);
+ SELS.forEach(function(id){var e=el(id);if(e&&newFid&&Array.from(e.options||[]).some(function(o){return o.value===newFid}))e.value=newFid});
+ clearForms();restoreManual(newFid);restoreFarmer(newFid);
+ setTimeout(function(){if(window.spireDemoPull)window.spireDemoPull(true);restoreFarmer(newFid);
+   FP_MANUAL.forEach(function(id){if(el(id))el(id).dispatchEvent(new Event('input',{bubbles:true}))});
+   calc();ageAuto();syncing=false},180);
+ lastFid=newFid;
+}
+function refreshSelectors(){
+ var s=state(),flocks=s.flocks||[];
+ ['p13-fflock','p13-vflock'].forEach(function(id){var e=el(id);if(!e)return;
+  var vals=Array.from(e.options).map(function(o){return o.value});
+  if(flocks.some(function(f){return vals.indexOf(f.id)<0})){
+   var keep=e.value||lastFid||'';
+   e.innerHTML=flocks.map(function(f){return '<option value="'+esc(f.id)+'">'+esc(f.id+' | '+(f.farm||'')+' | '+(f.house||''))+'</option>'}).join('');
+   e.value=keep;}});
+}
+function guard(){
+ if(document.body.dataset.spireGuard)return;document.body.dataset.spireGuard=1;
+ lastFid=flockId();
+ document.addEventListener('change',function(ev){
+   if(SELS.indexOf(ev.target.id)>=0)onFlockChange(ev.target.value);
+   if(ev.target.id==='d-date')ageAuto();
+ },true);
+ /* empty / duplicate / negative daily record + duplicate flock id: capture, before app handlers */
+ document.addEventListener('click',function(ev){
+   if(ev.target.id==='d-add'){
+     var fid=el('d-flock')?el('d-flock').value:'',date=el('d-date')?el('d-date').value:'';
+     var ids=['d-dead','d-culls','d-bw','d-feed','d-water','d-temp','d-rh','d-nh3','d-co2','d-eggs','d-remwt'];
+     var vals=ids.map(function(id){return el(id)?el(id).value:''});
+     var notes=el('d-notes')?el('d-notes').value.trim():'';
+     function block(msg){ev.stopImmediatePropagation();ev.preventDefault();alert(msg)}
+     if(!fid)return block('سجّل قطيع الأول واختره');
+     if(!date)return block('أدخل التاريخ');
+     if(vals.every(function(v){return v===''||+v===0})&&!notes)return block('السجل فاضي — أدخل رقم واحد على الأقل قبل الحفظ');
+     if(vals.some(function(v){return v!==''&&+v<0}))return block('فيه رقم بالسالب — راجع الخانات');
+     var s=state();
+     if((s.entries||[]).some(function(e){return e.flockId===fid&&e.date===date}))
+       return block('يوجد سجل لهذا القطيع في نفس التاريخ — عدّل السجل الموجود بدل التكرار');
+     var f=(s.flocks||[]).find(function(x){return x.id===fid})||{};
+     var prior=(s.entries||[]).filter(function(e){return e.flockId===fid}).reduce(function(a,e){return a+(+e.dead||0)+(+e.culls||0)},0);
+     var today=(+((el('d-dead')||{}).value)||0)+(+((el('d-culls')||{}).value)||0);
+     if(f.placed&&prior+today>+f.placed)return block('النافق + المستبعد أكبر من عدد المستلم — راجع الأرقام');
+     setTimeout(function(){calc();ageAuto()},400);
+   }
+   if(ev.target.id==='f-add'){
+     var id=el('f-id')?el('f-id').value.trim():'',s2=state();
+     if(id&&(s2.flocks||[]).some(function(f){return f.id===id})){
+       ev.stopImmediatePropagation();ev.preventDefault();alert('رقم القطيع «'+id+'» مسجل قبل كده — اختر رقم مختلف');}
+   }
+   /* daily CSV: selected flock only, not all farms */
+   if(ev.target.id==='v10-csv-btn'){
+     ev.stopImmediatePropagation();ev.preventDefault();
+     var fid2=flockId(),s3=state();
+     var rows=[['flockId','date','dead','culls','bw','feedKg','waterL','temp','rh','nh3','co2']];
+     (s3.entries||[]).filter(function(e){return e.flockId===fid2}).forEach(function(e){
+       rows.push([e.flockId,e.date,e.dead,e.culls,e.bw,e.feedKg,e.waterL,e.temp,e.rh,e.nh3,e.co2])});
+     var csv='\ufeff'+rows.map(function(r){return r.map(function(c){return '"'+String(c==null?'':c).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+     var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='spire-demo-daily-'+fid2+'.csv';a.click();
+   }
+   /* generic section WhatsApp/Excel: stamp selected flock so a report never goes out farm-less/wrong */
+   var btn=ev.target.closest?ev.target.closest('.spire-tools button'):null;
+   if(btn){
+     var sec=btn.closest('section'),btns=Array.from(sec.querySelectorAll('.spire-tools button')),idx=btns.indexOf(btn);
+     if(idx===2){ev.stopImmediatePropagation();ev.preventDefault();
+       var d=data(),t=(sec.querySelector('h2,h3')?sec.querySelector('h2,h3').innerText:sec.id)+' — SPIRE\nالقطيع: '+(d.f.farm||d.fid)+' / '+(d.f.house||'')+' · عمر '+fmt(d.age,0)+' يوم · حي '+fmt(d.live,0)+'\nمعنا دائماً.. أنت في القمة\n01004588191 - 01001126403';
+       window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');}
+   }
+ },true);
+ ageAuto();refreshSelectors();setInterval(refreshSelectors,3000);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(build,1400)});else setTimeout(build,1400);
+setTimeout(build,2800);
+window.spireDemoVetCalc=calc;window.spireDemoFlockId=flockId;
+})();
+</script>
+
 </body>
 </html>
