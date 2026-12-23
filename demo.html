@@ -10618,7 +10618,7 @@ function pull(silent){
  var placed=+f.placed||0,live=placed?Math.max(0,placed-dead-culls):null,last=rows[rows.length-1]||{},prev=rows[rows.length-2]||{};
  setVal('fpLive',live);setVal('fpFeedUsed',feed||null);setVal('fpFeedDay',+last.feedKg||null);setVal('fpFeedKgDay',+last.feedKg||null);
  setVal('fpWater',+last.waterL||null);
- if(live&&last.dead!=null)setVal('fpMort',(+last.dead)/live*100);
+ if(live&&last.dead!=null)setVal('fpMort',(+last.dead)/(live+(+last.dead||0)+(+last.culls||0))*100);
  if(prev.waterL&&last.waterL)setVal('fpWaterDrop',Math.max(0,(prev.waterL-last.waterL)/prev.waterL*100));
  /* broiler performance fields */
  setVal('b-placed',placed||null);setVal('b-dead',dead);setVal('b-culls',culls);setVal('b-bw',+last.bw||null);
@@ -10845,7 +10845,8 @@ function data(){
 function pct(a,b){return (a!=null&&b)?(a-b)/b*100:null}
 function calc(){
  var d=data(),reasons=[],score=0;
- var mortPct=(d.live&&d.last.dead!=null)?+d.last.dead/d.live*100:null;
+ var mortPct=(d.live&&d.last.dead!=null)?+d.last.dead/(d.live+(+d.last.dead||0)+(+d.last.culls||0))*100:null;
+ var cumMortPct=d.placed?d.dead/d.placed*100:null;
  var waterCh=pct(d.last.waterL!=null?+d.last.waterL:null,d.prev.waterL!=null?+d.prev.waterL:null);
  var feedCh=pct(d.last.feedKg!=null?+d.last.feedKg:null,d.prev.feedKg!=null?+d.prev.feedKg:null);
  function flag(l,t){score=Math.max(score,l);reasons.push((l===2?'🔴 ':'🟡 ')+t)}
@@ -10877,7 +10878,7 @@ function calc(){
   o.innerHTML='<div style="font-size:22px;font-weight:900">الحكم السريع: '+triage+'</div><div>'+flockLine+'</div>'+
   (reasons.length?'<div><b>أسباب الحكم:</b><br>'+reasons.join('<br>')+'</div>':'<div>مفيش مؤشر خارج الحدود على البيانات المدخلة.</div>')+
   '<div style="font-size:13px;color:#5F6B63">فرز ميداني لدعم قرار الطبيب، مش تشخيص مرض.</div>';}
- if(el('vetDailyOut'))el('vetDailyOut').innerHTML='<b>'+flockLine+'</b><br>النافق: اليوم '+fmt(d.last.dead,0)+' ('+fmt(mortPct)+'%) · أمس '+fmt(d.prev.dead,0)+' · تراكمي '+fmt(d.dead,0)+
+ if(el('vetDailyOut'))el('vetDailyOut').innerHTML='<b>'+flockLine+'</b><br>النافق: اليوم '+fmt(d.last.dead,0)+' ('+fmt(mortPct)+'%) · أمس '+fmt(d.prev.dead,0)+' · تراكمي '+fmt(d.dead,0)+' ('+fmt(cumMortPct)+'%)'+
   '<br>المية: '+fmt(d.last.waterL,0)+' لتر ('+(waterCh==null?'—':fmt(waterCh,0)+'% عن أمس')+') · العلف: '+fmt(d.last.feedKg,0)+' كجم ('+(feedCh==null?'—':fmt(feedCh,0)+'% عن أمس')+')'+
   '<br><span style="font-size:13px;color:#5F6B63">آخر سجل: '+esc(d.last.date||'لا يوجد')+' — مسحوب من سجل القطيع ده بس.</span>';
  if(el('vetPerfOut'))el('vetPerfOut').innerHTML='<b>'+flockLine+'</b><br>الوزن: '+fmt(d.bw,0)+' جم'+(bwDev==null?'':' ('+fmt(bwDev,0)+'% من المستهدف)')+
@@ -10890,13 +10891,13 @@ function calc(){
   '<div>'+(reasons.join('<br>')||'مفيش مؤشر خارج الحدود')+'</div>'+
   '<div>علامات تشريح: '+esc(signs.join('، ')||'لا يوجد')+' · القرار: '+esc(selected('vet-decision').join('، ')||'لم يحدد')+'</div>';
  if(!syncing)saveManual(d.fid);
- return {d:d,triage:triage,reasons:reasons,mortPct:mortPct,waterCh:waterCh,feedCh:feedCh,mean:mean,cv:cv,within:within,signs:signs,decisions:selected('vet-decision')};
+ return {d:d,triage:triage,reasons:reasons,mortPct:mortPct,cumMortPct:cumMortPct,waterCh:waterCh,feedCh:feedCh,mean:mean,cv:cv,within:within,signs:signs,decisions:selected('vet-decision')};
 }
 function reportText(){
  var r=calc(),d=r.d;
  return 'تقرير طبيب ميداني — SPIRE\nالقطيع: '+(d.f.farm||d.fid)+' / '+(d.f.house||'')+' · '+(d.f.strain||'')+' · عمر '+fmt(d.age,0)+' يوم · حي '+fmt(d.live,0)+
  '\nالحكم السريع: '+r.triage+'\n'+(r.reasons.join('\n')||'مفيش مؤشر خارج الحدود')+
- '\nنافق اليوم '+fmt(d.last.dead,0)+' ('+fmt(r.mortPct)+'%) · مية '+fmt(r.waterCh,0)+'% عن أمس · علف '+fmt(r.feedCh,0)+'% عن أمس'+
+ '\nنافق اليوم '+fmt(d.last.dead,0)+' ('+fmt(r.mortPct)+'%) · تراكمي '+fmt(d.dead,0)+' ('+fmt(r.cumMortPct)+'%) · مية '+fmt(r.waterCh,0)+'% عن أمس · علف '+fmt(r.feedCh,0)+'% عن أمس'+
  '\nوزن '+fmt(d.bw,0)+' جم · تحويل '+fmt(d.fcr,3)+' · CV '+fmt(r.cv,1)+'%'+
  '\nعلامات تشريح: '+(r.signs.join('، ')||'لا يوجد')+'\nالقرار: '+(r.decisions.join('، ')||'لم يحدد')+
  '\nملحوظات: '+((el('vetNotes')||{}).value||'—')+'\nرقم النسخة: '+serial()+'\nمعنا دائماً.. أنت في القمة\n01004588191 - 01001126403';
