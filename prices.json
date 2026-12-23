@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-23T08:48:13+02:00",
+ "updated_at": "2026-12-23T09:56:59+02:00",
  "date": "2026-12-23",
  "sources": [
   "دواجن توداي",
@@ -12,7 +12,7 @@
  },
  "meat": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-23T08:48:13+02:00",
+  "updated_at": "2026-12-23T09:56:59+02:00",
   "items": [
    {
     "name": "الفراخ البيضاء",
@@ -96,7 +96,7 @@
  },
  "eggs": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-23T08:48:13+02:00",
+  "updated_at": "2026-12-23T09:56:59+02:00",
   "items": [
    {
     "name": "البيض الأبيض",
@@ -180,7 +180,7 @@
  },
  "feed": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-23T08:48:13+02:00",
+  "updated_at": "2026-12-23T09:56:59+02:00",
   "companies": [
    {
     "name": "الايمان",
@@ -303,16 +303,6 @@
     "prev": 24900
    },
    {
-    "name": "المهندس",
-    "starter": 24000,
-    "grower": 23850,
-    "finisher": 23650,
-    "starter_grower": 22850,
-    "change": null,
-    "change_dir": "same",
-    "prev": 24000
-   },
-   {
     "name": "العبور",
     "starter": 25250,
     "grower": 25050,
@@ -394,26 +384,26 @@
   "raw_materials": [
    {
     "name": "ذرة أرجنتيني",
-    "price": 14800,
+    "price": 14700,
     "unit": "طن",
-    "change": null,
-    "change_dir": "same",
+    "change": 100,
+    "change_dir": "down",
     "prev": 14800
    },
    {
     "name": "ذرة برازيلي",
-    "price": 14800,
+    "price": 14700,
     "unit": "طن",
-    "change": null,
-    "change_dir": "same",
+    "change": 100,
+    "change_dir": "down",
     "prev": 14800
    },
    {
     "name": "ذرة اوكراني",
-    "price": 14300,
+    "price": 14200,
     "unit": "طن",
-    "change": null,
-    "change_dir": "same",
+    "change": 100,
+    "change_dir": "down",
     "prev": 14300
    },
    {
@@ -445,7 +435,7 @@
  },
  "chicks": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-23T08:48:13+02:00",
+  "updated_at": "2026-12-23T09:56:59+02:00",
   "companies": [
    {
     "name": "القاهره",
