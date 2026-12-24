@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-24T08:49:56+02:00",
+ "updated_at": "2026-12-24T09:57:46+02:00",
  "date": "2026-12-24",
  "sources": [
   "دواجن توداي",
@@ -12,7 +12,7 @@
  },
  "meat": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-24T08:49:56+02:00",
+  "updated_at": "2026-12-24T09:57:46+02:00",
   "items": [
    {
     "name": "الفراخ البيضاء",
@@ -39,18 +39,18 @@
    {
     "name": "الفراخ الحمراء",
     "unit": "كيلو",
-    "farm": "95 – 96",
+    "farm": "94.5 – 95.5",
     "consumer": "115 – 120",
     "prev": "95 – 96",
     "week_ago": null,
-    "change": null,
-    "change_dir": "same",
+    "change": 0.5,
+    "change_dir": "down",
     "updated": "2026-12-24"
    },
    {
     "name": "الفراخ البلدي",
     "unit": "كيلو",
-    "farm": "100 – 101",
+    "farm": "100 – 100.5",
     "consumer": 115,
     "prev": "100.5 – 101",
     "week_ago": 103,
@@ -96,7 +96,7 @@
  },
  "eggs": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-24T08:49:56+02:00",
+  "updated_at": "2026-12-24T09:57:46+02:00",
   "items": [
    {
     "name": "البيض الأبيض",
@@ -180,7 +180,7 @@
  },
  "feed": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-24T08:49:56+02:00",
+  "updated_at": "2026-12-24T09:57:46+02:00",
   "companies": [
    {
     "name": "الايمان",
@@ -384,26 +384,26 @@
   "raw_materials": [
    {
     "name": "ذرة أرجنتيني",
-    "price": 14700,
+    "price": 14800,
     "unit": "طن",
-    "change": null,
-    "change_dir": "same",
+    "change": 100,
+    "change_dir": "up",
     "prev": 14700
    },
    {
     "name": "ذرة برازيلي",
-    "price": 14700,
+    "price": 14800,
     "unit": "طن",
-    "change": null,
-    "change_dir": "same",
+    "change": 100,
+    "change_dir": "up",
     "prev": 14700
    },
    {
     "name": "ذرة اوكراني",
-    "price": 14200,
+    "price": 14300,
     "unit": "طن",
-    "change": null,
-    "change_dir": "same",
+    "change": 100,
+    "change_dir": "up",
     "prev": 14200
    },
    {
@@ -435,7 +435,7 @@
  },
  "chicks": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-24T08:49:56+02:00",
+  "updated_at": "2026-12-24T09:57:46+02:00",
   "companies": [
    {
     "name": "القاهره",
@@ -638,7 +638,7 @@
     "week_ago": "25 – 30",
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-23"
+    "updated": "2026-12-24"
    },
    {
     "name": "كتكوت البط",
