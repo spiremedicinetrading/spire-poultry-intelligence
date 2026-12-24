@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-24T01:28:33+02:00",
+ "updated_at": "2026-12-24T03:53:41+02:00",
  "date": "2026-12-24",
  "sources": [
   "دواجن توداي",
@@ -12,15 +12,15 @@
  },
  "meat": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-24T01:28:33+02:00",
+  "updated_at": "2026-12-24T03:53:41+02:00",
   "items": [
    {
     "name": "الفراخ البيضاء",
     "unit": "كيلو",
     "farm": "63 – 64",
-    "consumer": null,
+    "consumer": "73 – 74",
     "prev": "63 – 64",
-    "week_ago": "60 – 61",
+    "week_ago": 72,
     "change": null,
     "change_dir": "same",
     "updated": "2026-12-24"
@@ -29,9 +29,9 @@
     "name": "الفراخ الساسو",
     "unit": "كيلو",
     "farm": "93 – 94",
-    "consumer": null,
+    "consumer": "103 – 104",
     "prev": "93 – 94",
-    "week_ago": "88 – 89",
+    "week_ago": null,
     "change": null,
     "change_dir": "same",
     "updated": "2026-12-24"
@@ -96,15 +96,15 @@
  },
  "eggs": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-24T01:28:33+02:00",
+  "updated_at": "2026-12-24T03:53:41+02:00",
   "items": [
    {
     "name": "البيض الأبيض",
     "unit": "كرتونة",
-    "farm": 120,
-    "consumer": null,
+    "farm": 108,
+    "consumer": 118,
     "prev": "104 – 108",
-    "week_ago": "108 – 111",
+    "week_ago": null,
     "change": null,
     "change_dir": "same",
     "updated": "2026-12-24"
@@ -112,10 +112,10 @@
    {
     "name": "البيض الأحمر",
     "unit": "كرتونة",
-    "farm": "112 – 115",
-    "consumer": null,
+    "farm": 115,
+    "consumer": 125,
     "prev": "112 – 115",
-    "week_ago": "118 – 121",
+    "week_ago": 150,
     "change": null,
     "change_dir": "same",
     "updated": "2026-12-24"
@@ -180,7 +180,7 @@
  },
  "feed": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-24T01:28:33+02:00",
+  "updated_at": "2026-12-24T03:53:41+02:00",
   "companies": [
    {
     "name": "الايمان",
@@ -435,7 +435,7 @@
  },
  "chicks": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-24T01:28:33+02:00",
+  "updated_at": "2026-12-24T03:53:41+02:00",
   "companies": [
    {
     "name": "القاهره",
