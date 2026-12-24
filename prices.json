@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-24T07:42:34+02:00",
+ "updated_at": "2026-12-24T08:49:56+02:00",
  "date": "2026-12-24",
  "sources": [
   "دواجن توداي",
@@ -12,12 +12,12 @@
  },
  "meat": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-24T07:42:34+02:00",
+  "updated_at": "2026-12-24T08:49:56+02:00",
   "items": [
    {
     "name": "الفراخ البيضاء",
     "unit": "كيلو",
-    "farm": "63 – 63.5",
+    "farm": "63 – 64",
     "consumer": "74 – 75",
     "prev": "63 – 64",
     "week_ago": 72,
@@ -28,12 +28,12 @@
    {
     "name": "الفراخ الساسو",
     "unit": "كيلو",
-    "farm": "89 – 93.5",
+    "farm": "93 – 94",
     "consumer": "103 – 104",
     "prev": "93 – 94",
     "week_ago": null,
-    "change": 4,
-    "change_dir": "down",
+    "change": null,
+    "change_dir": "same",
     "updated": "2026-12-24"
    },
    {
@@ -50,8 +50,8 @@
    {
     "name": "الفراخ البلدي",
     "unit": "كيلو",
-    "farm": "100 – 100.5",
-    "consumer": "117.5 – 120",
+    "farm": "100 – 101",
+    "consumer": 115,
     "prev": "100.5 – 101",
     "week_ago": 103,
     "change": 0.5,
@@ -96,39 +96,39 @@
  },
  "eggs": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-24T07:42:34+02:00",
+  "updated_at": "2026-12-24T08:49:56+02:00",
   "items": [
    {
     "name": "البيض الأبيض",
     "unit": "كرتونة",
-    "farm": "109 – 110",
+    "farm": "104 – 108",
     "consumer": 114,
     "prev": "104 – 108",
     "week_ago": null,
-    "change": 5,
-    "change_dir": "up",
+    "change": null,
+    "change_dir": "same",
     "updated": "2026-12-24"
    },
    {
     "name": "البيض الأحمر",
     "unit": "كرتونة",
-    "farm": "117.5 – 118.5",
+    "farm": "112 – 115",
     "consumer": 125,
     "prev": "112 – 115",
     "week_ago": 150,
-    "change": 5.5,
-    "change_dir": "up",
+    "change": null,
+    "change_dir": "same",
     "updated": "2026-12-24"
    },
    {
     "name": "البيض البلدي",
     "unit": "كرتونة",
-    "farm": "129.5 – 130",
+    "farm": "129 – 130",
     "consumer": "150 – 157.5",
     "prev": "129 – 130",
     "week_ago": null,
-    "change": 0.5,
-    "change_dir": "up",
+    "change": null,
+    "change_dir": "same",
     "updated": "2026-12-24"
    },
    {
@@ -180,7 +180,7 @@
  },
  "feed": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-24T07:42:34+02:00",
+  "updated_at": "2026-12-24T08:49:56+02:00",
   "companies": [
    {
     "name": "الايمان",
@@ -435,7 +435,7 @@
  },
  "chicks": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-24T07:42:34+02:00",
+  "updated_at": "2026-12-24T08:49:56+02:00",
   "companies": [
    {
     "name": "القاهره",
