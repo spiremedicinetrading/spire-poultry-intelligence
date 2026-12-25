@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-25T06:47:05+02:00",
+ "updated_at": "2026-12-25T08:52:14+02:00",
  "date": "2026-12-25",
  "sources": [
   "دواجن توداي",
@@ -12,15 +12,15 @@
  },
  "meat": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-25T06:47:05+02:00",
+  "updated_at": "2026-12-25T08:52:14+02:00",
   "items": [
    {
     "name": "الفراخ البيضاء",
     "unit": "كيلو",
     "farm": "60 – 61",
-    "consumer": "74 – 75",
+    "consumer": null,
     "prev": "60 – 61",
-    "week_ago": "70 – 71",
+    "week_ago": "63 – 64",
     "change": null,
     "change_dir": "same",
     "updated": "2026-12-25"
@@ -29,9 +29,9 @@
     "name": "الفراخ الساسو",
     "unit": "كيلو",
     "farm": "93 – 94",
-    "consumer": "103 – 104",
+    "consumer": null,
     "prev": "93 – 94",
-    "week_ago": null,
+    "week_ago": "87 – 88",
     "change": null,
     "change_dir": "same",
     "updated": "2026-12-25"
@@ -62,9 +62,9 @@
     "name": "الفراخ الأمهات",
     "unit": "كيلو",
     "farm": 50,
-    "consumer": 60,
+    "consumer": null,
     "prev": 50,
-    "week_ago": null,
+    "week_ago": 47,
     "change": null,
     "change_dir": "same",
     "updated": "2026-12-25"
@@ -96,7 +96,7 @@
  },
  "eggs": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-25T06:47:05+02:00",
+  "updated_at": "2026-12-25T08:52:14+02:00",
   "items": [
    {
     "name": "البيض الأبيض",
@@ -112,7 +112,7 @@
    {
     "name": "البيض الأحمر",
     "unit": "كرتونة",
-    "farm": null,
+    "farm": "112 – 115",
     "consumer": 125,
     "prev": "112 – 115",
     "week_ago": 131,
@@ -123,7 +123,7 @@
    {
     "name": "البيض البلدي",
     "unit": "كرتونة",
-    "farm": 150,
+    "farm": "124 – 125",
     "consumer": 157.5,
     "prev": "124 – 125",
     "week_ago": null,
@@ -180,7 +180,7 @@
  },
  "feed": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-25T06:47:05+02:00",
+  "updated_at": "2026-12-25T08:52:14+02:00",
   "companies": [
    {
     "name": "الايمان",
@@ -435,7 +435,7 @@
  },
  "chicks": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-25T06:47:05+02:00",
+  "updated_at": "2026-12-25T08:52:14+02:00",
   "companies": [
    {
     "name": "القاهره",
