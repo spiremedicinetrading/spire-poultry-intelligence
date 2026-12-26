@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-26T05:36:36+02:00",
+ "updated_at": "2026-12-26T08:38:06+02:00",
  "date": "2026-12-26",
  "sources": [
   "دواجن توداي",
@@ -12,12 +12,12 @@
  },
  "meat": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-26T05:36:36+02:00",
+  "updated_at": "2026-12-26T08:38:06+02:00",
   "items": [
    {
     "name": "الفراخ البيضاء",
     "unit": "كيلو",
-    "farm": 60,
+    "farm": "60 – 61",
     "consumer": 74,
     "prev": "60 – 61",
     "week_ago": "70 – 71",
@@ -28,12 +28,12 @@
    {
     "name": "الفراخ الساسو",
     "unit": "كيلو",
-    "farm": "85 – 93",
+    "farm": "93 – 94",
     "consumer": 107,
     "prev": "93 – 94",
     "week_ago": null,
-    "change": 8,
-    "change_dir": "down",
+    "change": null,
+    "change_dir": "same",
     "updated": "2026-12-26"
    },
    {
@@ -96,12 +96,12 @@
  },
  "eggs": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-26T05:36:36+02:00",
+  "updated_at": "2026-12-26T08:38:06+02:00",
   "items": [
    {
     "name": "البيض الأبيض",
     "unit": "كرتونة",
-    "farm": 100,
+    "farm": "104 – 108",
     "consumer": 110,
     "prev": "104 – 108",
     "week_ago": null,
@@ -113,9 +113,9 @@
     "name": "البيض الأحمر",
     "unit": "كرتونة",
     "farm": "112 – 115",
-    "consumer": 125,
+    "consumer": null,
     "prev": "112 – 115",
-    "week_ago": 131,
+    "week_ago": "118 – 121",
     "change": null,
     "change_dir": "same",
     "updated": "2026-12-26"
@@ -123,7 +123,7 @@
    {
     "name": "البيض البلدي",
     "unit": "كرتونة",
-    "farm": 130,
+    "farm": "124 – 125",
     "consumer": 150,
     "prev": "124 – 125",
     "week_ago": null,
@@ -180,7 +180,7 @@
  },
  "feed": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-26T05:36:36+02:00",
+  "updated_at": "2026-12-26T08:38:06+02:00",
   "companies": [
    {
     "name": "الايمان",
@@ -435,7 +435,7 @@
  },
  "chicks": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-26T05:36:36+02:00",
+  "updated_at": "2026-12-26T08:38:06+02:00",
   "companies": [
    {
     "name": "القاهره",
