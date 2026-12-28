@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-28T02:35:40+02:00",
+ "updated_at": "2026-12-28T09:44:02+02:00",
  "date": "2026-12-28",
  "sources": [
   "دواجن توداي",
@@ -12,15 +12,15 @@
  },
  "meat": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-28T02:35:40+02:00",
+  "updated_at": "2026-12-28T09:44:02+02:00",
   "items": [
    {
     "name": "الفراخ البيضاء",
     "unit": "كيلو",
     "farm": "65 – 66",
-    "consumer": null,
+    "consumer": 77,
     "prev": "65 – 66",
-    "week_ago": "63 – 64",
+    "week_ago": "73 – 78",
     "change": null,
     "change_dir": "same",
     "updated": "2026-12-28"
@@ -29,9 +29,9 @@
     "name": "الفراخ الساسو",
     "unit": "كيلو",
     "farm": "95 – 96",
-    "consumer": null,
+    "consumer": 108.5,
     "prev": "95 – 96",
-    "week_ago": "95 – 96",
+    "week_ago": 100,
     "change": null,
     "change_dir": "same",
     "updated": "2026-12-28"
@@ -50,21 +50,21 @@
    {
     "name": "الفراخ البلدي",
     "unit": "كيلو",
-    "farm": "100 – 110",
-    "consumer": "122.5 – 125",
+    "farm": 103.5,
+    "consumer": 120,
     "prev": "100 – 110",
     "week_ago": "120 – 124.5",
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-27"
+    "updated": "2026-12-28"
    },
    {
     "name": "الفراخ الأمهات",
     "unit": "كيلو",
     "farm": 50,
-    "consumer": null,
+    "consumer": 60,
     "prev": 50,
-    "week_ago": 47,
+    "week_ago": 60,
     "change": null,
     "change_dir": "same",
     "updated": "2026-12-28"
@@ -96,15 +96,15 @@
  },
  "eggs": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-28T02:35:40+02:00",
+  "updated_at": "2026-12-28T09:44:02+02:00",
   "items": [
    {
     "name": "البيض الأبيض",
     "unit": "كرتونة",
     "farm": "104 – 108",
-    "consumer": null,
+    "consumer": 115,
     "prev": "104 – 108",
-    "week_ago": "108 – 111",
+    "week_ago": 110,
     "change": null,
     "change_dir": "same",
     "updated": "2026-12-28"
@@ -124,9 +124,9 @@
     "name": "البيض البلدي",
     "unit": "كرتونة",
     "farm": "124 – 125",
-    "consumer": null,
+    "consumer": 150,
     "prev": "124 – 125",
-    "week_ago": "129 – 130",
+    "week_ago": 150,
     "change": null,
     "change_dir": "same",
     "updated": "2026-12-28"
@@ -180,7 +180,7 @@
  },
  "feed": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-28T02:35:40+02:00",
+  "updated_at": "2026-12-28T09:44:02+02:00",
   "companies": [
    {
     "name": "الايمان",
@@ -334,7 +334,7 @@
     "week_ago": "23,050 – 26,400",
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-27"
+    "updated": "2026-12-28"
    },
    {
     "name": "علف نامي",
@@ -345,7 +345,7 @@
     "week_ago": "22,950 – 26,200",
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-27"
+    "updated": "2026-12-28"
    },
    {
     "name": "علف ناهي",
@@ -356,7 +356,7 @@
     "week_ago": "22,800 – 26,100",
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-27"
+    "updated": "2026-12-28"
    },
    {
     "name": "علف البياض",
@@ -384,50 +384,50 @@
   "raw_materials": [
    {
     "name": "ذرة أرجنتيني",
-    "price": 14800,
+    "price": 14700,
     "unit": "طن",
-    "change": null,
-    "change_dir": "same",
+    "change": 100,
+    "change_dir": "down",
     "prev": 14800
    },
    {
     "name": "ذرة برازيلي",
-    "price": 14800,
+    "price": 14700,
     "unit": "طن",
-    "change": null,
-    "change_dir": "same",
+    "change": 100,
+    "change_dir": "down",
     "prev": 14800
    },
    {
     "name": "ذرة اوكراني",
-    "price": 14300,
+    "price": 14200,
     "unit": "طن",
-    "change": null,
-    "change_dir": "same",
+    "change": 100,
+    "change_dir": "down",
     "prev": 14300
    },
    {
     "name": "صويا محلى 44%",
-    "price": 26300,
+    "price": 26100,
     "unit": "طن",
-    "change": null,
-    "change_dir": "same",
+    "change": 200,
+    "change_dir": "down",
     "prev": 26300
    },
    {
     "name": "صويا محلى 46%",
-    "price": 26300,
+    "price": 26100,
     "unit": "طن",
-    "change": null,
-    "change_dir": "same",
+    "change": 200,
+    "change_dir": "down",
     "prev": 26300
    },
    {
     "name": "صويا مستورد 47%",
-    "price": 26300,
+    "price": 26100,
     "unit": "طن",
-    "change": null,
-    "change_dir": "same",
+    "change": 200,
+    "change_dir": "down",
     "prev": 26300
    }
   ],
@@ -435,7 +435,7 @@
  },
  "chicks": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-28T02:35:40+02:00",
+  "updated_at": "2026-12-28T09:44:02+02:00",
   "companies": [
    {
     "name": "القاهره",
