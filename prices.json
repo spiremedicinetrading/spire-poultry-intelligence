@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-12-29T12:26:48+02:00",
+ "updated_at": "2026-12-29T20:30:44+02:00",
  "date": "2026-12-29",
  "sources": [
   "دواجن توداي",
@@ -12,7 +12,7 @@
  },
  "meat": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-29T12:26:48+02:00",
+  "updated_at": "2026-12-29T20:30:44+02:00",
   "items": [
    {
     "name": "الفراخ البيضاء",
@@ -28,12 +28,12 @@
    {
     "name": "الفراخ الساسو",
     "unit": "كيلو",
-    "farm": "100 – 101",
+    "farm": "105 – 106",
     "consumer": 110,
     "prev": "100 – 101",
     "week_ago": 107,
-    "change": null,
-    "change_dir": "same",
+    "change": 5,
+    "change_dir": "up",
     "updated": "2026-12-29"
    },
    {
@@ -50,23 +50,23 @@
    {
     "name": "الفراخ البلدي",
     "unit": "كيلو",
-    "farm": "100 – 103",
-    "consumer": "121 – 122.5",
+    "farm": "101.5 – 103",
+    "consumer": 120,
     "prev": "100 – 100.5",
     "week_ago": "120 – 124",
-    "change": null,
-    "change_dir": "same",
+    "change": 1.5,
+    "change_dir": "up",
     "updated": "2026-12-29"
    },
    {
     "name": "الفراخ الأمهات",
     "unit": "كيلو",
-    "farm": 50,
+    "farm": 55,
     "consumer": 60,
     "prev": 50,
     "week_ago": 60,
-    "change": null,
-    "change_dir": "same",
+    "change": 5,
+    "change_dir": "up",
     "updated": "2026-12-29"
    },
    {
@@ -96,7 +96,7 @@
  },
  "eggs": {
   "source": "دواجن توداي",
-  "updated_at": "2026-12-29T12:26:48+02:00",
+  "updated_at": "2026-12-29T20:30:44+02:00",
   "items": [
    {
     "name": "البيض الأبيض",
@@ -180,7 +180,7 @@
  },
  "feed": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-29T12:26:48+02:00",
+  "updated_at": "2026-12-29T20:30:44+02:00",
   "companies": [
    {
     "name": "الايمان",
@@ -435,14 +435,14 @@
  },
  "chicks": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2026-12-29T12:26:48+02:00",
+  "updated_at": "2026-12-29T20:30:44+02:00",
   "companies": [
    {
     "name": "القاهره",
     "breed": "اربو",
-    "price": 18,
-    "change": null,
-    "change_dir": "same",
+    "price": 19,
+    "change": 1,
+    "change_dir": "up",
     "prev": 18
    },
    {
@@ -496,9 +496,9 @@
    {
     "name": "نيوجين",
     "breed": null,
-    "price": 19,
-    "change": null,
-    "change_dir": "same",
+    "price": 20,
+    "change": 1,
+    "change_dir": "up",
     "prev": 19
    },
    {
