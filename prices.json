@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2027-01-01T08:30:34+02:00",
+ "updated_at": "2027-01-01T17:35:25+02:00",
  "date": "2027-01-01",
  "sources": [
   "دواجن توداي",
@@ -12,12 +12,12 @@
  },
  "meat": {
   "source": "دواجن توداي",
-  "updated_at": "2027-01-01T08:30:34+02:00",
+  "updated_at": "2027-01-01T17:35:25+02:00",
   "items": [
    {
     "name": "الفراخ البيضاء",
     "unit": "كيلو",
-    "farm": "73 – 74",
+    "farm": 74,
     "consumer": "83 – 85",
     "prev": "73 – 74",
     "week_ago": null,
@@ -45,13 +45,13 @@
     "week_ago": "87 – 90",
     "change": null,
     "change_dir": "same",
-    "updated": "2026-12-31"
+    "updated": "2027-01-01"
    },
    {
     "name": "الفراخ البلدي",
     "unit": "كيلو",
-    "farm": "105 – 110",
-    "consumer": "130 – 140",
+    "farm": "105 – 106",
+    "consumer": "120 – 124",
     "prev": 103,
     "week_ago": "120 – 125",
     "change": null,
@@ -96,7 +96,7 @@
  },
  "eggs": {
   "source": "دواجن توداي",
-  "updated_at": "2027-01-01T08:30:34+02:00",
+  "updated_at": "2027-01-01T17:35:25+02:00",
   "items": [
    {
     "name": "البيض الأبيض",
@@ -180,7 +180,7 @@
  },
  "feed": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2027-01-01T08:30:34+02:00",
+  "updated_at": "2027-01-01T17:35:25+02:00",
   "companies": [
    {
     "name": "الايمان",
@@ -384,50 +384,50 @@
   "raw_materials": [
    {
     "name": "ذرة أرجنتيني",
-    "price": 14700,
+    "price": 14800,
     "unit": "طن",
-    "change": null,
-    "change_dir": "same",
+    "change": 100,
+    "change_dir": "up",
     "prev": 14700
    },
    {
     "name": "ذرة برازيلي",
-    "price": 14700,
+    "price": 14800,
     "unit": "طن",
-    "change": null,
-    "change_dir": "same",
+    "change": 100,
+    "change_dir": "up",
     "prev": 14700
    },
    {
     "name": "ذرة اوكراني",
-    "price": 14200,
+    "price": 14300,
     "unit": "طن",
-    "change": null,
-    "change_dir": "same",
+    "change": 100,
+    "change_dir": "up",
     "prev": 14200
    },
    {
     "name": "صويا محلى 44%",
-    "price": 26000,
+    "price": 26200,
     "unit": "طن",
-    "change": null,
-    "change_dir": "same",
+    "change": 200,
+    "change_dir": "up",
     "prev": 26000
    },
    {
     "name": "صويا محلى 46%",
-    "price": 27000,
+    "price": 27200,
     "unit": "طن",
-    "change": null,
-    "change_dir": "same",
+    "change": 200,
+    "change_dir": "up",
     "prev": 27000
    },
    {
     "name": "صويا مستورد 47%",
-    "price": 27000,
+    "price": 27200,
     "unit": "طن",
-    "change": null,
-    "change_dir": "same",
+    "change": 200,
+    "change_dir": "up",
     "prev": 27000
    }
   ],
@@ -435,7 +435,7 @@
  },
  "chicks": {
   "source": "أسعار كوم + دواجن توداي",
-  "updated_at": "2027-01-01T08:30:34+02:00",
+  "updated_at": "2027-01-01T17:35:25+02:00",
   "companies": [
    {
     "name": "القاهره",
